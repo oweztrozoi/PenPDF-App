@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <radialGradient id="room" cx="0.5" cy="0.36" r="0.8">
+    <stop offset="0" stop-color="#30333D"/><stop offset="0.55" stop-color="#1B1D24"/><stop offset="1" stop-color="#0C0D11"/>
+  </radialGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#FF9330" stop-opacity="0.60"/><stop offset="0.35" stop-color="#FF9330" stop-opacity="0.20"/>
+    <stop offset="1" stop-color="#FF9330" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="beam" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0" stop-color="#FF9330" stop-opacity="0.42"/><stop offset="1" stop-color="#FF9330" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#FF9330" stop-opacity="0.42"/><stop offset="1" stop-color="#FF9330" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="capL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFD08A"/></linearGradient>
+  <linearGradient id="capR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD08A"/><stop offset="1" stop-color="#FF9330"/></linearGradient>
+  <linearGradient id="faceL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B7080"/><stop offset="1" stop-color="#3E424E"/></linearGradient>
+  <linearGradient id="faceR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#474B58"/><stop offset="1" stop-color="#262932"/></linearGradient>
+  <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9330" stop-opacity="0.55"/><stop offset="0.5" stop-color="#FF9330" stop-opacity="0"/></linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9CCD6"/></linearGradient>
+  <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9BDC9"/></linearGradient>
+  <linearGradient id="bevel" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/><stop offset="0.22" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="0.78" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.55"/>
+  </linearGradient>
+  <clipPath id="canvas"><rect width="1024" height="1024"/></clipPath>
+  <filter id="soft" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1424" height="1424"><feGaussianBlur stdDeviation="26"/></filter>
+  <filter id="softer" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1424" height="1424"><feGaussianBlur stdDeviation="46"/></filter>
+  <filter id="rimblur" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1424" height="1424"><feGaussianBlur stdDeviation="12"/></filter>
+
+  <linearGradient id="eyeLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#FFD08A"/><stop offset="1" stop-color="#FF9330"/></linearGradient>
+  <clipPath id="ineye"><path d="M-208,380 L-208,-70 L1232,-70 L1232,380 C908.0,950 115.99999999999994,950 -208,380 Z"/></clipPath>
+  <linearGradient id="eyeSoft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E6E1"/></linearGradient>
+  <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stop-color="#FFD08A"/><stop offset="1" stop-color="#FF9330"/></linearGradient>
+  <radialGradient id="iris2" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0.3" stop-color="#FFD08A"/><stop offset="0.75" stop-color="#FF9330"/><stop offset="1" stop-color="#E8601C"/>
+  </radialGradient>
+  <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0.4" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFD08A"/></radialGradient>
+  <radialGradient id="iris" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0.35" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#FFD08A"/><stop offset="0.85" stop-color="#FF9330"/><stop offset="1" stop-color="#E8601C"/>
+  </radialGradient>
+</defs>
+<g clip-path="url(#canvas)">
+<rect width="1024" height="1024" fill="url(#room)"/>
+<circle cx="512" cy="380" r="580" fill="url(#glow)" opacity="0.85"/>
+<path d="M-208,380 L-208,-70 L1232,-70 L1232,380 C908.0,950 115.99999999999994,950 -208,380 Z" fill="#FF9330" opacity="0.8" filter="url(#softer)" transform="translate(512 380) scale(1.06) translate(-512 -380)"/><path d="M-208,380 L-208,-70 L1232,-70 L1232,380 C908.0,950 115.99999999999994,950 -208,380 Z" fill="#FF9330" filter="url(#rimblur)" transform="translate(512 380) scale(1.015) translate(-512 -380)"/>
+<path d="M-208,380 L-208,-70 L1232,-70 L1232,380 C908.0,950 115.99999999999994,950 -208,380 Z" fill="url(#eyeLight)"/>
+<g clip-path="url(#ineye)">
+<circle cx="512" cy="476" r="250" fill="#14151A"/>
+<path d="M512,316 C536.0,428.0 560.0,452.0 672,476 C560.0,500.0 536.0,524.0 512,636 C488.0,524.0 464.0,500.0 352,476 C464.0,452.0 488.0,428.0 512,316 Z" fill="#FFFFFF"/>
+</g>
+<g transform="translate(512 884) rotate(-4) scale(1.6867) translate(-512 -730)">
+  <rect x="346" y="540" width="332" height="380" rx="42" fill="#000000" opacity="0.6" filter="url(#soft)" transform="translate(0 12)"/>
+  <rect x="346" y="540" width="332" height="380" rx="42" fill="url(#paper)"/>
+  <rect x="346" y="540" width="332" height="380" rx="42" fill="url(#lit)" opacity="0.6"/>
+  <g stroke="#A3A8B5" stroke-width="11" stroke-linecap="round">
+    <line x1="392" y1="590" x2="540" y2="590"/><line x1="392" y1="628" x2="620" y2="628"/>
+  </g>
+  <path d="M372,812 C400,728 444,716 458,778 C472,840 516,846 538,770 C556,708 596,700 618,756 C632,792 660,800 684,772" transform="translate(512 706) scale(0.62) translate(-528 -776)" fill="none" stroke="#E8601C" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="-6" y="-6" width="1036" height="1036" rx="236" fill="none" stroke="url(#bevel)" stroke-width="44" filter="url(#rimblur)"/>
+</g>
+</svg>

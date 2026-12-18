@@ -1,0 +1,127 @@
+<p align="center"><img src="Icon/AppIcon.png" width="128" alt="PenPDF-Symbol"></p>
+
+<h1 align="center">PenPDF</h1>
+
+<p align="center">Mit dem Apple Pencil auf PDFs schreiben, die Rechnung von einer KI prüfen lassen und Fehler direkt auf dem Blatt ausbessern.</p>
+
+<p align="center">
+<a href="https://github.com/oweztrozoi/PenPDF-App/releases/latest"><b>IPA laden</b></a> ·
+<a href="#installation">Installation</a> ·
+<a href="#funktionen">Funktionen</a> ·
+<a href="#selbst-bauen">Selbst bauen</a>
+</p>
+
+<!-- Bild 1: <p align="center"><img src="docs/bilder/01-korrektur.gif" width="800" alt="Korrekturmodus: ein Fehler wird gezeigt und ausgebessert"></p> -->
+
+> [!IMPORTANT]
+> **Dieses Projekt ist vollständig mit KI erstellt.** Code, Tests, App-Symbol und auch diese README stammen von Claude. Ich habe die App entworfen und auf meinem iPad ausprobiert, aber niemand mit Fachkenntnis hat den Code geprüft. Verwende sie auf eigenes Risiko und behalte Kopien von wichtigen Dokumenten.
+
+Für iPad mit Apple Pencil, ab iPadOS 17. Die Oberfläche gibt es nur auf Deutsch.
+
+## Funktionen
+
+### Korrektur direkt auf dem Blatt
+
+Du rechnest auf dem Übungsblatt und lässt einen Ausschnitt oder das ganze Dokument prüfen. Der Korrekturmodus führt dich von Fehler zu Fehler: Die aktuelle Aufgabe bleibt scharf, der Rest wird weichgezeichnet, eine Karte erklärt den Fehler mit gesetzten Formeln und bei Bedarf einer Skizze. Du besserst an Ort und Stelle aus und lässt noch einmal prüfen.
+
+Die KI ist freiwillig, und du wählst den Weg:
+
+| Weg | Was du brauchst |
+|---|---|
+| Über einen Chat | Nichts weiter. PenPDF kopiert Bild und Anfrage, du fügst sie in Claude, Gemini oder einen anderen Chat ein und kopierst die Antwort zurück. |
+| Claude-API | Einen eigenen API-Key. Anthropic verrechnet die Anfragen direkt mit dir. |
+| Apple Intelligence | Ein unterstütztes iPad ab iPadOS 26. Nur für Sortieren, Vorlagen und Sticker, nicht für die Korrektur. |
+
+### Schreiben und zeichnen
+
+<!-- Bild 2: ![Geodreieck und Formerkennung](docs/bilder/02-werkzeuge.gif) -->
+
+- Stifte mit eigenen Farben, Stärken und Deckkraft, Marker, Radierer mit einstellbarer Größe
+- Lineal und Geodreieck mit Millimeterteilung passend zum Blattformat
+- Strich am Ende kurz halten: daraus wird eine Linie, ein Kreis, ein Rechteck, ein Dreieck oder ein Pfeil
+- Kritzeln löscht, was darunter steht
+- Platz mitten im Blatt schaffen, Seiten trennen, leere Seiten einfügen
+- Kariert, liniert, gepunktet oder eigene Vorlagen
+
+### Lesen
+
+<!-- Bild 3: ![Buch-Ansicht](docs/bilder/03-buch.gif) -->
+
+- Buch-Ansicht zum Umblättern, im Querformat als Doppelseite
+- Frei zoomen und scrollen, mehrere Dokumente in Tabs
+- Heller und dunkler Modus, auf Wunsch mit dunklem Blatt
+- Inhaltsverzeichnis aus dem PDF oder selbst angelegt
+- Leisten und Knöpfe frei anordnen
+
+### Bibliothek und Scannen
+
+<!-- Bild 4: ![Startseite](docs/bilder/04-bibliothek.png) -->
+<!-- Bild 5: ![Scannen](docs/bilder/05-scan.png) -->
+
+- Ordner, Suche, Schnellfilter und die zuletzt geöffneten Dokumente
+- Auf Wunsch schlägt die KI Ordner vor, verschoben wird erst nach deinem Ja
+- Mehrere Seiten auf einmal scannen, Fotos als Seite oder direkt aufs Blatt
+- Export mit Notizen, ohne Notizen, nur die Notizen oder als Bilder
+- Papierkorb für 30 Tage, dazu die letzten zehn Stände deiner Notizen
+
+### Sticker, Timer, Farben
+
+<!-- Bild 6: ![Sticker](docs/bilder/06-sticker.png) -->
+
+- Sticker aus Bildern, ZIP-Dateien und WhatsApp-Paketen, auch animiert
+- Prüfungstimer mit Hinweisen vor Schluss und Pomodoro-Timer
+- App-Symbol in zehn Farben
+
+![Das App-Symbol in zehn Farben](Icon/vorschau-alle.png)
+
+## Installation
+
+PenPDF gibt es nicht im App Store. Die IPA ist unsigniert und wird mit [SideStore](https://sidestore.io/) und deinem eigenen Apple-Account installiert, ohne Jailbreak.
+
+1. SideStore nach der **[offiziellen Anleitung](https://docs.sidestore.io/docs/installation/prerequisites)** einrichten (Englisch). Einen Computer brauchst du nur dafür.
+2. Am iPad die IPA aus dem [neuesten Release](https://github.com/oweztrozoi/PenPDF-App/releases/latest) laden.
+3. LocalDevVPN einschalten, in SideStore „My Apps“ öffnen, auf das Plus tippen und die Datei auswählen.
+
+Mit einem kostenlosen Apple-Account musst du die App alle sieben Tage in SideStore auffrischen, und es sind höchstens drei Apps gleichzeitig erlaubt, SideStore mitgezählt.
+
+## Daten und Google Drive
+
+Dokumente und Notizen liegen auf deinem iPad und sind in der Dateien-App sichtbar. Im Code und in der IPA stecken keine Zugangsdaten und keine Client-ID.
+
+Die Sicherung in Google Drive ist freiwillig und braucht einen eigenen Google-Zugang:
+
+1. In der [Google Cloud Console](https://console.cloud.google.com/) ein Projekt anlegen und die „Google Drive API“ aktivieren.
+2. Den Zustimmungsbildschirm einrichten und das eigene Google-Konto als Testnutzer eintragen.
+3. Eine OAuth-Client-ID vom Typ „iOS“ mit der Bundle-ID `at.penpdf.app` erstellen.
+4. Die ID in den Einstellungen von PenPDF unter „OAuth-Client-ID“ einfügen, „Übernehmen“ tippen und anmelden.
+
+PenPDF darf deine Drive-Dateien lesen, um PDFs zu importieren. Ändern und löschen kann es nur Dateien, die es selbst angelegt hat.
+
+## Bekannte Einschränkungen
+
+- In der Doppelseite geht ein Strich nicht über den Falz.
+- Animierte Sticker aus einer älteren Sicherung können still bleiben. Dann hilft es, das Paket neu zu importieren.
+- Die App ist für das iPad gestaltet. Auf dem iPhone ist sie nicht ausprobiert.
+
+## Selbst bauen
+
+PenPDF wird ohne Mac mit [xtool](https://github.com/xtool-org/xtool) gebaut, entwickelt wird unter Linux mit Swift 6.4.2 und dem iOS-27.1-SDK. Ist xtool samt SDK eingerichtet:
+
+```bash
+./build.sh
+```
+
+Die fertige Datei liegt danach unter `xtool/PenPDF.ipa`. Eine eigene Client-ID kannst du in `Sources/PenPDF/Config.swift` fest eintragen.
+
+Die Tests laufen unter Linux ohne Gerät, gegen ein nachgebautes Drive und eine nachgebaute Claude-API:
+
+```bash
+./Tests/DriveSync/run.sh
+```
+
+## Fehler melden und mitmachen
+
+- **Issues sind willkommen.** Vielleicht behebe ich den Fehler, vielleicht auch nicht. Das ist ein privates Projekt ohne Zusagen.
+- **Pull Requests übernehme ich nicht.** Mir fehlen die Kenntnisse, um fremden Code auf Sicherheit zu prüfen, deshalb baue ich grundsätzlich keinen ein.
+
+PenPDF steht in keiner Verbindung zu Apple, Google, Anthropic oder SideStore.

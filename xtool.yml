@@ -1,0 +1,65 @@
+version: 1
+bundleID: at.penpdf.app
+infoPath: Info.plist
+iconPath: Icon/AppIcon.png
+resources:
+  - Icon/files/Icon-abend-83.5@2x~ipad.png
+  - Icon/files/Icon-abend@2x.png
+  - Icon/files/Icon-abend@2x~ipad.png
+  - Icon/files/Icon-abend@3x.png
+  - Icon/files/Icon-blau-83.5@2x~ipad.png
+  - Icon/files/Icon-blau@2x.png
+  - Icon/files/Icon-blau@2x~ipad.png
+  - Icon/files/Icon-blau@3x.png
+  - Icon/files/Icon-gelb-83.5@2x~ipad.png
+  - Icon/files/Icon-gelb@2x.png
+  - Icon/files/Icon-gelb@2x~ipad.png
+  - Icon/files/Icon-gelb@3x.png
+  - Icon/files/Icon-graphit-83.5@2x~ipad.png
+  - Icon/files/Icon-graphit@2x.png
+  - Icon/files/Icon-graphit@2x~ipad.png
+  - Icon/files/Icon-graphit@3x.png
+  - Icon/files/Icon-gruen-83.5@2x~ipad.png
+  - Icon/files/Icon-gruen@2x.png
+  - Icon/files/Icon-gruen@2x~ipad.png
+  - Icon/files/Icon-gruen@3x.png
+  - Icon/files/Icon-orange-83.5@2x~ipad.png
+  - Icon/files/Icon-orange@2x.png
+  - Icon/files/Icon-orange@2x~ipad.png
+  - Icon/files/Icon-orange@3x.png
+  - Icon/files/Icon-pink-83.5@2x~ipad.png
+  - Icon/files/Icon-pink@2x.png
+  - Icon/files/Icon-pink@2x~ipad.png
+  - Icon/files/Icon-pink@3x.png
+  - Icon/files/Icon-rot-83.5@2x~ipad.png
+  - Icon/files/Icon-rot@2x.png
+  - Icon/files/Icon-rot@2x~ipad.png
+  - Icon/files/Icon-rot@3x.png
+  - Icon/files/Icon-tuerkis-83.5@2x~ipad.png
+  - Icon/files/Icon-tuerkis@2x.png
+  - Icon/files/Icon-tuerkis@2x~ipad.png
+  - Icon/files/Icon-tuerkis@3x.png
+  - Icon/files/Icon-violett-83.5@2x~ipad.png
+  - Icon/files/Icon-violett@2x.png
+  - Icon/files/Icon-violett@2x~ipad.png
+  - Icon/files/Icon-violett@3x.png
+  - Icon/files/IconFull-abend.png
+  - Icon/files/IconFull-blau.png
+  - Icon/files/IconFull-gelb.png
+  - Icon/files/IconFull-graphit.png
+  - Icon/files/IconFull-gruen.png
+  - Icon/files/IconFull-orange.png
+  - Icon/files/IconFull-pink.png
+  - Icon/files/IconFull-rot.png
+  - Icon/files/IconFull-tuerkis.png
+  - Icon/files/IconFull-violett.png
+  - Icon/files/IconPreview-abend.png
+  - Icon/files/IconPreview-blau.png
+  - Icon/files/IconPreview-gelb.png
+  - Icon/files/IconPreview-graphit.png
+  - Icon/files/IconPreview-gruen.png
+  - Icon/files/IconPreview-orange.png
+  - Icon/files/IconPreview-pink.png
+  - Icon/files/IconPreview-rot.png
+  - Icon/files/IconPreview-tuerkis.png
+  - Icon/files/IconPreview-violett.png
