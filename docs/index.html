@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PenPDF: write on PDFs and have your work checked</title>
+<meta name="description" content="An iPad app for writing on PDFs with the Apple Pencil. An AI finds the mistake in your work, and you fix it right on the sheet. Free, installed with SideStore.">
+<link rel="canonical" href="https://oweztrozoi.github.io/PenPDF-App/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PenPDF: write on PDFs and have your work checked">
+<meta property="og:description" content="An iPad app for the Apple Pencil. The AI shows you the mistake, and you fix it right on the sheet.">
+<meta property="og:url" content="https://oweztrozoi.github.io/PenPDF-App/">
+<meta property="og:image" content="https://oweztrozoi.github.io/PenPDF-App/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icons/abend.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d11);--ink:light-dark(#14151b,#f1f1f4);--soft:light-dark(#5a5c68,#a9acb9);--a1:#FFC56B;--a2:#FF7A4D;--a3:#E0406E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,figure{margin:0;padding:0}
+h1,h2{font-weight:700;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px);max-width:14em;margin-inline:auto}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:20px;line-height:1.25;font-weight:600}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--a3);outline-offset:3px;border-radius:8px}
+video,svg{display:block;width:100%;height:auto}
+.in{width:min(1120px,100%);margin-inline:auto;padding-inline:max(16px,4vw)}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:12px 28px;border-radius:26px;text-decoration:none;background:#14151b;color:#fff;font-weight:600;font-size:16px}
+figure{position:relative;overflow:hidden}
+figure button{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border:0;border-radius:50%;background:#14151bb8;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+figure button svg{width:18px;height:18px;fill:currentColor}
+
+/* the light behind the sheet on the app icon */
+.hero{position:relative;color:#14151b;isolation:isolate;overflow-x:clip;text-align:center}
+.hero::before{content:"";position:absolute;z-index:-1;left:50%;top:0;bottom:clamp(90px,15vw,200px);width:max(100%,900px);transform:translateX(-50%);border-radius:0 0 50% 50%/0 0 34% 34%;background:linear-gradient(#fff,var(--a1) 34%,var(--a2))}
+.hero .in{display:flow-root}
+.hero .logo{width:76px;height:76px;border-radius:18px;margin:clamp(28px,4vw,48px) auto 18px;display:block}
+.hero p{font-size:19px;margin:14px auto 22px;max-width:32em}
+.pad{width:min(940px,100%);margin:clamp(28px,4vw,44px) auto 0;background:#08090c;border-radius:clamp(20px,3.4vw,40px);padding:clamp(8px,1.5vw,18px);box-shadow:inset 0 0 0 2px #3b3d47,0 26px 60px -18px #0009}
+.pad figure{border-radius:clamp(12px,2.1vw,24px);aspect-ratio:1200/838;background:#d6ccb5}
+.hero .cap{color:var(--soft);font-size:15px;margin:14px auto 0;max-width:none}
+
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 36px;padding-block:clamp(56px,7vw,92px) 0}
+.two>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+.two figure{border-radius:24px;margin-bottom:18px;display:grid;align-items:center}
+.lang figure{background:#1b1c20;aspect-ratio:640/726}
+.time figure{background:linear-gradient(var(--a1),var(--a2));padding-left:clamp(20px,4vw,48px);min-height:200px}
+.time video{height:clamp(96px,13vw,150px);width:auto;max-width:none;border-radius:24px 0 0 24px;box-shadow:0 18px 40px -14px #0007}
+.two p,.feats p{color:var(--soft);margin-top:8px;max-width:34em}
+
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px;padding-block:clamp(52px,7vw,88px)}
+.feats figure{border-radius:24px;background:linear-gradient(var(--a1),var(--a2));margin-bottom:16px}
+.feats p{margin-top:4px}
+
+.inst{background:linear-gradient(var(--a1),var(--a2));color:#14151b;padding-block:clamp(48px,6vw,80px)}
+.inst h2{font-size:clamp(28px,3.6vw,40px)}
+ol{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:32px 0}
+li{counter-increment:s;border-top:3px solid #14151b;padding-top:14px}
+li::before{content:counter(s);font:700 40px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:block;margin-bottom:8px}
+.inst small{display:block;font-size:15px;margin-top:20px;max-width:46em}
+footer{padding-block:26px;font-size:14px;color:var(--soft)}
+
+@media(max-width:700px){.two,.feats,ol{grid-template-columns:minmax(0,1fr)}.feats{gap:40px}.two>div+div{margin-top:40px}figure button{right:2px;bottom:2px;border:7px solid transparent;background-clip:padding-box}figure button svg{width:13px;height:13px}li{display:grid;grid-template-columns:44px minmax(0,1fr);padding-top:12px}li::before{margin:0}ol{gap:18px}}
+</style></head><body>
+
+<header class="hero"><div class="in">
+<img class="logo" src="icons/abend.png" alt="PenPDF">
+<h1>Write on PDFs and have your work checked</h1>
+<p>For iPad and Apple Pencil. The AI shows you the mistake, and you fix it right on the sheet.</p>
+<a class="btn" href="https://github.com/oweztrozoi/PenPDF-App/releases/download/v1.2.0/PenPDF-1.2.0.ipa">Download the IPA (8 MB)</a>
+<div class="pad"><figure><video src="clips/correction.mp4" poster="clips/correction.jpg" width="1200" height="838" muted loop playsinline preload="auto" aria-label="Screen recording: the app marks a missing factor of one half in an integral, the factor is written in, and the recheck says all correct"></video></figure></div>
+<p class="cap">Recorded on an iPad and shortened. The answers come from your own AI chat or through a Claude API key.</p>
+</div></header>
+
+<main>
+<div class="in two">
+<div class="lang"><figure><video src="clips/translation.mp4" poster="clips/translation.jpg" width="640" height="726" muted loop playsinline preload="none" aria-label="Screen recording: Claude translates the app into Spanish, then its texts are Spanish"></video></figure><h2>In your language</h2><p>English and German are built in. An AI translates the app into any other language. Spanish took about four minutes.</p></div>
+<div class="time"><figure><video src="clips/timer-ring.mp4" poster="clips/timer-ring.jpg" width="664" height="100" muted loop playsinline preload="none" aria-label="Screen recording: the ring of the exam timer fills up and turns from green through yellow to red"></video></figure><h2>Exam time at a glance</h2><p>The ring in the toolbar fills up and turns from green to red. Here a minute passes in eight seconds.</p></div>
+</div>
+
+<div class="in feats">
+<div><figure><svg viewBox="0 0 360 240"><rect x="46" y="34" width="268" height="220" rx="8" fill="#fbfaf6"/><path d="M92 196A82 82 0 0 1 256 196" fill="none" stroke="#24408e" stroke-width="5"/><path d="M70 196H292L181 85Z" fill="#14151b" fill-opacity=".13" stroke="#14151b" stroke-width="2.5"/><path d="M123 196a58 58 0 0 1 116 0" fill="none" stroke="#14151b" stroke-width="1.5"/><path d="M181 196V128M181 196L133 148M181 196L229 148M90 196v-9M110 196v-6M150 196v-6M212 196v-6M252 196v-6M272 196v-9" stroke="#14151b" stroke-width="2"/><path d="M181 196L276 66M256 72l21-8 1 23" fill="none" stroke="#E0406E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></figure><h3>Draw cleanly</h3><p>A ruler, a set square, and shapes that straighten themselves.</p></div>
+<div><figure><svg viewBox="0 0 360 240"><path d="M180 72C140 52 84 52 40 64V210C84 198 140 198 180 218Z" fill="#fbfaf6"/><path d="M180 72C220 52 276 52 320 64V210C276 198 220 198 180 218Z" fill="#ece9df"/><path d="M180 72C204 30 246 22 286 34C262 76 252 130 258 184C226 180 200 192 180 218Z" fill="#fff"/><path d="M286 34C262 76 252 130 258 184L270 187C266 134 274 84 300 42Z" fill="#14151b" fill-opacity=".18"/><g fill="none" stroke="#14151b" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"><path d="M62 92q44-8 92 2M62 114q44-8 92 2M62 136q30-6 60-3M206 84q22-18 48-18M202 110q22-16 42-16"/></g><path d="M66 168q12-16 24 0t24 0 24 0" fill="none" stroke="#24408e" stroke-width="5" stroke-linecap="round"/></svg></figure><h3>Turn pages like a book</h3><p>Lift the page and lay it over. In landscape you see two at once.</p></div>
+<div><figure><svg viewBox="0 0 360 240"><g transform="rotate(-9 110 130)"><rect x="44" y="52" width="124" height="166" fill="#8f8a7e"/><path d="M44 52h124v60L44 190Z" fill="#b9b3a4"/><path d="M60 80h74M60 100h90M60 120h60" stroke="#37352f" stroke-width="4" stroke-linecap="round"/><path d="M62 156q12-18 24 0t24 0 24 0" fill="none" stroke="#37352f" stroke-width="5" stroke-linecap="round"/></g><path d="M182 132h22m-9-10 10 10-10 10" fill="none" stroke="#14151b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="218" y="40" width="112" height="178" rx="4" fill="#fff"/><path d="M234 70h66M234 90h80M234 110h52" stroke="#14151b" stroke-width="4" stroke-linecap="round"/><path d="M236 150q11-18 22 0t22 0 22 0" fill="none" stroke="#14151b" stroke-width="5" stroke-linecap="round"/></svg></figure><h3>Scan paper</h3><p>Photos become clear pages that you keep writing on.</p></div>
+</div>
+
+<section class="inst" id="install"><div class="in"><h2>Install</h2>
+<ol><li><span>Set up SideStore with the official guide.</span></li><li><span>Download the IPA on the iPad.</span></li><li><span>In SideStore, open “My Apps”, tap the plus and choose the file.</span></li></ol>
+<a class="btn" href="https://docs.sidestore.io/docs/installation/prerequisites">SideStore guide</a>
+<small>iPadOS 17 or later. With a free Apple Account you have to refresh the app in SideStore every seven days.</small></div></section>
+</main>
+<footer><div class="in">Made entirely with AI, not reviewed by professionals. All features, Google Drive and the source code are on <a href="https://github.com/oweztrozoi/PenPDF-App">GitHub</a>.</div></footer>
+
+<script>
+{
+// The clips play without sound while they are on screen; every one has a button to stop it.
+const PLAY = '<svg viewBox="0 0 18 18"><path d="M4 2l12 7-12 7z"/></svg>', PAUSE = '<svg viewBox="0 0 18 18"><path d="M4 2h4v14H4zM10 2h4v14h-4z"/></svg>';
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seen = new IntersectionObserver(list => {
+  for (const { target: v, isIntersecting } of list) {
+    if (!isIntersecting) v.pause(); else if (!v.stopped) v.play().catch(() => {});
+  }
+}, { threshold: .25 });
+for (const v of document.querySelectorAll("video")) {
+  const b = document.createElement("button");
+  const draw = () => { b.innerHTML = v.paused ? PLAY : PAUSE; b.setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
+  v.stopped = still;
+  b.onclick = () => { v.stopped = !v.paused; v.paused ? v.play().catch(() => {}) : v.pause(); };
+  v.onplay = v.onpause = draw; draw();
+  v.after(b); seen.observe(v);
+}
+}
+</script></body></html>

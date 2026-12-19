@@ -6,6 +6,7 @@
 
 <p align="center">
 <a href="https://github.com/oweztrozoi/PenPDF-App/releases/latest"><b>Download the IPA</b></a> ·
+<a href="https://oweztrozoi.github.io/PenPDF-App/">Website</a> ·
 <a href="#installation">Installation</a> ·
 <a href="#features">Features</a> ·
 <a href="#build-it-yourself">Build it yourself</a> ·
