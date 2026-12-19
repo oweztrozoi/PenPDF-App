@@ -16,6 +16,7 @@ import UIKit
 
 /// A text of the card. The text runs take the environment's font; formulas are set at `size`.
 struct MathRichText: View {
+    @Environment(\.appLanguage) private var appLanguage
     let text: String
     let size: CGFloat
     /// The formulas' colour; dynamic colours (`.label`) are taken in the appearance shown. White when dark, black when
@@ -205,6 +206,7 @@ enum MathText {
 
 /// One formula drawn by the renderer; its baseline is the text baseline.
 struct MathView: View {
+    @Environment(\.appLanguage) private var appLanguage
     let node: MathNode
     let size: CGFloat
     var display = false

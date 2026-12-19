@@ -32,34 +32,34 @@ enum ReaderAction: String, CaseIterable, Codable, Hashable {
 
     var title: String {
         switch self {
-        case .close: return "Zurück"
-        case .more: return "Mehr"
-        case .undo: return "Rückgängig"
-        case .redo: return "Wiederholen"
-        case .review: return "Review von Claude"
-        case .sync: return "Sync"
-        case .screenshot: return "Screenshot"
-        case .splitSpace: return "Platz schaffen"
-        case .blankPage: return "Leere Seite einfügen"
-        case .templatePage: return "Seite aus Vorlage …"
-        case .scanPages: return "Seite(n) scannen …"
-        case .photoPages: return "Seite(n) aus Fotos …"
-        case .placePicture: return "Bild einfügen …"
-        case .repeatTemplate: return "Noch eine Seite aus der letzten Vorlage"
-        case .breakPage: return "Seite trennen"
-        case .stickers: return "Sticker …"
-        case .stickerEdit: return "Sticker bearbeiten"
-        case .pages: return "Seiten"
-        case .outline: return "Inhaltsverzeichnis"
-        case .timer: return "Prüfungs-Timer und Pomodoro"
-        case .viewMode: return "Ansicht: Buch"
-        case .fingerDraws: return "Mit dem Finger zeichnen"
-        case .toolBarToggle: return "Stiftleiste zeigen"
-        case .applePicker: return "Stiftleiste von Apple"
-        case .ruler: return "Lineal"
-        case .export: return "Exportieren …"
-        case .settings: return "Einstellungen"
-        case .customize: return "Leisten anpassen …"
+        case .close: return tr("Zurück")
+        case .more: return tr("Mehr")
+        case .undo: return tr("Rückgängig")
+        case .redo: return tr("Wiederholen")
+        case .review: return tr("Review von Claude")
+        case .sync: return tr("Sync")
+        case .screenshot: return tr("Screenshot")
+        case .splitSpace: return tr("Platz schaffen")
+        case .blankPage: return tr("Leere Seite einfügen")
+        case .templatePage: return tr("Seite aus Vorlage …")
+        case .scanPages: return tr("Seite(n) scannen …")
+        case .photoPages: return tr("Seite(n) aus Fotos …")
+        case .placePicture: return tr("Bild einfügen …")
+        case .repeatTemplate: return tr("Noch eine Seite aus der letzten Vorlage")
+        case .breakPage: return tr("Seite trennen")
+        case .stickers: return tr("Sticker …")
+        case .stickerEdit: return tr("Sticker bearbeiten")
+        case .pages: return tr("Seiten")
+        case .outline: return tr("Inhaltsverzeichnis")
+        case .timer: return tr("Prüfungs-Timer und Pomodoro")
+        case .viewMode: return tr("Ansicht: Buch")
+        case .fingerDraws: return tr("Mit dem Finger zeichnen")
+        case .toolBarToggle: return tr("Stiftleiste zeigen")
+        case .applePicker: return tr("Stiftleiste von Apple")
+        case .ruler: return tr("Lineal")
+        case .export: return tr("Exportieren …")
+        case .settings: return tr("Einstellungen")
+        case .customize: return tr("Leisten anpassen …")
         }
     }
 
@@ -129,9 +129,9 @@ enum ReaderBarPlace: String, CaseIterable, Codable, Hashable {
 
     var title: String {
         switch self {
-        case .bar: return "In der Leiste"
-        case .more: return "Im Mehr-Menü"
-        case .hidden: return "Ausgeblendet"
+        case .bar: return tr("In der Leiste")
+        case .more: return tr("Im Mehr-Menü")
+        case .hidden: return tr("Ausgeblendet")
         }
     }
 }
@@ -346,13 +346,13 @@ enum PenBarPlacement: String, CaseIterable, Codable {
 
     var title: String {
         switch self {
-        case .floating: return "Frei verschiebbar"
-        case .top: return "Fest oben"
-        case .bottom: return "Fest unten"
-        case .left: return "Fest links"
-        case .right: return "Fest rechts"
-        case .mergedTop: return "Eine Leiste oben"
-        case .mergedBottom: return "Eine Leiste unten"
+        case .floating: return tr("Frei verschiebbar")
+        case .top: return tr("Fest oben")
+        case .bottom: return tr("Fest unten")
+        case .left: return tr("Fest links")
+        case .right: return tr("Fest rechts")
+        case .mergedTop: return tr("Eine Leiste oben")
+        case .mergedBottom: return tr("Eine Leiste unten")
         }
     }
 
@@ -450,9 +450,9 @@ enum AIRoutes: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .both: return "Beide"
-        case .api: return "Nur Claude-API"
-        case .chat: return "Nur Copy-and-paste"
+        case .both: return tr("Beide")
+        case .api: return tr("Nur Claude-API")
+        case .chat: return tr("Nur Copy-and-paste")
         }
     }
 
@@ -509,7 +509,7 @@ enum ReaderBarMenus {
     }
 
     /// The default sizes offered for stickers (shares of the sheet's area, ReaderStickerGeometry.sizeKey), with names.
-    static let stickerSizes: [(share: Double, title: String)] = [
-        (0.015, "Klein"), (0.03, "Normal"), (0.06, "Groß"), (0.12, "Sehr groß"),
-    ]
+    static var stickerSizes: [(share: Double, title: String)] { [
+        (0.015, tr("Klein")), (0.03, tr("Normal")), (0.06, tr("Groß")), (0.12, tr("Sehr groß")),
+    ] }
 }

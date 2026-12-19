@@ -34,7 +34,8 @@ enum SelfTestDevice {
             + ScanSelfTest.steps
             + group(SelfTestLogic.stickers)
             + group(SelfTestLogic.various)
-            + [SelfTestStep(id: "appsymbol-bilder", group: SelfTestLogic.various, title: "App-Symbole im Paket", run: iconsInBundle)]
+            + [SelfTestStep(id: "appsymbol-bilder", group: SelfTestLogic.various, title: "App-Symbole im Paket", run: iconsInBundle),
+               SelfTestStep(id: "sprachen", group: SelfTestLogic.various, title: "Englische Texte im Paket, eigene Sprachen lesbar", run: languagesReadable)]
             + SelfTestLogic.networkSteps
     }
 
@@ -530,6 +531,19 @@ enum SelfTestDevice {
         let damaged = ReaderLayoutFile.StickerList.self
         let list = try JSONDecoder().decode(damaged, from: Data(#"[{"image": "\#(name)", "x": 0.5, "y": 0.5, "w": 0.1, "h": 0.1}, {"image": "x.png"}, 7]"#.utf8))
         probe.expect(list.stickers.count == 1, "kaputte Einträge fallen weg, der Rest bleibt")
+    }
+
+    // MARK: Languages
+
+    @MainActor
+    static func languagesReadable(_ context: SelfTestContext, _ probe: SelfTestProbe) async throws {
+        let pairs = AppLanguage.pairs
+        probe.expect(pairs.count > 1000, "die englischen Texte sind im Paket (\(pairs.count))")
+        probe.expect(pairs.allSatisfy { Phrase.slots(in: $0.de) == Phrase.slots(in: $0.en) }, "alle Platzhalter stimmen überein")
+        for language in AppLanguage.store.languages() {
+            let missing = language.missing(of: pairs).count
+            probe.expect(missing < pairs.count, "„\(language.name)“: \(pairs.count - missing) von \(pairs.count) Texten")
+        }
     }
 
     // MARK: Icons

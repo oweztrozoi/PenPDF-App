@@ -15,16 +15,16 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .abend: return "Abend"
-        case .blau: return "Blau"
-        case .tuerkis: return "Türkis"
-        case .gruen: return "Grün"
-        case .gelb: return "Gelb"
-        case .orange: return "Orange"
-        case .rot: return "Rot"
-        case .pink: return "Pink"
-        case .violett: return "Violett"
-        case .graphit: return "Graphit"
+        case .abend: return tr("Abend")
+        case .blau: return tr("Blau")
+        case .tuerkis: return tr("Türkis")
+        case .gruen: return tr("Grün")
+        case .gelb: return tr("Gelb")
+        case .orange: return tr("Orange")
+        case .rot: return tr("Rot")
+        case .pink: return tr("Pink")
+        case .violett: return tr("Violett")
+        case .graphit: return tr("Graphit")
         }
     }
 

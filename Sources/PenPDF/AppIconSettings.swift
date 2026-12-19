@@ -23,6 +23,7 @@ extension AppIconChoice {
 
 /// "App-Symbol": the icon's colour, chosen by hand or following the accent colour.
 struct AppIconSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage(AppIconChoice.key) private var chosen = AppIconChoice.standard.rawValue
     @AppStorage(AppIconChoice.followKey) private var follows = false
     @AppStorage(AccentTint.key) private var accent = ""
@@ -50,26 +51,26 @@ struct AppIconSection: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("App-Symbol \(icon.title)")
+                    .accessibilityLabel(tr("App-Symbol \(icon.title)"))
                     .accessibilityAddTraits(shown == icon ? .isSelected : [])
                     .contextMenu {
                         if let url = icon.pictureURL {
-                            ShareLink(item: url) { Label("Als Bild sichern oder teilen", systemImage: "square.and.arrow.up") }
+                            ShareLink(item: url) { Label(tr("Als Bild sichern oder teilen"), systemImage: "square.and.arrow.up") }
                         }
                     }
                 }
             }
             .padding(.vertical, 8)
-            Toggle("An Akzentfarbe anpassen", isOn: $follows)
+            Toggle(tr("An Akzentfarbe anpassen"), isOn: $follows)
             if let url = shown.pictureURL {
-                ShareLink(item: url) { Label("Symbol „\(shown.title)“ als Bild sichern", systemImage: "square.and.arrow.down") }
+                ShareLink(item: url) { Label(tr("Symbol „\(shown.title)“ als Bild sichern"), systemImage: "square.and.arrow.down") }
             }
         } header: {
-            Text("App-Symbol")
+            Text(tr("App-Symbol"))
         } footer: {
             Text(UIApplication.shared.supportsAlternateIcons
-                 ? "Mit „An Akzentfarbe anpassen“ nimmt die App das Symbol, das der Akzentfarbe am nächsten kommt. Das System meldet jeden Wechsel kurz. Läuft PenPDF in einer anderen App wie LiveContainer, bleibt das Symbol dort unverändert. Als Bild gesichert, lässt sich ein Symbol in der Kurzbefehle-App einem Kurzbefehl auf dem Home-Bildschirm geben; jedes Symbol gibt es auch einzeln, wenn du es gedrückt hältst."
-                 : "Hier lässt sich das Symbol nicht wechseln: PenPDF läuft in einer anderen App, oder das System erlaubt es nicht. Als Bild gesichert, lässt sich ein Symbol aber in der Kurzbefehle-App einem Kurzbefehl auf dem Home-Bildschirm geben; jedes Symbol gibt es auch einzeln, wenn du es gedrückt hältst.")
+                 ? tr("Mit „An Akzentfarbe anpassen“ nimmt die App das Symbol, das der Akzentfarbe am nächsten kommt. Das System meldet jeden Wechsel kurz. Läuft PenPDF in einer anderen App wie LiveContainer, bleibt das Symbol dort unverändert. Als Bild gesichert, lässt sich ein Symbol in der Kurzbefehle-App einem Kurzbefehl auf dem Home-Bildschirm geben; jedes Symbol gibt es auch einzeln, wenn du es gedrückt hältst.")
+                 : tr("Hier lässt sich das Symbol nicht wechseln: PenPDF läuft in einer anderen App, oder das System erlaubt es nicht. Als Bild gesichert, lässt sich ein Symbol aber in der Kurzbefehle-App einem Kurzbefehl auf dem Home-Bildschirm geben; jedes Symbol gibt es auch einzeln, wenn du es gedrückt hältst."))
         }
         .onChange(of: chosen) { _, _ in apply() }
         .onChange(of: follows) { _, _ in apply() }

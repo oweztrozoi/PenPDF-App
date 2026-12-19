@@ -76,6 +76,7 @@ extension AppModel {
 
 /// The top of the library (`route` nil) or one folder.
 struct LibraryPage: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var index: LibraryIndex
     let route: LibraryRoute?
@@ -105,7 +106,7 @@ struct LibraryPage: View {
         let contents = index.contents(at: folder, order: order)
         let results = !query.isEmpty || filter != nil
         let shown = results ? index.found(query: query, filter: filter, in: folder, order: order) : contents.documents
-        let name = contents.path.last?.name ?? folder.last ?? "Ordner"
+        let name = contents.path.last?.name ?? folder.last ?? tr("Ordner")
         // The folders on the page, chosen with the documents ("Auswählen" on the start page too).
         let shownFolders = results ? index.foundFolders(query: query, in: folder) : contents.folders
         Group {
@@ -115,11 +116,11 @@ struct LibraryPage: View {
                 LibraryEmptyState(actions: actions, clipboardHasPDF: clipboardHasPDF)
             } else if !isTop && !contents.exists {
                 ContentUnavailableView {
-                    Label("Diesen Ordner gibt es nicht mehr", systemImage: "folder.badge.questionmark")
+                    Label(tr("Diesen Ordner gibt es nicht mehr"), systemImage: "folder.badge.questionmark")
                 } description: {
-                    Text("Er wurde umbenannt, verschoben oder gelöscht.")
+                    Text(tr("Er wurde umbenannt, verschoben oder gelöscht."))
                 } actions: {
-                    Button("Zur Bibliothek") { path = [] }
+                    Button(tr("Zur Bibliothek")) { path = [] }
                 }
             } else {
                 LibraryScroll(reveal: route?.reveal, refresh: { [model] in await model.refreshLibrary() }) { grid in
@@ -130,7 +131,7 @@ struct LibraryPage: View {
         .navigationTitle(isTop ? LibraryTree.topName : name)
         .navigationBarTitleDisplayMode(isTop ? .automatic : .inline)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: isTop ? "Dokumente und Ordner suchen" : "In „\(name)“ suchen")
+                    prompt: isTop ? tr("Dokumente und Ordner suchen") : tr("In „\(name)“ suchen"))
         .toolbar {
             LibraryToolbar(atTop: isTop, folder: folder, actions: actions, selecting: selecting,
                            canSelect: !shown.isEmpty || !shownFolders.isEmpty, trashCount: index.trashCount, clipboardHasPDF: clipboardHasPDF,
@@ -172,14 +173,14 @@ struct LibraryPage: View {
                 }
                 if !contents.folders.isEmpty {
                     // While choosing all of them, not two rows: what "Alle" takes is on screen.
-                    FolderSection(title: "Ordner", folders: isTop ? LibraryHome.folderChips(contents.folders) : contents.folders,
+                    FolderSection(title: tr("Ordner"), folders: isTop ? LibraryHome.folderChips(contents.folders) : contents.folders,
                                   layout: layout, foldable: isTop && !selecting, open: $foldersOpen, actions: actions,
                                   selecting: selecting, selection: selection, toggle: { selection.toggle(folder: $0.keys) },
                                   openFolder: { path.append(LibraryRoute(keys: $0.keys)) })
                         .padding(.horizontal, grid.margin)
                 }
                 if !contents.documents.isEmpty {
-                    documents(title: isTop && !contents.folders.isEmpty ? "Nicht einsortiert" : "Dokumente", docs: contents.documents,
+                    documents(title: isTop && !contents.folders.isEmpty ? tr("Nicht einsortiert") : tr("Dokumente"), docs: contents.documents,
                               grid: grid, order: order, places: false)
                 } else if !isTop && contents.folders.isEmpty {
                     emptyFolder.padding(.horizontal, grid.margin)
@@ -190,7 +191,7 @@ struct LibraryPage: View {
                     nothingFound(query: query).padding(.horizontal, grid.margin)
                 } else {
                     if !folders.isEmpty {
-                        FolderSection(title: "Ordner", folders: folders, layout: layout, place: { LibraryTree.placeText(Array($0.keys.dropLast())) },
+                        FolderSection(title: tr("Ordner"), folders: folders, layout: layout, place: { LibraryTree.placeText(Array($0.keys.dropLast())) },
                                       foldable: false, open: .constant(true), actions: actions,
                                       selecting: selecting, selection: selection, toggle: { selection.toggle(folder: $0.keys) },
                                       openFolder: { path.append(LibraryRoute(keys: $0.keys)) })
@@ -205,7 +206,7 @@ struct LibraryPage: View {
     }
 
     private func resultsTitle(_ count: Int) -> String {
-        let documents = count == 1 ? "1 Dokument" : "\(count) Dokumente"
+        let documents = count == 1 ? tr("1 Dokument") : tr("\(count) Dokumente")
         guard let filter else { return documents }
         return "\(documents) \(filter.heading)"
     }
@@ -221,8 +222,8 @@ struct LibraryPage: View {
     private var emptyFolder: some View {
         VStack(spacing: 12) {
             Image(systemName: "folder").font(.system(size: 40)).foregroundStyle(.tertiary)
-            Text("Dieser Ordner ist leer").font(.headline)
-            Text("Ein Dokument lange drücken und „Verschieben nach …“ wählen, es auf diesen Ordner ziehen, oder hier etwas Neues anlegen.")
+            Text(tr("Dieser Ordner ist leer")).font(.headline)
+            Text(tr("Ein Dokument lange drücken und „Verschieben nach …“ wählen, es auf diesen Ordner ziehen, oder hier etwas Neues anlegen."))
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             // Side by side while both fit on one line each, else one above the other (never a word broken).
             ViewThatFits(in: .horizontal) {
@@ -237,20 +238,20 @@ struct LibraryPage: View {
 
     @ViewBuilder
     private func emptyFolderButtons(_ folder: [String]) -> some View {
-        Button { actions.create(.newDocument, folder) } label: { Label("Neues Dokument", systemImage: "doc.badge.plus").lineLimit(1) }
+        Button { actions.create(.newDocument, folder) } label: { Label(tr("Neues Dokument"), systemImage: "doc.badge.plus").lineLimit(1) }
             .buttonStyle(.borderedProminent)
-        Button { actions.newFolder(folder) } label: { Label("Neuer Ordner", systemImage: "folder.badge.plus").lineLimit(1) }
+        Button { actions.newFolder(folder) } label: { Label(tr("Neuer Ordner"), systemImage: "folder.badge.plus").lineLimit(1) }
             .buttonStyle(.bordered)
     }
 
     private func nothingFound(query: String) -> some View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.system(size: 36)).foregroundStyle(.tertiary)
-            Text("Nichts gefunden").font(.headline)
-            Text(query.isEmpty ? "Kein Dokument passt zum Filter." : "Kein Dokument und kein Ordner passt zu „\(query)“.")
+            Text(tr("Nichts gefunden")).font(.headline)
+            Text(query.isEmpty ? tr("Kein Dokument passt zum Filter.") : tr("Kein Dokument und kein Ordner passt zu „\(query)“."))
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if filter != nil {
-                Button("Filter aufheben") { filter = nil }.buttonStyle(.bordered)
+                Button(tr("Filter aufheben")) { filter = nil }.buttonStyle(.bordered)
             }
         }
         .frame(maxWidth: .infinity)
@@ -276,12 +277,12 @@ struct LibraryPage: View {
         let all = (!shown.isEmpty || !shownFolders.isEmpty) && shown.allSatisfy { selection.contains($0.id) }
             && shownFolders.allSatisfy { selection.contains(folder: $0) }
         let count = chosen.count + chosenFolders.count
-        let hint = shownFolders.isEmpty ? "Dokumente antippen" : shown.isEmpty ? "Ordner antippen" : "Dokumente oder Ordner antippen"
+        let hint = shownFolders.isEmpty ? tr("Dokumente antippen") : shown.isEmpty ? tr("Ordner antippen") : tr("Dokumente oder Ordner antippen")
         return HStack(spacing: 16) {
-            Button(all ? "Keine" : "Alle") { selection.toggleAll(shown.map(\.id), folders: shownFolders) }
+            Button(all ? tr("Keine") : tr("Alle")) { selection.toggleAll(shown.map(\.id), folders: shownFolders) }
                 .lineLimit(1)
                 .fixedSize()
-            Text(count == 0 ? hint : count == 1 ? "1 ausgewählt" : "\(count) ausgewählt")
+            Text(count == 0 ? hint : count == 1 ? tr("1 ausgewählt") : tr("\(count) ausgewählt"))
                 .font(.subheadline.weight(.medium))
                 .frame(maxWidth: .infinity)
                 .lineLimit(1)
@@ -304,11 +305,11 @@ struct LibraryPage: View {
         // A folder's documents go into the export with it.
         let exported = folders.isEmpty ? chosen : LibraryHome.documents(index.docs, chosen: Set(chosen.map(\.id)), inFolders: folders)
         return HStack(spacing: 16) {
-            Button { exportChosen(exported) } label: { Label("Exportieren", systemImage: "square.and.arrow.up") }
+            Button { exportChosen(exported) } label: { Label(tr("Exportieren"), systemImage: "square.and.arrow.up") }
                 .disabled(exported.isEmpty)
-            Button { move(chosen, folders: folders) } label: { Label("Verschieben", systemImage: "arrowshape.turn.up.right") }
+            Button { move(chosen, folders: folders) } label: { Label(tr("Verschieben"), systemImage: "arrowshape.turn.up.right") }
             Button(role: .destructive) { trash(chosen, folders: folders) } label: {
-                Label(folders.isEmpty ? "Papierkorb" : "Löschen", systemImage: "trash")
+                Label(folders.isEmpty ? tr("Papierkorb") : tr("Löschen"), systemImage: "trash")
             }
         }
     }
@@ -352,6 +353,7 @@ struct LibraryPage: View {
 
 /// "Weitermachen": the three documents opened last, side by side on a wide window, one below the other on a narrow one.
 private struct ResumeSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     let docs: [Doc]
     let layout: LibraryHome.Layout
     let actions: LibraryActions
@@ -360,7 +362,7 @@ private struct ResumeSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeading(title: "Weitermachen")
+            SectionHeading(title: tr("Weitermachen"))
             let columns = Array(repeating: GridItem(.flexible(), spacing: LibraryGrid.gap / 2, alignment: .top), count: layout.resumeColumns)
             LazyVGrid(columns: columns, alignment: .leading, spacing: LibraryGrid.gap / 2) {
                 ForEach(docs) { doc in
@@ -376,6 +378,7 @@ private struct ResumeSection: View {
 
 /// Folders as chips; at the top two rows of them, then "Alle Ordner".
 private struct FolderSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     let title: String
     let folders: [LibraryTree.Folder]
     let layout: LibraryHome.Layout
@@ -395,7 +398,7 @@ private struct FolderSection: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeading(title: title, detail: "\(folders.count)") {
                 if canFold {
-                    Button(open ? "Weniger" : "Alle Ordner") { open.toggle() }
+                    Button(open ? tr("Weniger") : tr("Alle Ordner")) { open.toggle() }
                         .font(.subheadline)
                 }
             }
@@ -417,6 +420,7 @@ private struct FolderSection: View {
 
 /// The documents of a page, as grid or list, with the order and the style at the heading.
 private struct DocumentSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     let title: String
     let docs: [Doc]
     let grid: LibraryGrid
@@ -439,7 +443,7 @@ private struct DocumentSection: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeading(title: title, detail: places ? nil : "\(docs.count)") {
                 Menu {
-                    Picker("Sortieren nach", selection: Binding(get: { order }, set: { storedOrder = $0.rawValue })) {
+                    Picker(tr("Sortieren nach"), selection: Binding(get: { order }, set: { storedOrder = $0.rawValue })) {
                         ForEach(LibraryTree.Order.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                 } label: {
@@ -447,14 +451,14 @@ private struct DocumentSection: View {
                         .font(.subheadline)
                         .lineLimit(1)
                 }
-                .accessibilityLabel("Sortieren nach, \(order.title)")
+                .accessibilityLabel(tr("Sortieren nach, \(order.title)"))
                 Button { storedStyle = style.other.rawValue } label: {
                     Image(systemName: style.other.symbol)
                         .font(.subheadline.weight(.semibold))
                         .frame(minWidth: 32, minHeight: 32)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Als \(style.other.title) zeigen")
+                .accessibilityLabel(tr("Als \(style.other.title) zeigen"))
             }
             .padding(.horizontal, grid.margin)
             switch style {
@@ -501,6 +505,7 @@ private struct DocumentSection: View {
 
 /// The quick filters under the search: each finds the documents of the whole library in that state, with how many.
 private struct FilterChips: View {
+    @Environment(\.appLanguage) private var appLanguage
     let counts: [LibraryHome.Filter: Int]
     @Binding var chosen: LibraryHome.Filter?
     let margin: Double
@@ -543,6 +548,7 @@ private struct FilterChips: View {
 
 /// The notices of the library in one place at the top: the most pressing one, the others folded below it.
 struct LibraryNoticeBar: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var index: LibraryIndex
     let top: Bool
@@ -582,7 +588,7 @@ struct LibraryNoticeBar: View {
                             expanded.toggle()
                         } label: {
                             HStack {
-                                Text(expanded ? "Weniger" : LibraryHome.moreText(notices.count) ?? "")
+                                Text(expanded ? tr("Weniger") : LibraryHome.moreText(notices.count) ?? "")
                                 Spacer()
                                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
                             }
@@ -658,6 +664,7 @@ struct LibraryNoticeBar: View {
 
 /// No document yet: the first steps, each a button.
 private struct LibraryEmptyState: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     let actions: LibraryActions
     let clipboardHasPDF: Bool
@@ -673,7 +680,7 @@ private struct LibraryEmptyState: View {
     private var steps: [Step] {
         var steps: [Step] = []
         if !model.signedIn {
-            steps.append(Step(id: "signin", title: "Bei Google anmelden", subtitle: "Damit deine Notizen als PDF in Google Drive gesichert werden.",
+            steps.append(Step(id: "signin", title: tr("Bei Google anmelden"), subtitle: tr("Damit deine Notizen als PDF in Google Drive gesichert werden."),
                               symbol: "person.crop.circle.badge.plus", action: actions.settings))
         }
         for entry in [LibraryCreateAction.importDrive, .importFiles, .scan, .photos, .newDocument] where entry.isAvailable {
@@ -690,8 +697,8 @@ private struct LibraryEmptyState: View {
                     .font(.system(size: 52))
                     .foregroundStyle(AnyShapeStyle.accent())
                     .accessibilityHidden(true)
-                Text("Noch keine Dokumente").font(.title2.weight(.bold))
-                Text("Deine Notizen landen als zweites PDF im Drive-Ordner „PenPDF“; das Original bleibt unverändert.")
+                Text(tr("Noch keine Dokumente")).font(.title2.weight(.bold))
+                Text(tr("Deine Notizen landen als zweites PDF im Drive-Ordner „PenPDF“; das Original bleibt unverändert."))
                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 VStack(spacing: 10) {
                     ForEach(Array(steps.enumerated()), id: \.element.id) { number, step in
@@ -722,7 +729,7 @@ private struct LibraryEmptyState: View {
                         PasteButton(supportedContentTypes: [.pdf]) { actions.paste($0) }
                     }
                 }
-                Text("Tipp: PDFs lassen sich auch aus anderen Apps mit „Teilen“ an PenPDF schicken oder auf die Bibliothek ziehen.")
+                Text(tr("Tipp: PDFs lassen sich auch aus anderen Apps mit „Teilen“ an PenPDF schicken oder auf die Bibliothek ziehen."))
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .frame(maxWidth: 520)
@@ -736,6 +743,7 @@ private struct LibraryEmptyState: View {
 
 /// The scrolling area of a page: the grid for its width, pull to refresh, a document scrolled to when asked.
 private struct LibraryScroll<Content: View>: View {
+    @Environment(\.appLanguage) private var appLanguage
     var reveal: UUID? = nil
     let refresh: @Sendable () async -> Void
     @ViewBuilder let content: (LibraryGrid) -> Content
@@ -781,7 +789,7 @@ private struct LibraryToolbar: ToolbarContent {
         }
         if selecting {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Fertig", action: stopSelecting).fontWeight(.semibold)
+                Button(tr("Fertig"), action: stopSelecting).fontWeight(.semibold)
             }
         } else {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -793,28 +801,28 @@ private struct LibraryToolbar: ToolbarContent {
                 SyncButton()
                 Menu {
                     if canSelect {
-                        Button(action: startSelecting) { Label("Auswählen", systemImage: "checkmark.circle") }
+                        Button(action: startSelecting) { Label(tr("Auswählen"), systemImage: "checkmark.circle") }
                     }
                     if let sortWithAI = actions.sortWithAI {
-                        Section("Ordnen") {
+                        Section(tr("Ordnen")) {
                             if AIRoutes.current.offersAPI {
-                                Button(action: sortWithAI) { Label("Mit KI sortieren", systemImage: "sparkles") }
+                                Button(action: sortWithAI) { Label(tr("Mit KI sortieren"), systemImage: "sparkles") }
                             }
                             if AIRoutes.current.offersChat, let sortByPaste = actions.sortByPaste {
-                                Button(action: sortByPaste) { Label("Sortieren per Copy-and-paste", systemImage: "doc.on.clipboard") }
+                                Button(action: sortByPaste) { Label(tr("Sortieren per Copy-and-paste"), systemImage: "doc.on.clipboard") }
                             }
                             if let undoSorting = actions.undoSorting {
-                                Button(action: undoSorting) { Label("Sortierung rückgängig", systemImage: "arrow.uturn.backward") }
+                                Button(action: undoSorting) { Label(tr("Sortierung rückgängig"), systemImage: "arrow.uturn.backward") }
                             }
                         }
                     }
                     Section {
                         Button(action: actions.showTrash) {
-                            Label(trashCount > 0 ? "Papierkorb (\(trashCount))" : "Papierkorb", systemImage: "trash")
+                            Label(trashCount > 0 ? tr("Papierkorb (\(trashCount))") : tr("Papierkorb"), systemImage: "trash")
                         }
                     }
                 } label: {
-                    Label("Mehr", systemImage: "ellipsis.circle")
+                    Label(tr("Mehr"), systemImage: "ellipsis.circle")
                 }
                 Menu {
                     ForEach(LibraryCreateAction.menu, id: \.self) { part in
@@ -825,7 +833,7 @@ private struct LibraryToolbar: ToolbarContent {
                         }
                     }
                 } label: {
-                    Label("Hinzufügen", systemImage: "plus")
+                    Label(tr("Hinzufügen"), systemImage: "plus")
                 }
             }
         }
@@ -834,6 +842,7 @@ private struct LibraryToolbar: ToolbarContent {
 
 /// The account's state on the button that opens the settings.
 private struct SettingsButton: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     let action: () -> Void
 
@@ -841,13 +850,14 @@ private struct SettingsButton: View {
         Button(action: action) {
             Image(systemName: model.signedIn ? "person.crop.circle.badge.checkmark" : "person.crop.circle.badge.exclamationmark")
         }
-        .accessibilityLabel(model.signedIn ? "Einstellungen" : "Einstellungen, nicht bei Google angemeldet")
+        .accessibilityLabel(model.signedIn ? tr("Einstellungen") : tr("Einstellungen, nicht bei Google angemeldet"))
     }
 }
 
 /// "Bibliothek › Uni › Mathe": each step back is a button and takes documents dropped on it; long paths scroll, the
 /// end in view.
 private struct PathBar: View {
+    @Environment(\.appLanguage) private var appLanguage
     let crumbs: [LibraryTree.Crumb]
     let margin: Double
     let go: ([String]) -> Void
@@ -886,12 +896,13 @@ private struct PathBar: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Pfad")
+        .accessibilityLabel(tr("Pfad"))
     }
 }
 
 /// A step back in the path bar; a document dropped on it moves into that folder.
 private struct CrumbButton: View {
+    @Environment(\.appLanguage) private var appLanguage
     let crumb: LibraryTree.Crumb
     let go: ([String]) -> Void
     let drop: ([UUID], [String]) -> Bool
@@ -918,6 +929,7 @@ private struct CrumbButton: View {
 /// Where to move documents or a folder: the library's folders as a tree, the one chosen ticked, "Verschieben" to
 /// take it; a new folder is made inside the one chosen.
 struct FolderPicker: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
     let title: String
@@ -955,9 +967,9 @@ struct FolderPicker: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Abbrechen")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Verschieben") {
+                    Button(tr("Verschieben")) {
                         guard let chosen else { return }
                         do {
                             try pick(chosen)
@@ -975,14 +987,14 @@ struct FolderPicker: View {
                         newName = ""
                         naming = true
                     } label: {
-                        Label("Neuer Ordner", systemImage: "folder.badge.plus").labelStyle(.titleAndIcon)
+                        Label(tr("Neuer Ordner"), systemImage: "folder.badge.plus").labelStyle(.titleAndIcon)
                     }
                 }
             }
-            .alert("Neuer Ordner", isPresented: $naming) {
-                TextField("Name", text: $newName)
-                Button("Abbrechen", role: .cancel) {}
-                Button("Anlegen") {
+            .alert(tr("Neuer Ordner"), isPresented: $naming) {
+                TextField(tr("Name"), text: $newName)
+                Button(tr("Abbrechen"), role: .cancel) {}
+                Button(tr("Anlegen")) {
                     do {
                         chosen = try library.createFolder(named: newName, in: chosen ?? [])
                     } catch let failure as FolderName.Problem {
@@ -992,7 +1004,7 @@ struct FolderPicker: View {
                     }
                 }
             } message: {
-                Text("In „\(chosen?.last ?? LibraryTree.topName)“")
+                Text(tr("In „\(chosen?.last ?? LibraryTree.topName)“"))
             }
             .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
                 Button("OK") {}
@@ -1010,7 +1022,7 @@ struct FolderPicker: View {
                 Text(name).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 8)
                 if current.map(FolderName.keys) == FolderName.keys(path) {
-                    Text("Jetzt hier").font(.caption).foregroundStyle(.secondary)
+                    Text(tr("Jetzt hier")).font(.caption).foregroundStyle(.secondary)
                 }
                 if isChosen {
                     Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(AnyShapeStyle.accent())

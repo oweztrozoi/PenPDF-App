@@ -66,7 +66,7 @@ final class ScanSession: ObservableObject {
         guard count > 0 else { return }
         let folder = self.folder
         for index in 0..<count {
-            working = "Seite \(index + 1) von \(count) wird übernommen …"
+            working = tr("Seite \(index + 1) von \(count) wird übernommen …")
             // One page at a time; the camera's own picture is let go before the next.
             let image = scan.imageOfPage(at: index)
             let stored = await Task.detached(priority: .userInitiated) { () -> Result<(file: String, width: Int, height: Int), Error> in
@@ -85,7 +85,7 @@ final class ScanSession: ObservableObject {
     func add(photos providers: [NSItemProvider]) async {
         var failed = 0
         for (index, provider) in providers.enumerated() {
-            working = "Foto \(index + 1) von \(providers.count) wird übernommen …"
+            working = tr("Foto \(index + 1) von \(providers.count) wird übernommen …")
             do {
                 let file = try await PhotoImport.ingest(provider, into: folder)
                 await append(photo: file)
@@ -94,14 +94,14 @@ final class ScanSession: ObservableObject {
             }
         }
         working = nil
-        if failed > 0 { problem = failed == 1 ? "Ein Foto ließ sich nicht lesen." : "\(failed) Fotos ließen sich nicht lesen." }
+        if failed > 0 { problem = failed == 1 ? tr("Ein Foto ließ sich nicht lesen.") : tr("\(failed) Fotos ließen sich nicht lesen.") }
     }
 
     func add(files urls: [URL]) async {
         var failed: [String] = []
         let folder = self.folder
         for (index, url) in urls.enumerated() {
-            working = "Bild \(index + 1) von \(urls.count) wird übernommen …"
+            working = tr("Bild \(index + 1) von \(urls.count) wird übernommen …")
             let stored = await Task.detached(priority: .userInitiated) { () -> Result<(file: String, width: Int, height: Int), Error> in
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -113,7 +113,7 @@ final class ScanSession: ObservableObject {
             }
         }
         working = nil
-        if !failed.isEmpty { problem = "Nicht lesbar: " + failed.joined(separator: ", ") }
+        if !failed.isEmpty { problem = tr("Nicht lesbar: \(failed.joined(separator: ", "))") }
     }
 
     /// A photo with the document in it found (used while "Dokument zuschneiden" is on).
@@ -192,14 +192,14 @@ final class ScanSession: ObservableObject {
     /// not about one page (no key, no credit, no connection); a page whose answer cannot be read keeps its photo.
     func rewriteWithAPI(_ ids: [String]) async {
         guard let key = ClaudeKey.load()?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else {
-            problem = "Kein Claude-API-Key eingestellt (Einstellungen › Claude). Du kannst die Seite stattdessen über einen Chat neu setzen lassen."
+            problem = tr("Kein Claude-API-Key eingestellt (Einstellungen › Claude). Du kannst die Seite stattdessen über einen Chat neu setzen lassen.")
             return
         }
         let folder = self.folder, crop = self.crop
         var problems: [String] = []
         loop: for (number, id) in ids.enumerated() {
             guard let page = pages.first(where: { $0.id == id }) else { continue }
-            if ids.count > 1 { working = "Seite \(number + 1) von \(ids.count) wird neu gesetzt …" }
+            if ids.count > 1 { working = tr("Seite \(number + 1) von \(ids.count) wird neu gesetzt …") }
             rewriting.insert(id)
             defer { rewriting.remove(id) }
             guard let picture = await Task.detached(priority: .userInitiated, operation: { RewriteAI.picture(page, folder: folder, crop: crop) }).value else {
@@ -211,7 +211,7 @@ final class ScanSession: ObservableObject {
                 if let index = index(of: id) { pages[index].rewrite = blocks }
             case let .failure(failure):
                 let position = (index(of: id) ?? 0) + 1
-                problems.append(ids.count > 1 ? "Seite \(position): \(failure.localizedDescription)" : failure.localizedDescription)
+                problems.append(ids.count > 1 ? tr("Seite \(position): \(failure.localizedDescription)") : failure.localizedDescription)
                 // No key, no credit, no connection: every further page would fail the same way.
                 if case let .request(request) = failure, !request.mayHaveCost { break loop }
             }
@@ -225,7 +225,7 @@ final class ScanSession: ObservableObject {
         let chosen = Array(ids.prefix(RewriteFormat.chatPictureLimit))
         let folder = self.folder, crop = self.crop
         let chosenPages = chosen.compactMap { id in pages.first { $0.id == id } }
-        working = "Bilder werden vorbereitet …"
+        working = tr("Bilder werden vorbereitet …")
         let pictures = await Task.detached(priority: .userInitiated) { chosenPages.compactMap { RewriteAI.picture($0, folder: folder, crop: crop) } }.value
         working = nil
         guard pictures.count == chosenPages.count, !pictures.isEmpty else {
@@ -235,10 +235,11 @@ final class ScanSession: ObservableObject {
         _ = RewriteAI.copyChatRequest(pictures: pictures)
         chatWaiting = chosenPages.map(\.id)
         attachClipboard()
-        let note = ids.count > chosen.count ? " (die ersten \(chosen.count) von \(ids.count) Seiten; danach die nächsten)" : ""
+        let note = ids.count > chosen.count ? tr(" (die ersten \(chosen.count) von \(ids.count) Seiten; danach die nächsten)") : ""
         working = nil
-        notice = (pictures.count == 1 ? "Bild und Prompt kopiert" : "\(pictures.count) Bilder und Prompt kopiert")
-            + " – in einen Chat einfügen, die Antwort kopieren und hierher zurückkommen\(note)."
+        notice = pictures.count == 1
+            ? tr("Bild und Prompt kopiert – in einen Chat einfügen, die Antwort kopieren und hierher zurückkommen\(note).")
+            : tr("\(pictures.count) Bilder und Prompt kopiert – in einen Chat einfügen, die Antwort kopieren und hierher zurückkommen\(note).")
     }
 
     /// A short message under the grid.
@@ -254,7 +255,7 @@ final class ScanSession: ObservableObject {
                 if let index = index(of: id) { pages[index].rewrite = blocks }
             }
             chatWaiting = nil
-            notice = waiting.count == 1 ? "Seite neu gesetzt." : "\(waiting.count) Seiten neu gesetzt."
+            notice = waiting.count == 1 ? tr("Seite neu gesetzt.") : tr("\(waiting.count) Seiten neu gesetzt.")
             ClipboardAnswer.clear(RewriteFormat.clipboardKind)
             return true
         case let .failure(problem):

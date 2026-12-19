@@ -13,7 +13,7 @@ enum Config {
 
     /// Written into the files the app leaves in Drive; raised with every release.
     /// Also in Info.plist (CFBundleShortVersionString): what the system and LiveContainer show.
-    static let appVersion = "1.1.1"
+    static let appVersion = "1.2.0"
 
     /// The copy with notes is stored under this name.
     static func annotatedName(for name: String) -> String { "\(name) (Notizen).pdf" }

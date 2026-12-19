@@ -33,10 +33,10 @@ enum InkShape {
 
         var name: String {
             switch self {
-            case .line: return "Linie"
-            case let .ellipse(_, rx, ry, _): return abs(rx - ry) < 0.001 ? "Kreis" : "Ellipse"
-            case let .polygon(corners): return corners.count == 3 ? "Dreieck" : corners.count == 4 ? "Rechteck" : "Vieleck"
-            case .arrow: return "Pfeil"
+            case .line: return tr("Linie")
+            case let .ellipse(_, rx, ry, _): return abs(rx - ry) < 0.001 ? tr("Kreis") : tr("Ellipse")
+            case let .polygon(corners): return corners.count == 3 ? tr("Dreieck") : corners.count == 4 ? tr("Rechteck") : tr("Vieleck")
+            case .arrow: return tr("Pfeil")
             }
         }
 

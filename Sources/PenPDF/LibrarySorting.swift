@@ -100,13 +100,13 @@ enum LibrarySorting {
 
         var text: String {
             switch self {
-            case .missing: return "nicht in der Antwort"
-            case .duplicate: return "mehrfach in der Antwort"
-            case let .invalidName(name): return "„\(name)“ geht als Ordnername nicht"
-            case .tooDeep: return "Ordner tiefer als \(LibrarySorting.maxDepth) Ebenen"
-            case let .caseClash(name): return "„\(name)“ unterscheidet sich von einem Ordner nur in Groß-/Kleinschreibung"
-            case .folderLimit: return "mehr als \(LibrarySorting.maxNewFolders) neue Ordner in einem Lauf"
-            case let .notSorted(why): return "nicht sortiert: \(why)"
+            case .missing: return tr("nicht in der Antwort")
+            case .duplicate: return tr("mehrfach in der Antwort")
+            case let .invalidName(name): return tr("„\(name)“ geht als Ordnername nicht")
+            case .tooDeep: return tr("Ordner tiefer als \(LibrarySorting.maxDepth) Ebenen")
+            case let .caseClash(name): return tr("„\(name)“ unterscheidet sich von einem Ordner nur in Groß-/Kleinschreibung")
+            case .folderLimit: return tr("mehr als \(LibrarySorting.maxNewFolders) neue Ordner in einem Lauf")
+            case let .notSorted(why): return tr("nicht sortiert: \(why)")
             }
         }
     }
@@ -162,21 +162,21 @@ enum LibrarySorting {
         var message: String {
             switch self {
             case .empty:
-                return "Es ist nichts da: Kopiere zuerst Claudes Antwort."
+                return tr("Es ist nichts da: Kopiere zuerst Claudes Antwort.")
             case .noJSON:
-                return "In der Antwort steht kein JSON. Bitte Claude, nur mit dem JSON zu antworten, wie am Ende der kopierten Anfrage beschrieben."
+                return tr("In der Antwort steht kein JSON. Bitte Claude, nur mit dem JSON zu antworten, wie am Ende der kopierten Anfrage beschrieben.")
             case .truncated:
-                return "Die Antwort bricht mitten im JSON ab. Kopiere die ganze Antwort oder bitte Claude, sie vollständig zu wiederholen."
+                return tr("Die Antwort bricht mitten im JSON ab. Kopiere die ganze Antwort oder bitte Claude, sie vollständig zu wiederholen.")
             case .wrongShape:
-                return "Das JSON hat nicht die erwartete Form {\"anfrage\": …, \"folders\": [{\"path\": [\"…\"], \"docs\": [1, 2]}]}."
+                return tr("Das JSON hat nicht die erwartete Form {\"anfrage\": …, \"folders\": [{\"path\": [\"…\"], \"docs\": [1, 2]}]}.")
             case .foreignNumbers:
-                return "Keine Nummer in der Antwort gehört zur kopierten Liste. Gehört die Antwort zu einer älteren Anfrage? Kopiere die Anfrage neu."
+                return tr("Keine Nummer in der Antwort gehört zur kopierten Liste. Gehört die Antwort zu einer älteren Anfrage? Kopiere die Anfrage neu.")
             case .ownRequest:
-                return "Das ist die kopierte Anfrage selbst. Füge sie in einen Claude-Chat ein und kopiere dann Claudes Antwort."
+                return tr("Das ist die kopierte Anfrage selbst. Füge sie in einen Claude-Chat ein und kopiere dann Claudes Antwort.")
             case let .otherRequest(code):
-                return "Die Antwort gehört zu einer anderen Anfrage (Kennung „\(code)“). Kopiere Claudes Antwort auf die zuletzt kopierte Anfrage oder kopiere die Anfrage neu."
+                return tr("Die Antwort gehört zu einer anderen Anfrage (Kennung „\(code)“). Kopiere Claudes Antwort auf die zuletzt kopierte Anfrage oder kopiere die Anfrage neu.")
             case let .missingRequest(code):
-                return "In der Antwort fehlt die Kennung „\(code)“ dieser Anfrage. Kopiere die ganze Antwort oder bitte Claude, das JSON mit \"anfrage\": \"\(code)\" zu wiederholen."
+                return tr("In der Antwort fehlt die Kennung „\(code)“ dieser Anfrage. Kopiere die ganze Antwort oder bitte Claude, das JSON mit \"anfrage\": \"\(code)\" zu wiederholen.")
             }
         }
     }
@@ -236,10 +236,11 @@ enum LibrarySorting {
     }
 
     static func folderList(_ folders: [[String]], aliases: Aliases = Aliases([[String]]())) -> String {
-        folders.isEmpty ? "(noch keine)" : folders.map { aliases.show($0).joined(separator: "/") }.joined(separator: "\n")
+        folders.isEmpty ? AppLanguage.prompt("(noch keine)", "(none yet)") : folders.map { aliases.show($0).joined(separator: "/") }.joined(separator: "\n")
     }
 
-    static let rules = """
+    static var rules: String { AppLanguage.prompt(germanRules, EnglishPrompts.sortingRules(maxDepth: maxDepth, maxNewFolders: maxNewFolders)) }
+    private static let germanRules = """
     Du ordnest die PDF-Bibliothek eines Studenten in Ordner: Vorlesungsunterlagen wie Skripten, Folien, \
     Übungsblätter, Prüfungen.
     - Ordne nach Lehrveranstaltung oder Fach, darunter nach Art (Übungen, Skripten, Prüfungen …), aber nur, wo es \
@@ -256,13 +257,19 @@ enum LibrarySorting {
     - Dokumente werden nicht umbenannt.
     """
 
-    static let systemPrompt = rules + """
+    /// What new folders are called where the library shows no language of its own yet; nothing in German.
+    private static var folderLanguage: String { AppLanguage.note("Where there are no folders yet whose language you could follow, name new ones") }
 
-    Antwort: {"folders": [{"path": ["Fach", "Art"], "docs": [Nummern]}]}; path [] ist die oberste Ebene.
-    """
+    static var systemPrompt: String {
+        rules + folderLanguage + AppLanguage.prompt("""
+
+        Antwort: {"folders": [{"path": ["Fach", "Art"], "docs": [Nummern]}]}; path [] ist die oberste Ebene.
+        """, EnglishPrompts.sortingForm)
+    }
 
     /// The line that heads the documents of a request; a pasted text with it is the request, not an answer.
-    static let documentsHeading = "Dokumente, je Zeile: Nummer, Name, Ordner, Herkunft (= wie Ordner), Anfang von Seite 1; Tabulator dazwischen, - für leer:"
+    static var documentsHeading: String { AppLanguage.prompt(germanHeading, EnglishPrompts.sortingHeading) }
+    private static let germanHeading = "Dokumente, je Zeile: Nummer, Name, Ordner, Herkunft (= wie Ordner), Anfang von Seite 1; Tabulator dazwischen, - für leer:"
 
     /// The documents of one request and the folders there are. `block`: which block of how many, and how many
     /// folders the blocks before it made new (said only when the run has more than one).
@@ -270,11 +277,11 @@ enum LibrarySorting {
         let aliases = Aliases(snapshot)
         var head = ""
         if let block, block.of > 1 {
-            head = "Block \(block.number) von \(block.of) der Bibliothek. Neue Ordner in diesem Lauf bisher: \(block.newSoFar) "
-                + "von höchstens \(maxNewFolders) (sie stehen schon unter „Ordner“).\n\n"
+            head = AppLanguage.prompt("Block \(block.number) von \(block.of) der Bibliothek. Neue Ordner in diesem Lauf bisher: \(block.newSoFar) von höchstens \(maxNewFolders) (sie stehen schon unter „Ordner“).\n\n",
+                                      EnglishPrompts.sortingBlock(block.number, of: block.of, newSoFar: block.newSoFar, maxNewFolders: maxNewFolders))
         }
         return head + """
-        Ordner:
+        \(AppLanguage.prompt("Ordner:", "Folders:"))
         \(folderList(snapshot.folders, aliases: aliases))
 
         \(documentsHeading)
@@ -286,7 +293,7 @@ enum LibrarySorting {
     /// first (`requestID`), the form with placeholders that are no JSON, so that nothing but Claude's answer reads.
     static func chatPrompt(_ snapshot: Snapshot) -> String {
         let code = snapshot.requestID ?? ""
-        return rules + "\n\n" + request(snapshot) + """
+        return rules + folderLanguage + "\n\n" + request(snapshot) + AppLanguage.prompt("""
 
 
         Antworte ausschließlich mit einem JSON-Objekt, ohne Text davor oder danach, weil die Antwort von einem \
@@ -295,7 +302,7 @@ enum LibrarySorting {
         der Dokumente darin). Jede Nummer kommt genau einmal vor. Die Form, mit Platzhaltern in spitzen Klammern:
 
         {"anfrage": "\(code)", "folders": [{"path": [<Ordner>, <Unterordner>], "docs": [<Nummer>, <Nummer>]}]}
-        """ + (code.isEmpty ? "" : ClipboardAnswer.promptSuffix(code))
+        """, EnglishPrompts.sortingChatForm(code)) + (code.isEmpty ? "" : ClipboardAnswer.promptSuffix(code))
     }
 
     static let schema: [String: Any] = [
@@ -523,7 +530,7 @@ enum LibrarySorting {
         let value: Any
         if tolerant {
             // The request itself pasted back (its example is no JSON, but its lines would be read as nothing).
-            if text.contains(documentsHeading) { return .failure(.ownRequest) }
+            if text.contains(germanHeading) || text.contains(EnglishPrompts.sortingHeading) { return .failure(.ownRequest) }
             switch extractJSON(text) {
             case let .success(found): value = found
             case let .failure(problem): return .failure(problem)
@@ -613,43 +620,43 @@ enum LibrarySorting {
         /// A few words, for the documents of a block that failed.
         var shortReason: String {
             switch self {
-            case .noKey: return "kein API-Key"
-            case .invalidKey: return "API-Key ungültig"
-            case .noCredit: return "Guthaben aufgebraucht"
-            case .refused: return "abgelehnt"
-            case .truncated: return "Antwort abgeschnitten"
-            case .network: return "keine Verbindung"
-            case .lost: return "Verbindung abgerissen"
-            case .aborted: return "Antwort abgebrochen"
-            case let .api(status, _): return "API-Fehler \(status)"
-            case .unreadable: return "Antwort unbrauchbar"
-            case .onDevice(.tooLong): return "zu lang für Apple Intelligence"
-            case .onDevice(.refused): return "von Apple Intelligence abgelehnt"
-            case .onDevice: return "Apple Intelligence ohne Antwort"
-            case .cancelled: return "abgebrochen"
+            case .noKey: return tr("kein API-Key")
+            case .invalidKey: return tr("API-Key ungültig")
+            case .noCredit: return tr("Guthaben aufgebraucht")
+            case .refused: return tr("abgelehnt")
+            case .truncated: return tr("Antwort abgeschnitten")
+            case .network: return tr("keine Verbindung")
+            case .lost: return tr("Verbindung abgerissen")
+            case .aborted: return tr("Antwort abgebrochen")
+            case let .api(status, _): return tr("API-Fehler \(status)")
+            case .unreadable: return tr("Antwort unbrauchbar")
+            case .onDevice(.tooLong): return tr("zu lang für Apple Intelligence")
+            case .onDevice(.refused): return tr("von Apple Intelligence abgelehnt")
+            case .onDevice: return tr("Apple Intelligence ohne Antwort")
+            case .cancelled: return tr("abgebrochen")
             }
         }
 
         var message: String {
             switch self {
             case let .onDevice(failure): return failure.message
-            case .cancelled: return "Abgebrochen."
-            case .noKey: return "Kein Claude-API-Key hinterlegt (Einstellungen › Claude). Ohne Key geht „Sortieren per Copy-and-paste“."
-            case .invalidKey: return "Der Claude-API-Key ist ungültig."
-            case .noCredit: return "Das Guthaben der Claude-API ist aufgebraucht."
-            case .refused: return "Claude hat die Sortierung abgelehnt. Ein anderes Modell (Einstellungen › Claude › Sortieren) kann helfen."
-            case .truncated: return "Claudes Antwort wurde abgeschnitten. Eine niedrigere Stärke (Einstellungen › Claude › Sortieren) hilft."
-            case .network: return "Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?"
-            case .lost: return "Die Verbindung zu Claude ist während der Antwort abgerissen. Die Anfrage wird nicht von selbst wiederholt, damit sie nicht doppelt bezahlt wird."
-            case .aborted("overloaded_error"): return "Claude war überlastet und hat die Antwort abgebrochen. Versuch es gleich noch einmal."
-            case let .aborted(type): return "Claude hat die Antwort abgebrochen (\(type))."
+            case .cancelled: return tr("Abgebrochen.")
+            case .noKey: return tr("Kein Claude-API-Key hinterlegt (Einstellungen › Claude). Ohne Key geht „Sortieren per Copy-and-paste“.")
+            case .invalidKey: return tr("Der Claude-API-Key ist ungültig.")
+            case .noCredit: return tr("Das Guthaben der Claude-API ist aufgebraucht.")
+            case .refused: return tr("Claude hat die Sortierung abgelehnt. Ein anderes Modell (Einstellungen › Claude › Sortieren) kann helfen.")
+            case .truncated: return tr("Claudes Antwort wurde abgeschnitten. Eine niedrigere Stärke (Einstellungen › Claude › Sortieren) hilft.")
+            case .network: return tr("Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?")
+            case .lost: return tr("Die Verbindung zu Claude ist während der Antwort abgerissen. Die Anfrage wird nicht von selbst wiederholt, damit sie nicht doppelt bezahlt wird.")
+            case .aborted("overloaded_error"): return tr("Claude war überlastet und hat die Antwort abgebrochen. Versuch es gleich noch einmal.")
+            case let .aborted(type): return tr("Claude hat die Antwort abgebrochen (\(type)).")
             case let .api(status, message):
                 switch status {
-                case 429: return "Zu viele Anfragen an die Claude-API. Versuch es später noch einmal."
-                case 529: return "Claude ist gerade überlastet. Versuch es gleich noch einmal."
-                default: return message.isEmpty ? "Claude-API-Fehler \(status)." : "Claude-API-Fehler \(status): \(message)"
+                case 429: return tr("Zu viele Anfragen an die Claude-API. Versuch es später noch einmal.")
+                case 529: return tr("Claude ist gerade überlastet. Versuch es gleich noch einmal.")
+                default: return message.isEmpty ? tr("Claude-API-Fehler \(status).") : tr("Claude-API-Fehler \(status): \(message)")
                 }
-            case let .unreadable(problem): return "Claudes Antwort war nicht zu gebrauchen: \(problem.message)"
+            case let .unreadable(problem): return tr("Claudes Antwort war nicht zu gebrauchen: \(problem.message)")
             }
         }
 
@@ -688,7 +695,7 @@ enum LibrarySorting {
 
     /// One request, its answer's text. A 400 that names an option (fallback, thinking, strength) is asked once
     /// more without it; busy or unreachable: asked again after a wait (ClaudeAPI), never after the request went out.
-    static func ask(system: String, text: String, schema: [String: Any], key: String, choice: ClaudeChoice,
+    static func ask(system: String, text: String, schema: [String: Any], key: String, choice: ClaudeChoice, use: ClaudeUse = .sorting,
                     endpoint: URL = ClaudeAPI.endpoint, waits: [TimeInterval] = [2, 6],
                     idle: TimeInterval = ClaudeAPI.idleTimeout) async -> Result<String, Failure> {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -699,7 +706,7 @@ enum LibrarySorting {
         var thinking = !(model?.skipsThinking(at: effort) ?? false)
         while true {
             let request = body(system: system, text: text, schema: schema, choice: ClaudeChoice(model: choice.model, effort: effort),
-                               thinking: thinking, fallbacks: fallbacks, maxTokens: ClaudeUse.sorting.maxTokens(effort))
+                               thinking: thinking, fallbacks: fallbacks, maxTokens: use.maxTokens(effort))
             switch await ClaudeAPI.request(request, key: key, beta: fallbacks ? ClaudeClient.fallbackBeta : nil, endpoint: endpoint,
                                            waits: waits, idle: idle) {
             case let .success(answer):
@@ -788,7 +795,7 @@ enum LibrarySorting {
                 firstFailure = firstFailure ?? failure
                 var lost = Proposal()
                 lost.failedBlocks = [number + 1]
-                let why = parts.count > 1 ? "Block \(number + 1) ohne Antwort (\(failure.shortReason))" : failure.shortReason
+                let why = parts.count > 1 ? tr("Block \(number + 1) ohne Antwort (\(failure.shortReason))") : failure.shortReason
                 lost.kept = batch.map { Kept(id: $0.id, name: $0.name, reason: .notSorted(why)) }
                 total.append(lost)
             case let .success(proposal):
@@ -810,11 +817,13 @@ enum LibrarySorting {
     /// without anyone waiting for it, so the cheapest (Haiku 5.5, low).
     static let autoChoice = ClaudeChoice(model: defaultModel, effort: defaultEffort)
 
-    static let autoSystemPrompt = rules + """
+    static var autoSystemPrompt: String {
+        rules + folderLanguage + AppLanguage.prompt("""
 
-    Hier kommt ein einzelnes neues Dokument: In welchen Ordner gehört es? Antwort: {"path": ["Fach", "Art"]}; [] ist \
-    die oberste Ebene.
-    """
+        Hier kommt ein einzelnes neues Dokument: In welchen Ordner gehört es? Antwort: {"path": ["Fach", "Art"]}; [] ist \
+        die oberste Ebene.
+        """, EnglishPrompts.sortingOne)
+    }
 
     static let autoSchema: [String: Any] = [
         "type": "object",
@@ -828,10 +837,10 @@ enum LibrarySorting {
         line.index = 1
         let aliases = Aliases(folders + [entry.folder])
         return """
-        Ordner:
+        \(AppLanguage.prompt("Ordner:", "Folders:"))
         \(folderList(folders, aliases: aliases))
 
-        Neues Dokument: Nummer, Name, Ordner, Herkunft (= wie Ordner), Anfang von Seite 1; Tabulator dazwischen, - für leer:
+        \(AppLanguage.prompt("Neues Dokument: Nummer, Name, Ordner, Herkunft (= wie Ordner), Anfang von Seite 1; Tabulator dazwischen, - für leer:", EnglishPrompts.sortingOneHeading))
         \(LibrarySorting.line(line, aliases: aliases))
         """
     }

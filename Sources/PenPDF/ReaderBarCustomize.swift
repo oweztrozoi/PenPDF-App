@@ -5,6 +5,7 @@ import SwiftUI
 /// to reorder and from one part into another, or moved with the button at the end of a line. "Zurücksetzen" brings the
 /// reader back as it always looked. The rules (what may go where) are ReaderBarArrangement's.
 struct ReaderBarCustomizeView: View {
+    @Environment(\.appLanguage) private var appLanguage
     /// Pushed inside the settings, which bring their own "Fertig"; else a sheet of its own.
     var inSettings = false
     @Environment(\.dismiss) private var dismiss
@@ -20,7 +21,7 @@ struct ReaderBarCustomizeView: View {
         } else {
             NavigationStack {
                 list.toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig")) { dismiss() } }
                 }
             }
         }
@@ -29,21 +30,21 @@ struct ReaderBarCustomizeView: View {
     private var list: some View {
         List {
             Section {
-                Picker("Stiftleiste", selection: $placement) {
+                Picker(tr("Stiftleiste"), selection: $placement) {
                     ForEach(PenBarPlacement.allCases, id: \.rawValue) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.menu)
-                Picker("Hauptknopf", selection: Binding(get: { arrangement.primary?.rawValue ?? "" }, set: { name in
+                Picker(tr("Hauptknopf"), selection: Binding(get: { arrangement.primary?.rawValue ?? "" }, set: { name in
                     save(arrangement.withPrimary(ReaderAction(rawValue: name)))
                 })) {
-                    Text("Keiner").tag("")
+                    Text(tr("Keiner")).tag("")
                     ForEach(ReaderAction.allCases.filter(\.canBePrimary), id: \.rawValue) { action in
                         Text(action.title).tag(action.rawValue)
                     }
                 }
                 .pickerStyle(.menu)
             } footer: {
-                Text("Stiftleiste: frei verschiebbar wie bisher, fest an einer Kante des Bildschirms (das Blatt rückt dann zur Seite), oder mit den anderen beiden Leisten zu einer verschmolzen. Der Hauptknopf liegt in der Akzentfarbe in der Leiste; wählst du einen anderen, wandert der bisherige ins Mehr-Menü.")
+                Text(tr("Stiftleiste: frei verschiebbar wie bisher, fest an einer Kante des Bildschirms (das Blatt rückt dann zur Seite), oder mit den anderen beiden Leisten zu einer verschmolzen. Der Hauptknopf liegt in der Akzentfarbe in der Leiste; wählst du einen anderen, wandert der bisherige ins Mehr-Menü."))
             }
             Section {
                 ForEach(rows) { row in
@@ -52,22 +53,22 @@ struct ReaderBarCustomizeView: View {
                 }
                 .onMove(perform: move)
             } header: {
-                Text("Anordnung")
+                Text(tr("Anordnung"))
             } footer: {
-                Text("Zum Umsortieren an den Griffen ziehen, auch von einem Teil in den anderen – oder über den Knopf am Ende einer Zeile verschieben. Wird es in der Leiste eng, rutschen die hinteren Knöpfe von selbst ins Mehr-Menü. „Mehr“ bleibt immer in der Leiste, „Leisten anpassen“ immer erreichbar; Ausgeblendetes findest du hier wieder.")
+                Text(tr("Zum Umsortieren an den Griffen ziehen, auch von einem Teil in den anderen – oder über den Knopf am Ende einer Zeile verschieben. Wird es in der Leiste eng, rutschen die hinteren Knöpfe von selbst ins Mehr-Menü. „Mehr“ bleibt immer in der Leiste, „Leisten anpassen“ immer erreichbar; Ausgeblendetes findest du hier wieder."))
             }
             Section {
-                Button("Zurücksetzen", role: .destructive) {
+                Button(tr("Zurücksetzen"), role: .destructive) {
                     placement = PenBarPlacement.floating.rawValue
                     save(.standard)
                 }
                     .disabled(arrangement == .standard && placement == PenBarPlacement.floating.rawValue)
             } footer: {
-                Text("Leisten und Stiftleiste wieder wie ursprünglich.")
+                Text(tr("Leisten und Stiftleiste wieder wie ursprünglich."))
             }
         }
         .environment(\.editMode, .constant(.active))
-        .navigationTitle("Leisten anpassen")
+        .navigationTitle(tr("Leisten anpassen"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { rows = arrangement.rows }
         .onChange(of: data) { _, _ in
@@ -104,16 +105,16 @@ struct ReaderBarCustomizeView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(action.title)
                     if action == arrangement.primary {
-                        Text("Hauptknopf").font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Hauptknopf")).font(.caption).foregroundStyle(.secondary)
                     } else if !action.hideable {
-                        Text("Immer erreichbar").font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Immer erreichbar")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
                 Menu {
                     ForEach(ReaderBarPlace.allCases, id: \.self) { place in
                         if place != arrangement.place(of: action), allowed(action, in: place) {
-                            Button(place == .bar ? "In die Leiste" : place == .more ? "Ins Mehr-Menü" : "Ausblenden") {
+                            Button(place == .bar ? tr("In die Leiste") : place == .more ? tr("Ins Mehr-Menü") : tr("Ausblenden")) {
                                 save(arrangement.moving(action, to: place))
                             }
                         }
@@ -125,7 +126,7 @@ struct ReaderBarCustomizeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("\(action.title) verschieben")
+                .accessibilityLabel(tr("\(action.title) verschieben"))
             }
         }
     }

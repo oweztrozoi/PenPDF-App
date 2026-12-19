@@ -7,6 +7,7 @@ import SwiftUI
 //  print. The work: ExportSheetJob.swift; the choices as data: ExportSheetLogic.swift.
 
 struct ExportSheetView: View {
+    @Environment(\.appLanguage) private var appLanguage
     /// One document (the reader, a document's menu) or several (the library's selection: each whole).
     let sources: [ExportSource]
     /// The chosen sheets of the overview, when it came from there.
@@ -39,42 +40,42 @@ struct ExportSheetView: View {
                 formatSection
                 optionsSection
                 if single != nil {
-                    Section("Dateiname") {
-                        TextField("Dateiname", text: Binding(get: { fileName }, set: { fileName = $0; nameEdited = true }))
+                    Section(tr("Dateiname")) {
+                        TextField(tr("Dateiname"), text: Binding(get: { fileName }, set: { fileName = $0; nameEdited = true }))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        Text(settings.format.isPDF ? ".pdf" : (count > 1 || what != .all ? "Ein Bild je Seite, nummeriert (.\(settings.imageType.fileExtension))" : ".\(settings.imageType.fileExtension)"))
+                        Text(settings.format.isPDF ? ".pdf" : (count > 1 || what != .all ? tr("Ein Bild je Seite, nummeriert (.\(settings.imageType.fileExtension))") : ".\(settings.imageType.fileExtension)"))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 } else {
                     Section {
-                        Text("\(sources.count) Dokumente, jedes ganz und als eigene Datei.").foregroundStyle(.secondary)
+                        Text(tr("\(sources.count) Dokumente, jedes ganz und als eigene Datei.")).foregroundStyle(.secondary)
                     }
                 }
                 targetSection
             }
             .disabled(running != nil)
-            .navigationTitle(sources.count > 1 ? "\(sources.count) Dokumente exportieren" : "Exportieren")
+            .navigationTitle(sources.count > 1 ? tr("\(sources.count) Dokumente exportieren") : tr("Exportieren"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schließen") { running?.cancel(); dismiss() }
+                    Button(tr("Schließen")) { running?.cancel(); dismiss() }
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 if running != nil {
                     VStack(spacing: 8) {
-                        ProgressView(value: fraction) { Text("Wird exportiert …") }
-                        Button("Abbrechen", role: .destructive) { running?.cancel() }
+                        ProgressView(value: fraction) { Text(tr("Wird exportiert …")) }
+                        Button(tr("Abbrechen"), role: .destructive) { running?.cancel() }
                     }
                     .padding(16)
                     .background(.bar)
                 }
             }
-            .alert("Export nicht möglich", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
+            .alert(tr("Export nicht möglich"), isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(problem ?? "") }
-            .alert("Gesichert", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
+            .alert(tr("Gesichert"), isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(notice ?? "") }
         }
@@ -92,24 +93,24 @@ struct ExportSheetView: View {
     // MARK: Sections
 
     private var whatSection: some View {
-        Section("Was") {
-            Picker("Umfang", selection: $what) {
-                Text("Ganzes Dokument").tag(What.all)
-                Text("Seiten von–bis").tag(What.range)
-                if !selection.isEmpty { Text("Ausgewählte (\(selection.count))").tag(What.selection) }
+        Section(tr("Was")) {
+            Picker(tr("Umfang"), selection: $what) {
+                Text(tr("Ganzes Dokument")).tag(What.all)
+                Text(tr("Seiten von–bis")).tag(What.range)
+                if !selection.isEmpty { Text(tr("Ausgewählte (\(selection.count))")).tag(What.selection) }
             }
             .pickerStyle(.segmented)
             if what == .range {
                 HStack {
-                    Text("Von")
+                    Text(tr("Von"))
                     TextField("1", text: $from).keyboardType(.numberPad).multilineTextAlignment(.center).frame(width: 60)
                         .textFieldStyle(.roundedBorder)
-                    Text("bis")
+                    Text(tr("bis"))
                     TextField("\(max(count, 1))", text: $to).keyboardType(.numberPad).multilineTextAlignment(.center).frame(width: 60)
                         .textFieldStyle(.roundedBorder)
                     Spacer()
                     if let current = single?.currentSheet {
-                        Button("Aktuelle Seite") {
+                        Button(tr("Aktuelle Seite")) {
                             from = "\(current + 1)"
                             to = "\(current + 1)"
                         }
@@ -126,59 +127,59 @@ struct ExportSheetView: View {
     }
 
     private var rangeText: String {
-        guard let range = ExportRangeLogic.range(from: from, to: to, count: count) else { return "Seitenzahlen von 1 bis \(count) eingeben." }
-        return range.count == 1 ? "Seite \(range.lowerBound) von \(count)" : "Seiten \(range.lowerBound)–\(range.upperBound) von \(count)"
+        guard let range = ExportRangeLogic.range(from: from, to: to, count: count) else { return tr("Seitenzahlen von 1 bis \(count) eingeben.") }
+        return range.count == 1 ? tr("Seite \(range.lowerBound) von \(count)") : tr("Seiten \(range.lowerBound)–\(range.upperBound) von \(count)")
     }
 
     private var formatSection: some View {
         Section {
-            Picker("Format", selection: $settings.format) {
+            Picker(tr("Format"), selection: $settings.format) {
                 ForEach(ExportFormat.allCases, id: \.self) { format in Text(format.title).tag(format) }
             }
             .pickerStyle(.menu)
             if settings.format == .notesOnly {
-                Picker("Hintergrund", selection: $settings.whiteBackground) {
-                    Text("Weiß").tag(true)
-                    Text("Durchsichtig").tag(false)
+                Picker(tr("Hintergrund"), selection: $settings.whiteBackground) {
+                    Text(tr("Weiß")).tag(true)
+                    Text(tr("Durchsichtig")).tag(false)
                 }
                 .pickerStyle(.segmented)
             }
             if settings.format == .images {
-                Picker("Bildformat", selection: $settings.imageType) {
+                Picker(tr("Bildformat"), selection: $settings.imageType) {
                     ForEach(ExportImageType.allCases, id: \.self) { type in Text(type.title).tag(type) }
                 }
                 .pickerStyle(.segmented)
-                Picker("Auflösung", selection: $settings.resolution) {
-                    Text("Bildschirm (72 dpi)").tag(72)
-                    Text("Mittel (150 dpi)").tag(150)
-                    Text("Druck (300 dpi)").tag(300)
+                Picker(tr("Auflösung"), selection: $settings.resolution) {
+                    Text(tr("Bildschirm (72 dpi)")).tag(72)
+                    Text(tr("Mittel (150 dpi)")).tag(150)
+                    Text(tr("Druck (300 dpi)")).tag(300)
                 }
             }
         } header: {
-            Text("Wie")
+            Text(tr("Wie"))
         } footer: {
             Text(settings.format.detail)
         }
     }
 
     private var optionsSection: some View {
-        Section("Optionen") {
-            if settings.offersStickers { Toggle("Sticker", isOn: $settings.stickers) }
-            if settings.offersReviewMarks { Toggle("Markierungen der KI-Korrektur", isOn: $settings.reviewMarks) }
-            if settings.offersPaper { Toggle("Papierfarbe und Vorlagen", isOn: $settings.paper) }
-            if settings.offersBookmarks { Toggle("Inhaltsverzeichnis als Lesezeichen", isOn: $settings.bookmarks) }
+        Section(tr("Optionen")) {
+            if settings.offersStickers { Toggle(tr("Sticker"), isOn: $settings.stickers) }
+            if settings.offersReviewMarks { Toggle(tr("Markierungen der KI-Korrektur"), isOn: $settings.reviewMarks) }
+            if settings.offersPaper { Toggle(tr("Papierfarbe und Vorlagen"), isOn: $settings.paper) }
+            if settings.offersBookmarks { Toggle(tr("Inhaltsverzeichnis als Lesezeichen"), isOn: $settings.bookmarks) }
         }
     }
 
     private var targetSection: some View {
-        Section("Wohin") {
-            Button { start(.share) } label: { Label("Teilen …", systemImage: "square.and.arrow.up") }
-            Button { start(.files) } label: { Label("In Dateien sichern …", systemImage: "folder") }
+        Section(tr("Wohin")) {
+            Button { start(.share) } label: { Label(tr("Teilen …"), systemImage: "square.and.arrow.up") }
+            Button { start(.files) } label: { Label(tr("In Dateien sichern …"), systemImage: "folder") }
             if settings.format == .images {
-                Button { start(.photos) } label: { Label("In Fotos sichern", systemImage: "photo.on.rectangle") }
+                Button { start(.photos) } label: { Label(tr("In Fotos sichern"), systemImage: "photo.on.rectangle") }
             }
             if ExportDelivery.canPrint {
-                Button { start(.print) } label: { Label("Drucken …", systemImage: "printer") }
+                Button { start(.print) } label: { Label(tr("Drucken …"), systemImage: "printer") }
             }
         }
         .disabled(single != nil && scope == nil)
@@ -253,7 +254,7 @@ struct ExportSheetView: View {
                 problem = error.localizedDescription
             case let .success(files):
                 guard !files.isEmpty else {
-                    problem = "Es gab nichts zu exportieren."
+                    problem = tr("Es gab nichts zu exportieren.")
                     return
                 }
                 deliver(files, to: target)
@@ -270,7 +271,7 @@ struct ExportSheetView: View {
         case .photos:
             ExportDelivery.saveToPhotos(files) { failure in
                 ExportJob.remove(files)
-                if let failure { problem = failure } else { notice = files.count == 1 ? "Das Bild ist in Fotos." : "\(files.count) Bilder sind in Fotos." }
+                if let failure { problem = failure } else { notice = files.count == 1 ? tr("Das Bild ist in Fotos.") : tr("\(files.count) Bilder sind in Fotos.") }
             }
         case .print:
             ExportDelivery.print(files, jobName: single?.name ?? "PenPDF") { ExportJob.remove(files) }

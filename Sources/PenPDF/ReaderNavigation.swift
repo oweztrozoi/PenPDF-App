@@ -131,15 +131,15 @@ enum ReaderPageNames {
         let list = ranges(numbers)
         let pages: String
         if count == 1 {
-            pages = "Seite \(list)"
+            pages = tr("Seite \(list)")
         } else if list.count <= 40 {
-            pages = "Seiten \(list)"
+            pages = tr("Seiten \(list)")
         } else {
-            pages = "\(count) Seiten"
+            pages = tr("\(count) Seiten")
         }
         let suffix = " – \(pages).pdf"
         name = prefix(of: name, characters: 120, bytes: maxFileNameBytes - fileNameBytes(suffix)).trimmingCharacters(in: .whitespaces)
-        if name.isEmpty { name = "Dokument" }
+        if name.isEmpty { name = tr("Dokument") }
         return "\(name)\(suffix)"
     }
 

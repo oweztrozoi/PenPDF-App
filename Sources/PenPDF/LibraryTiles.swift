@@ -35,6 +35,7 @@ struct DocStatus {
 
 /// Symbol and words of the state, small.
 struct DocStatusLabel: View {
+    @Environment(\.appLanguage) private var appLanguage
     let doc: Doc
     var iconOnly = false
 
@@ -51,6 +52,7 @@ struct DocStatusLabel: View {
 
 /// The circle of a document that can be chosen.
 struct SelectionMark: View {
+    @Environment(\.appLanguage) private var appLanguage
     let selected: Bool
 
     var body: some View {
@@ -66,6 +68,7 @@ struct SelectionMark: View {
 
 /// Where a document or folder lies: the end of the path stays in view.
 struct PlaceLine: View {
+    @Environment(\.appLanguage) private var appLanguage
     let text: String
 
     var body: some View {
@@ -80,6 +83,7 @@ struct PlaceLine: View {
 /// Text in a box exactly `lines` lines of `font` high and as wide as offered, whatever it holds: the height comes
 /// from hidden lines of the same font, the content lies over them. A long name cannot make a tile taller.
 struct TileLines<Content: View>: View {
+    @Environment(\.appLanguage) private var appLanguage
     let lines: Int
     let font: Font
     @ViewBuilder let content: Content
@@ -102,6 +106,7 @@ struct TileLines<Content: View>: View {
 
 /// A heading of a part of the page, with what goes with it on the right.
 struct SectionHeading<Trailing: View>: View {
+    @Environment(\.appLanguage) private var appLanguage
     let title: String
     var detail: String? = nil
     @ViewBuilder var trailing: Trailing
@@ -135,6 +140,7 @@ extension SectionHeading where Trailing == EmptyView {
 /// A document's button wherever it shows: opens it (or, while choosing, chooses it); its menu holds what can be done
 /// with it; it can be dragged onto a folder or a step of the path bar.
 struct DocItem<Content: View>: View {
+    @Environment(\.appLanguage) private var appLanguage
     let doc: Doc
     let actions: LibraryActions
     /// "Im Ordner anzeigen", where it makes sense (search, filters, "Weitermachen").
@@ -158,15 +164,16 @@ struct DocItem<Content: View>: View {
         .draggable(DocumentDrag.text(doc.id))
         .accessibilityElement(children: .ignore)
         // The folder by its name: "›" read aloud is noise.
-        .accessibilityLabel(label ?? "\(doc.name), \(LibraryTree.folder(of: doc).last.map { "in \($0)" } ?? "in der Bibliothek"), \(DocStatus(doc).text)")
+        .accessibilityLabel(label ?? "\(doc.name), \(LibraryTree.folder(of: doc).last.map { tr("in \($0)") } ?? tr("in der Bibliothek")), \(DocStatus(doc).text)")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityHint(selecting ? "Wählt das Dokument aus oder ab." : "Öffnet das Dokument.")
+        .accessibilityHint(selecting ? tr("Wählt das Dokument aus oder ab.") : tr("Öffnet das Dokument."))
         .id(doc.id)
     }
 }
 
 /// What can be done with a document: its menu.
 struct DocMenu: View {
+    @Environment(\.appLanguage) private var appLanguage
     let doc: Doc
     let actions: LibraryActions
     var reveal: (() -> Void)?
@@ -174,24 +181,24 @@ struct DocMenu: View {
 
     var body: some View {
         if let reveal {
-            Button(action: reveal) { Label("Im Ordner anzeigen", systemImage: "folder") }
+            Button(action: reveal) { Label(tr("Im Ordner anzeigen"), systemImage: "folder") }
         }
         if let select {
-            Button(action: select) { Label("Auswählen", systemImage: "checkmark.circle") }
+            Button(action: select) { Label(tr("Auswählen"), systemImage: "checkmark.circle") }
         }
-        Button { actions.moveDocument(doc) } label: { Label("Verschieben nach …", systemImage: "arrowshape.turn.up.right") }
-        Button { actions.rename(doc) } label: { Label("Umbenennen", systemImage: "pencil") }
-        Button { actions.exportDocuments([doc]) } label: { Label("Exportieren …", systemImage: "square.and.arrow.up") }
+        Button { actions.moveDocument(doc) } label: { Label(tr("Verschieben nach …"), systemImage: "arrowshape.turn.up.right") }
+        Button { actions.rename(doc) } label: { Label(tr("Umbenennen"), systemImage: "pencil") }
+        Button { actions.exportDocuments([doc]) } label: { Label(tr("Exportieren …"), systemImage: "square.and.arrow.up") }
         if doc.needsSync {
-            Button(action: actions.syncNow) { Label("Jetzt hochladen", systemImage: "arrow.triangle.2.circlepath") }
+            Button(action: actions.syncNow) { Label(tr("Jetzt hochladen"), systemImage: "arrow.triangle.2.circlepath") }
         }
-        Button { actions.backups(doc) } label: { Label("Sicherungen", systemImage: "clock.arrow.circlepath") }
-        Button { actions.keepAsTemplate(doc) } label: { Label("Als Vorlage sichern", systemImage: "square.grid.3x3") }
+        Button { actions.backups(doc) } label: { Label(tr("Sicherungen"), systemImage: "clock.arrow.circlepath") }
+        Button { actions.keepAsTemplate(doc) } label: { Label(tr("Als Vorlage sichern"), systemImage: "square.grid.3x3") }
         Divider()
-        Button(role: .destructive) { actions.trash(doc) } label: { Label("In den Papierkorb", systemImage: "trash") }
+        Button(role: .destructive) { actions.trash(doc) } label: { Label(tr("In den Papierkorb"), systemImage: "trash") }
         if let origin = doc.location?.pathText {
             // Where the original lies in Drive: told, nothing to do.
-            Button {} label: { Label("Herkunft: \(origin)", systemImage: "externaldrive") }
+            Button {} label: { Label(tr("Herkunft: \(origin)"), systemImage: "externaldrive") }
                 .disabled(true)
         }
     }
@@ -199,6 +206,7 @@ struct DocMenu: View {
 
 /// Picture (letterboxed in a fixed 3 : 4 box), name in two lines, where it lies (when asked), its state.
 struct DocTile: View {
+    @Environment(\.appLanguage) private var appLanguage
     let doc: Doc
     let files: DocFiles
     let grid: LibraryGrid
@@ -248,6 +256,7 @@ struct DocTile: View {
 /// A document in the list: small picture, name, where it lies (when asked), pages and the date the order goes by,
 /// its state on the right. Dense: many documents at a glance.
 struct DocRow: View {
+    @Environment(\.appLanguage) private var appLanguage
     let doc: Doc
     let files: DocFiles
     var place: String?
@@ -306,6 +315,7 @@ struct DocRow: View {
 /// A card of "Weitermachen": the page last seen, the name, where it lies, "Seite 12 von 80" with how far that is,
 /// when it was opened, its state. Opens on that page.
 struct ResumeCard: View {
+    @Environment(\.appLanguage) private var appLanguage
     let doc: Doc
     let files: DocFiles
     let place: String
@@ -358,7 +368,7 @@ struct ResumeCard: View {
 
     /// Read aloud: what the card says, in one line.
     static func label(_ doc: Doc, place: String) -> String {
-        ["Weitermachen: \(doc.name)", "in \(place)", LibraryHome.pageText(doc), "geöffnet \(doc.lastOpened.relativeText)", DocStatus(doc).text]
+        [tr("Weitermachen: \(doc.name)"), tr("in \(place)"), LibraryHome.pageText(doc), tr("geöffnet \(doc.lastOpened.relativeText)"), DocStatus(doc).text]
             .compactMap { $0 }.joined(separator: ", ")
     }
 }
@@ -367,6 +377,7 @@ struct ResumeCard: View {
 
 /// A folder's chip: opens it; its menu renames, moves or deletes it; documents dropped on it move into it.
 struct FolderItem: View {
+    @Environment(\.appLanguage) private var appLanguage
     let folder: LibraryTree.Folder
     var place: String? = nil
     let actions: LibraryActions
@@ -381,17 +392,17 @@ struct FolderItem: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(selected == true ? .isSelected : [])
             .contextMenu {
-                Button { actions.newFolder(folder.keys) } label: { Label("Neuer Ordner darin", systemImage: "folder.badge.plus") }
-                Button { actions.renameFolder(folder.keys) } label: { Label("Umbenennen", systemImage: "pencil") }
-                Button { actions.moveFolder(folder.keys) } label: { Label("Verschieben nach …", systemImage: "arrowshape.turn.up.right") }
+                Button { actions.newFolder(folder.keys) } label: { Label(tr("Neuer Ordner darin"), systemImage: "folder.badge.plus") }
+                Button { actions.renameFolder(folder.keys) } label: { Label(tr("Umbenennen"), systemImage: "pencil") }
+                Button { actions.moveFolder(folder.keys) } label: { Label(tr("Verschieben nach …"), systemImage: "arrowshape.turn.up.right") }
                 Divider()
-                Button(role: .destructive) { actions.deleteFolder(folder.keys) } label: { Label("Löschen", systemImage: "trash") }
+                Button(role: .destructive) { actions.deleteFolder(folder.keys) } label: { Label(tr("Löschen"), systemImage: "trash") }
             }
             .dropDestination(for: String.self) { items, _ in
                 actions.dropDocuments(DocumentDrag.ids(items), folder.keys)
             } isTargeted: { targeted = $0 }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(["Ordner \(folder.name)", place == nil ? nil : folder.keys.dropLast().last.map { "in \($0)" },
+            .accessibilityLabel([tr("Ordner \(folder.name)"), place == nil ? nil : folder.keys.dropLast().last.map { tr("in \($0)") },
                                  folder.summary].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.isButton)
     }
@@ -399,6 +410,7 @@ struct FolderItem: View {
 
 /// Folder symbol, name, how much lies in it (and, in a search, where it lies); ringed while a document is dragged over it.
 struct FolderChip: View {
+    @Environment(\.appLanguage) private var appLanguage
     let folder: LibraryTree.Folder
     var place: String?
     var targeted = false
@@ -444,6 +456,7 @@ struct FolderChip: View {
 
 /// "Alle Ordner (14)" / "Weniger": the folders folded to two rows, or all of them.
 struct MoreFoldersChip: View {
+    @Environment(\.appLanguage) private var appLanguage
     let hidden: Int
     let action: () -> Void
 
@@ -452,7 +465,7 @@ struct MoreFoldersChip: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: "square.grid.2x2").font(.title3).frame(width: 28)
-                Text("Alle Ordner (+\(hidden))").font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(tr("Alle Ordner (+\(hidden))")).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(.secondary)
@@ -463,6 +476,6 @@ struct MoreFoldersChip: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Alle Ordner zeigen, \(hidden) weitere")
+        .accessibilityLabel(tr("Alle Ordner zeigen, \(hidden) weitere"))
     }
 }

@@ -477,12 +477,13 @@ final class ReaderRulerView: UIView {
 
 /// The choice behind the ruler button's long press: Lineal or Geodreieck (remembered).
 struct RulerKindMenu: View {
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage(RulerGeometry.kindKey) private var kind = RulerGeometry.Kind.ruler.rawValue
 
     var body: some View {
-        Picker("Lineal", selection: $kind) {
-            Label("Lineal", systemImage: "ruler").tag(RulerGeometry.Kind.ruler.rawValue)
-            Label("Geodreieck", systemImage: "triangle").tag(RulerGeometry.Kind.triangle.rawValue)
+        Picker(tr("Lineal"), selection: $kind) {
+            Label(tr("Lineal"), systemImage: "ruler").tag(RulerGeometry.Kind.ruler.rawValue)
+            Label(tr("Geodreieck"), systemImage: "triangle").tag(RulerGeometry.Kind.triangle.rawValue)
         }
     }
 }

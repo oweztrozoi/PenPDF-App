@@ -59,7 +59,7 @@ extension AppModel {
             }
             return url
         }.value
-        let doc = try await importStaged(staged, name: TemplateNewDocument.fileName(for: title), fallback: "Neues Dokument", origin: .created)
+        let doc = try await importStaged(staged, name: TemplateNewDocument.fileName(for: title), fallback: tr("Neues Dokument"), origin: .created)
         if !folder.isEmpty { library.moveDocuments([doc.id], to: folder) }
         return doc
     }
@@ -80,7 +80,7 @@ enum TemplateFlowProblem: LocalizedError {
     case tooManyPages
 
     var errorDescription: String? {
-        "Das PDF hat mehr als \(TemplateStore.maxPDFPages) Seiten; als Vorlage taugt ein kürzeres."
+        tr("Das PDF hat mehr als \(TemplateStore.maxPDFPages) Seiten; als Vorlage taugt ein kürzeres.")
     }
 }
 
@@ -124,6 +124,7 @@ private enum TemplateChoice: Identifiable, Equatable {
 }
 
 struct TemplateListView: View {
+    @Environment(\.appLanguage) private var appLanguage
     let purpose: TemplatePurpose
     /// The reader, for `.page`.
     var controller: ReaderController?
@@ -148,10 +149,10 @@ struct TemplateListView: View {
             List {
                 if case .page = purpose {
                     Section {
-                        Toggle("Format der Seite davor", isOn: $matchFormat)
+                        Toggle(tr("Format der Seite davor"), isOn: $matchFormat)
                     } footer: {
-                        Text(matchFormat ? "Die neue Seite bekommt das Format der Seite davor; das Muster füllt sie in Millimetern wie auf der Vorlage."
-                                         : "Die neue Seite bekommt das Format der Vorlage.")
+                        Text(matchFormat ? tr("Die neue Seite bekommt das Format der Seite davor; das Muster füllt sie in Millimetern wie auf der Vorlage.")
+                                         : tr("Die neue Seite bekommt das Format der Vorlage."))
                     }
                 }
                 Section {
@@ -159,33 +160,33 @@ struct TemplateListView: View {
                         row(.builtIn(options))
                     }
                 } header: {
-                    Text("Vorlagen")
+                    Text(tr("Vorlagen"))
                 } footer: {
-                    Text("„Anpassen“ ändert Abstand, Strichstärke, Farbe, Rand, Papier und Format; das Ergebnis lässt sich als eigene Vorlage sichern.")
+                    Text(tr("„Anpassen“ ändert Abstand, Strichstärke, Farbe, Rand, Papier und Format; das Ergebnis lässt sich als eigene Vorlage sichern."))
                 }
                 Section {
                     if templates.entries.isEmpty {
-                        Text("Noch keine eigenen Vorlagen.").foregroundStyle(.secondary)
+                        Text(tr("Noch keine eigenen Vorlagen.")).foregroundStyle(.secondary)
                     }
                     ForEach(templates.entries) { entry in
                         row(.own(entry))
                     }
                 } header: {
-                    Text("Eigene Vorlagen")
+                    Text(tr("Eigene Vorlagen"))
                 } footer: {
-                    Text("Eigene Vorlagen kommen über die Einstellungsdatei in Drive auf deine anderen Geräte. PDF-Vorlagen bleiben auf diesem iPad und gibt es nur für neue Dokumente, nicht für einzelne Seiten.")
+                    Text(tr("Eigene Vorlagen kommen über die Einstellungsdatei in Drive auf deine anderen Geräte. PDF-Vorlagen bleiben auf diesem iPad und gibt es nur für neue Dokumente, nicht für einzelne Seiten."))
                 }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Fertig") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Fertig")) { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
-                        Button { making = true } label: { Label("Mit KI oder aus Text erstellen", systemImage: "sparkles") }
-                        Button { importingPDF = true } label: { Label("PDF als Vorlage", systemImage: "doc.badge.plus") }
+                        Button { making = true } label: { Label(tr("Mit KI oder aus Text erstellen"), systemImage: "sparkles") }
+                        Button { importingPDF = true } label: { Label(tr("PDF als Vorlage"), systemImage: "doc.badge.plus") }
                     } label: {
-                        Label("Neue Vorlage", systemImage: "plus")
+                        Label(tr("Neue Vorlage"), systemImage: "plus")
                     }
                 }
             }
@@ -206,28 +207,28 @@ struct TemplateListView: View {
             guard case let .success(url) = result else { return }
             importPDF(url)
         }
-        .alert("Umbenennen", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+        .alert(tr("Umbenennen"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             let entry = renaming
-            TextField("Name", text: $newName)
-            Button("Abbrechen", role: .cancel) {}
-            Button("Sichern") { if let entry { attempt { try TemplateStore.shared.rename(entry.id, to: newName) } } }
+            TextField(tr("Name"), text: $newName)
+            Button(tr("Abbrechen"), role: .cancel) {}
+            Button(tr("Sichern")) { if let entry { attempt { try TemplateStore.shared.rename(entry.id, to: newName) } } }
         }
-        .confirmationDialog("Vorlage „\(deleting?.name ?? "")“ löschen?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+        .confirmationDialog(tr("Vorlage „\(deleting?.name ?? "")“ löschen?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { entry in
-            Button("Löschen", role: .destructive) { TemplateStore.shared.delete(entry.id) }
-            Button("Abbrechen", role: .cancel) {}
+            Button(tr("Löschen"), role: .destructive) { TemplateStore.shared.delete(entry.id) }
+            Button(tr("Abbrechen"), role: .cancel) {}
         } message: { entry in
-            Text(entry.spec == nil ? "Das PDF der Vorlage wird von diesem iPad gelöscht. Dokumente, die daraus entstanden sind, bleiben."
-                                   : "Die Vorlage wird auch auf deinen anderen Geräten gelöscht. Seiten, die schon aus ihr entstanden sind, bleiben, wie sie sind.")
+            Text(entry.spec == nil ? tr("Das PDF der Vorlage wird von diesem iPad gelöscht. Dokumente, die daraus entstanden sind, bleiben.")
+                                   : tr("Die Vorlage wird auch auf deinen anderen Geräten gelöscht. Seiten, die schon aus ihr entstanden sind, bleiben, wie sie sind."))
         }
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) { Button("OK") {} }
     }
 
     private var title: String {
         switch purpose {
-        case .document: return "Neues Dokument"
-        case .page: return "Seite aus Vorlage"
-        case .manage: return "Vorlagen"
+        case .document: return tr("Neues Dokument")
+        case .page: return tr("Seite aus Vorlage")
+        case .manage: return tr("Vorlagen")
         }
     }
 
@@ -252,7 +253,7 @@ struct TemplateListView: View {
             }
             Spacer()
             if case let .builtIn(options) = choice {
-                Button("Anpassen") {
+                Button(tr("Anpassen")) {
                     editingID = nil
                     editing = options
                 }
@@ -271,29 +272,29 @@ struct TemplateListView: View {
                         Button {
                             editingID = entry.id
                             editing = options
-                        } label: { Label("Bearbeiten", systemImage: "slider.horizontal.3") }
+                        } label: { Label(tr("Bearbeiten"), systemImage: "slider.horizontal.3") }
                     }
-                    Button { UIPasteboard.general.string = spec.text; ClipboardWatcher.markSeen() } label: { Label("Als Text kopieren", systemImage: "doc.on.doc") }
+                    Button { UIPasteboard.general.string = spec.text; ClipboardWatcher.markSeen() } label: { Label(tr("Als Text kopieren"), systemImage: "doc.on.doc") }
                 }
                 Button {
                     newName = entry.name
                     renaming = entry
-                } label: { Label("Umbenennen", systemImage: "pencil") }
-                Button { attempt { try TemplateStore.shared.duplicate(entry.id) } } label: { Label("Duplizieren", systemImage: "plus.square.on.square") }
-                Button(role: .destructive) { deleting = entry } label: { Label("Löschen", systemImage: "trash") }
+                } label: { Label(tr("Umbenennen"), systemImage: "pencil") }
+                Button { attempt { try TemplateStore.shared.duplicate(entry.id) } } label: { Label(tr("Duplizieren"), systemImage: "plus.square.on.square") }
+                Button(role: .destructive) { deleting = entry } label: { Label(tr("Löschen"), systemImage: "trash") }
             } else if let spec = choice.spec {
-                Button { UIPasteboard.general.string = spec.text; ClipboardWatcher.markSeen() } label: { Label("Als Text kopieren", systemImage: "doc.on.doc") }
+                Button { UIPasteboard.general.string = spec.text; ClipboardWatcher.markSeen() } label: { Label(tr("Als Text kopieren"), systemImage: "doc.on.doc") }
             }
         }
     }
 
     private func detail(_ choice: TemplateChoice) -> String {
         if case let .own(entry) = choice, case let .pdf(pages) = entry.kind {
-            return pages == 1 ? "PDF, 1 Seite" : "PDF, \(pages) Seiten"
+            return pages == 1 ? tr("PDF, 1 Seite") : tr("PDF, \(pages) Seiten")
         }
         guard let spec = choice.spec else { return "" }
         let format = TemplateSpec.format(width: spec.width, height: spec.height)?.name ?? "\(JSONValue.numberText(spec.width)) × \(JSONValue.numberText(spec.height)) mm"
-        return "\(format) \(spec.isLandscape ? "quer" : "hoch")"
+        return spec.isLandscape ? tr("\(format) quer") : tr("\(format) hoch")
     }
 
     private func choose(_ choice: TemplateChoice) {
@@ -381,6 +382,7 @@ extension TemplateChoice: Hashable {
 
 /// A small picture of a template, made off the main thread.
 private struct TemplateThumbnail: View {
+    @Environment(\.appLanguage) private var appLanguage
     let choice: TemplateChoice
     @State private var image: UIImage?
 
@@ -412,6 +414,7 @@ private struct TemplateThumbnail: View {
 
 /// A template page, large, drawn by the reader's painter.
 struct TemplatePagePreview: View {
+    @Environment(\.appLanguage) private var appLanguage
     let spec: TemplateSpec
     @State private var image: UIImage?
 
@@ -434,6 +437,7 @@ struct TemplatePagePreview: View {
 // MARK: - New document
 
 private struct NewDocumentForm: View {
+    @Environment(\.appLanguage) private var appLanguage
     let choice: TemplateChoice
     let folder: [String]
     let opened: (Doc) -> Void
@@ -455,29 +459,30 @@ private struct NewDocumentForm: View {
                 }
             }
             Section {
-                TextField("Name", text: $name)
+                TextField(tr("Name"), text: $name)
                 if case let .own(entry) = choice, case let .pdf(count) = entry.kind {
                     if count > 1 {
-                        Toggle("Ganzes PDF einmal", isOn: $whole)
+                        Toggle(tr("Ganzes PDF einmal"), isOn: $whole)
                     }
                     if !whole {
                         if count > 1 {
-                            Stepper("Seite \(page + 1) von \(count)", value: $page, in: 0...(count - 1))
+                            Stepper(tr("Seite \(page + 1) von \(count)"), value: $page, in: 0...(count - 1))
                         }
-                        Stepper("\(pages) \(pages == 1 ? "Seite" : "Seiten")", value: $pages, in: TemplateNewDocument.pageRange)
+                        Stepper(pages == 1 ? tr("1 Seite") : tr("\(pages) Seiten"), value: $pages, in: TemplateNewDocument.pageRange)
                     }
                 } else {
-                    Stepper("\(pages) \(pages == 1 ? "Seite" : "Seiten")", value: $pages, in: TemplateNewDocument.pageRange)
+                    Stepper(pages == 1 ? tr("1 Seite") : tr("\(pages) Seiten"), value: $pages, in: TemplateNewDocument.pageRange)
                 }
             } footer: {
-                Text("Das Dokument wird als PDF angelegt\(folder.isEmpty ? "" : " im Ordner „\(folder.last ?? "")“") und wie ein importiertes PDF einmal in den Drive-Ordner „PenPDF“ gelegt. Weitere Seiten fügst du im Dokument über „Seite aus Vorlage …“ an.")
+                Text(folder.isEmpty ? tr("Das Dokument wird als PDF angelegt und wie ein importiertes PDF einmal in den Drive-Ordner „PenPDF“ gelegt. Weitere Seiten fügst du im Dokument über „Seite aus Vorlage …“ an.")
+                    : tr("Das Dokument wird als PDF im Ordner „\(folder.last ?? "")“ angelegt und wie ein importiertes PDF einmal in den Drive-Ordner „PenPDF“ gelegt. Weitere Seiten fügst du im Dokument über „Seite aus Vorlage …“ an."))
             }
             Section {
                 Button {
                     create()
                 } label: {
                     HStack {
-                        Text("Anlegen")
+                        Text(tr("Anlegen"))
                         if working { Spacer(); ProgressView() }
                     }
                 }
@@ -512,6 +517,7 @@ private struct NewDocumentForm: View {
 }
 
 private struct PDFPagePreview: View {
+    @Environment(\.appLanguage) private var appLanguage
     let id: String
     let page: Int
     @State private var image: UIImage?
@@ -532,6 +538,7 @@ private struct PDFPagePreview: View {
 // MARK: - The editor of the built-in templates
 
 private struct TemplateEditor: View {
+    @Environment(\.appLanguage) private var appLanguage
     @State var options: TemplateOptions
     /// The own template being edited; nil: a built-in one (saving makes a new one).
     let savedID: String?
@@ -549,14 +556,14 @@ private struct TemplateEditor: View {
         self.use = use
     }
 
-    private static let colors: [(String, ReaderColor)] = [
-        ("Blau", TemplateSpec.lineBlue), ("Grau", TemplateSpec.dotGrey), ("Hellgrau", ReaderColor(hex: "#C8CDD3")!),
-        ("Grün", ReaderColor(hex: "#9CC5A1")!), ("Rot", TemplateSpec.marginRed),
-    ]
-    private static let papers: [(String, ReaderColor)] = [
-        ("Weiß", .white), ("Creme", ReaderColor(hex: "#FBF6E9")!), ("Hellgrau", ReaderColor(hex: "#F3F4F6")!),
-        ("Dunkel", ReaderColor(hex: "#2B2D31")!),
-    ]
+    private static var colors: [(String, ReaderColor)] { [
+        (tr("Blau"), TemplateSpec.lineBlue), (tr("Grau"), TemplateSpec.dotGrey), (tr("Hellgrau"), ReaderColor(hex: "#C8CDD3")!),
+        (tr("Grün"), ReaderColor(hex: "#9CC5A1")!), (tr("Rot"), TemplateSpec.marginRed),
+    ] }
+    private static var papers: [(String, ReaderColor)] { [
+        (tr("Weiß"), .white), (tr("Creme"), ReaderColor(hex: "#FBF6E9")!), (tr("Hellgrau"), ReaderColor(hex: "#F3F4F6")!),
+        (tr("Dunkel"), ReaderColor(hex: "#2B2D31")!),
+    ] }
 
     var body: some View {
         NavigationStack {
@@ -564,44 +571,44 @@ private struct TemplateEditor: View {
                 Section {
                     TemplatePagePreview(spec: spec).frame(maxHeight: 300).frame(maxWidth: .infinity)
                 }
-                Section("Muster") {
-                    Picker("Muster", selection: $options.pattern) {
+                Section(tr("Muster")) {
+                    Picker(tr("Muster"), selection: $options.pattern) {
                         ForEach(TemplateOptions.Pattern.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
                     if options.pattern != .blank {
-                        Stepper("Abstand \(JSONValue.numberText(options.spacing)) mm", value: $options.spacing, in: 2...30, step: 0.5)
-                        Stepper(options.pattern == .dots ? "Punktgröße \(JSONValue.numberText(options.weight)) mm"
-                                                         : "Strichstärke \(JSONValue.numberText(options.weight)) mm",
+                        Stepper(tr("Abstand \(JSONValue.numberText(options.spacing)) mm"), value: $options.spacing, in: 2...30, step: 0.5)
+                        Stepper(options.pattern == .dots ? tr("Punktgröße \(JSONValue.numberText(options.weight)) mm")
+                                                         : tr("Strichstärke \(JSONValue.numberText(options.weight)) mm"),
                                 value: $options.weight, in: 0.05...(options.pattern == .dots ? 1.5 : 1.5), step: 0.05)
-                        colorRow("Farbe", selection: $options.color, presets: Self.colors)
+                        colorRow(tr("Farbe"), selection: $options.color, presets: Self.colors)
                     }
                 }
-                Section("Rand") {
-                    Toggle("Randlinie links", isOn: $options.margin)
+                Section(tr("Rand")) {
+                    Toggle(tr("Randlinie links"), isOn: $options.margin)
                     if options.margin {
-                        Stepper("\(JSONValue.numberText(options.marginAt)) mm vom Rand", value: $options.marginAt, in: 5...80, step: 1)
-                        colorRow("Farbe", selection: $options.marginColor, presets: Self.colors)
+                        Stepper(tr("\(JSONValue.numberText(options.marginAt)) mm vom Rand"), value: $options.marginAt, in: 5...80, step: 1)
+                        colorRow(tr("Farbe"), selection: $options.marginColor, presets: Self.colors)
                     }
                 }
-                Section("Seite") {
-                    colorRow("Papier", selection: $options.paper, presets: Self.papers)
-                    Picker("Format", selection: $options.format) {
+                Section(tr("Seite")) {
+                    colorRow(tr("Papier"), selection: $options.paper, presets: Self.papers)
+                    Picker(tr("Format"), selection: $options.format) {
                         ForEach(TemplateSpec.formats, id: \.id) { Text($0.name).tag($0.id) }
                     }
-                    Picker("Ausrichtung", selection: $options.landscape) {
-                        Text("Hoch").tag(false)
-                        Text("Quer").tag(true)
+                    Picker(tr("Ausrichtung"), selection: $options.landscape) {
+                        Text(tr("Hoch")).tag(false)
+                        Text(tr("Quer")).tag(true)
                     }
                     .pickerStyle(.segmented)
                 }
                 Section {
                     if !isManage {
-                        Button("Verwenden") {
+                        Button(tr("Verwenden")) {
                             dismiss()
                             use(spec)
                         }
                     }
-                    Button(savedID == nil ? "Als eigene Vorlage sichern …" : "Änderungen sichern") {
+                    Button(savedID == nil ? tr("Als eigene Vorlage sichern …") : tr("Änderungen sichern")) {
                         if savedID == nil {
                             name = options.pattern.name
                             naming = true
@@ -613,11 +620,11 @@ private struct TemplateEditor: View {
             }
             .navigationTitle(options.pattern.name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } } }
-            .alert("Eigene Vorlage", isPresented: $naming) {
-                TextField("Name", text: $name)
-                Button("Abbrechen", role: .cancel) {}
-                Button("Sichern") { save(named: name) }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Abbrechen")) { dismiss() } } }
+            .alert(tr("Eigene Vorlage"), isPresented: $naming) {
+                TextField(tr("Name"), text: $name)
+                Button(tr("Abbrechen"), role: .cancel) {}
+                Button(tr("Sichern")) { save(named: name) }
             }
             .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) { Button("OK") {} }
         }
@@ -674,6 +681,7 @@ private struct TemplateEditor: View {
 // MARK: - Making a template: Claude, or a chat and the clipboard
 
 struct TemplateMakerView: View {
+    @Environment(\.appLanguage) private var appLanguage
     /// Templates to start from.
     let bases: [(name: String, spec: TemplateSpec)]
     /// Called with a template saved and chosen ("Sichern und verwenden").
@@ -704,31 +712,31 @@ struct TemplateMakerView: View {
                         Text(result.spec.name)
                     } footer: {
                         if !result.notes.isEmpty {
-                            Text("Angepasst: " + result.notes.joined(separator: " "))
+                            Text(tr("Angepasst: \(result.notes.joined(separator: " "))"))
                         }
                     }
                     Section {
-                        Button("Sichern") { save(result.spec, andUse: false) }
-                        if close == nil { Button("Sichern und verwenden") { save(result.spec, andUse: true) } }
-                        Button("Nochmal") {
+                        Button(tr("Sichern")) { save(result.spec, andUse: false) }
+                        if close == nil { Button(tr("Sichern und verwenden")) { save(result.spec, andUse: true) } }
+                        Button(tr("Nochmal")) {
                             self.result = nil
                             generate()
                         }
                         .disabled(wish.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        Button("Verwerfen", role: .destructive) { self.result = nil }
+                        Button(tr("Verwerfen"), role: .destructive) { self.result = nil }
                     }
                 } else {
                     Section {
-                        TextField("z. B. Cornell-Notizen mit 5-mm-Karo rechts, Titelzeile oben", text: $wish, axis: .vertical)
+                        TextField(tr("z. B. Cornell-Notizen mit 5-mm-Karo rechts, Titelzeile oben"), text: $wish, axis: .vertical)
                             .lineLimit(3...8)
-                        Picker("Ausgehend von", selection: $baseIndex) {
-                            Text("Nichts").tag(-1)
+                        Picker(tr("Ausgehend von"), selection: $baseIndex) {
+                            Text(tr("Nichts")).tag(-1)
                             ForEach(bases.indices, id: \.self) { Text(bases[$0].name).tag($0) }
                         }
                     } header: {
-                        Text("Wie soll die Seite aussehen?")
+                        Text(tr("Wie soll die Seite aussehen?"))
                     } footer: {
-                        Text("Gesendet werden nur dieser Text, die Beschreibung des Vorlagenformats und, falls gewählt, die Ausgangsvorlage – nichts aus deinen Dokumenten.")
+                        Text(tr("Gesendet werden nur dieser Text, die Beschreibung des Vorlagenformats und, falls gewählt, die Ausgangsvorlage – nichts aus deinen Dokumenten."))
                     }
                     // "KI-Wege" (AIRoutes): only the ways that are offered.
                     if AIRoutes.current.offersAPI {
@@ -737,16 +745,16 @@ struct TemplateMakerView: View {
                             generate()
                         } label: {
                             HStack {
-                                Label("Mit Claude erstellen", systemImage: "sparkles")
+                                Label(tr("Mit Claude erstellen"), systemImage: "sparkles")
                                 if working { Spacer(); ProgressView() }
                             }
                         }
                         .disabled(working || wish.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         if working {
-                            Button("Abbrechen", role: .cancel) { task?.cancel() }
+                            Button(tr("Abbrechen"), role: .cancel) { task?.cancel() }
                         }
                     } footer: {
-                        Text("Braucht den Claude-API-Key; Modell und Stärke unter Einstellungen › Claude › Vorlagen.")
+                        Text(tr("Braucht den Claude-API-Key; Modell und Stärke unter Einstellungen › Claude › Vorlagen."))
                     }
                     }
                     // Without the chat way only "Einsetzen" stays (also for a template passed on as text).
@@ -758,7 +766,7 @@ struct TemplateMakerView: View {
                             ClipboardWatcher.copyRequest(TemplateSpec.chatPrompt(wish: wish, base: base, code: code), kind: "template", code: code)
                             copied = true
                         } label: {
-                            Label(copied ? "Prompt kopiert" : "Prompt kopieren", systemImage: copied ? "checkmark" : "doc.on.doc")
+                            Label(copied ? tr("Prompt kopiert") : tr("Prompt kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc")
                         }
                         .disabled(wish.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         }
@@ -769,21 +777,21 @@ struct TemplateMakerView: View {
                             }
                         }
                     } header: {
-                        Text(chat ? "Ohne API: über einen Chat" : "Vorlage als Text einsetzen")
+                        Text(chat ? tr("Ohne API: über einen Chat") : tr("Vorlage als Text einsetzen"))
                     } footer: {
-                        Text(chat ? "„Prompt kopieren“, in einen Chat mit einer KI einfügen, deren Antwort kopieren und zurück in die App wechseln: Eine Antwort mit dem Code des Prompts wird von selbst übernommen. Sonst hier mit „Einsetzen“. Auch eine Vorlage, die du mit „Als Text kopieren“ weitergegeben hast, lässt sich so einsetzen." : "Eine Vorlage, die du mit „Als Text kopieren“ weitergegeben hast, lässt sich hier einsetzen.")
+                        Text(chat ? tr("„Prompt kopieren“, in einen Chat mit einer KI einfügen, deren Antwort kopieren und zurück in die App wechseln: Eine Antwort mit dem Code des Prompts wird von selbst übernommen. Sonst hier mit „Einsetzen“. Auch eine Vorlage, die du mit „Als Text kopieren“ weitergegeben hast, lässt sich so einsetzen.") : tr("Eine Vorlage, die du mit „Als Text kopieren“ weitergegeben hast, lässt sich hier einsetzen."))
                     }
                 }
             }
-            .navigationTitle("Neue Vorlage")
+            .navigationTitle(tr("Neue Vorlage"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Schließen") { task?.cancel(); done() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Schließen")) { task?.cancel(); done() } } }
             .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) { Button("OK") {} }
-            .alert("Antwort ohne Code übernehmen?", isPresented: Binding(get: { unconfirmed != nil }, set: { if !$0 { unconfirmed = nil } })) {
-                Button("Übernehmen") { if let text = unconfirmed { take(text) } }
-                Button("Abbrechen", role: .cancel) {}
+            .alert(tr("Antwort ohne Code übernehmen?"), isPresented: Binding(get: { unconfirmed != nil }, set: { if !$0 { unconfirmed = nil } })) {
+                Button(tr("Übernehmen")) { if let text = unconfirmed { take(text) } }
+                Button(tr("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Der Text enthält den Code des zuletzt kopierten Prompts nicht – vielleicht die Antwort auf einen älteren.")
+                Text(tr("Der Text enthält den Code des zuletzt kopierten Prompts nicht – vielleicht die Antwort auf einen älteren."))
             }
             .onAppear {
                 if let answer, result == nil { take(answer) }

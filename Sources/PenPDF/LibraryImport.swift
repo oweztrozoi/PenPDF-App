@@ -21,12 +21,12 @@ enum ImportProblem: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case let .empty(name): return "„\(name)“ ist leer."
-        case let .notAPDF(name): return "„\(name)“ ist kein PDF."
+        case let .empty(name): return tr("„\(name)“ ist leer.")
+        case let .notAPDF(name): return tr("„\(name)“ ist kein PDF.")
         case let .locked(name):
-            return "„\(name)“ ist mit einem Passwort geschützt. Entferne den Schutz (etwa beim Ersteller oder in einer anderen App) und importiere es erneut."
-        case let .damaged(name): return "„\(name)“ lässt sich nicht öffnen: Die Datei ist beschädigt oder hat keine Seiten."
-        case let .unreadable(name): return "„\(name)“ konnte nicht gelesen werden."
+            return tr("„\(name)“ ist mit einem Passwort geschützt. Entferne den Schutz (etwa beim Ersteller oder in einer anderen App) und importiere es erneut.")
+        case let .damaged(name): return tr("„\(name)“ lässt sich nicht öffnen: Die Datei ist beschädigt oder hat keine Seiten.")
+        case let .unreadable(name): return tr("„\(name)“ konnte nicht gelesen werden.")
         }
     }
 }
@@ -85,7 +85,7 @@ enum ImportLogic {
 
     /// "25.11.2026, 14.03": a name for a PDF that came without one.
     static func stamp(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.twoDigits).year().hour().minute().locale(Locale(identifier: "de")))
+        date.formatted(.dateTime.day().month(.twoDigits).year().hour().minute().locale(AppLanguage.locale))
             .replacingOccurrences(of: ":", with: ".").replacingOccurrences(of: "/", with: "-")
     }
 
@@ -115,7 +115,7 @@ enum ImportLogic {
     /// Checks a staged file and works out what identifies it. `validate` opens it as a PDF (PDFKit on the iPad;
     /// nil when it is fine). The staged file is removed when it is no PDF to take.
     static func prepare(staged: URL, name: String?, validate: (URL) -> ImportProblem?) throws -> Prepared {
-        let shown = name ?? "Das PDF"
+        let shown = name ?? tr("Das PDF")
         do {
             guard let size = LibraryStore.fileSize(staged), let handle = try? FileHandle(forReadingFrom: staged) else {
                 throw ImportProblem.unreadable(shown)

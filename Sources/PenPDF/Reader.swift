@@ -1563,10 +1563,10 @@ final class ReaderViewController: UIViewController {
         do {
             source = try ReaderPDFSource(url: pdfURL)
         } catch ReaderPDFSource.OpenError.locked {
-            showMessage("Diese PDF-Datei ist mit einem Passwort geschützt und kann nicht geöffnet werden.")
+            showMessage(tr("Diese PDF-Datei ist mit einem Passwort geschützt und kann nicht geöffnet werden."))
             return
         } catch {
-            showMessage("Diese PDF-Datei konnte nicht geöffnet werden.")
+            showMessage(tr("Diese PDF-Datei konnte nicht geöffnet werden."))
             return
         }
         let sizes = (0..<source.pageCount).map { source.displaySize(ofPage: $0) }
@@ -1640,7 +1640,7 @@ final class ReaderViewController: UIViewController {
         canvas.isHidden = false
         applyGestureState()
         if readOnly {
-            showBanner("Die Notizen dieses Dokuments konnten nicht gelesen werden. Bearbeiten ist deshalb gesperrt.")
+            showBanner(tr("Die Notizen dieses Dokuments konnten nicht gelesen werden. Bearbeiten ist deshalb gesperrt."))
         }
         lastViewSize = .zero
         isPositioned = false
@@ -2339,7 +2339,7 @@ final class ReaderViewController: UIViewController {
         }
         let (result, newIndex) = ReaderStructure.insertBlank(layout: layout, drawing: documentDrawing,
                                                              geometry: geometry, after: after, size: size, fill: fill)
-        applyStructure(result, actionName: "Leere Seite einfügen")
+        applyStructure(result, actionName: tr("Leere Seite einfügen"))
         scrollToSheet(newIndex, animated: false)
     }
 
@@ -2353,7 +2353,7 @@ final class ReaderViewController: UIViewController {
         let pattern = ReaderPattern(spec: spec, top: 0, pageHeight: size.height)
         let (result, newIndex) = ReaderStructure.insertBlank(layout: layout, drawing: documentDrawing, geometry: geometry,
                                                              after: after, size: size, fill: spec.paper, pattern: pattern)
-        applyStructure(result, actionName: "Seite aus Vorlage einfügen")
+        applyStructure(result, actionName: tr("Seite aus Vorlage einfügen"))
         scrollToSheet(newIndex, animated: false)
     }
 
@@ -2380,7 +2380,7 @@ final class ReaderViewController: UIViewController {
         changed.sheets.insert(contentsOf: sheets, at: position)
         let threshold = position == 0 ? -CGFloat.greatestFiniteMagnitude : geometry.frames[position - 1].frame.maxY + ReaderLayoutMetrics.sheetGap / 2
         let drawing = ReaderInkEditor.shiftingStrokes(of: documentDrawing, centeredAtOrBelow: threshold, by: height)
-        applyStructure(ReaderStructure.Result(layout: changed, drawing: drawing), actionName: sheets.count == 1 ? "Seite einfügen" : "Seiten einfügen")
+        applyStructure(ReaderStructure.Result(layout: changed, drawing: drawing), actionName: sheets.count == 1 ? tr("Seite einfügen") : tr("Seiten einfügen"))
         scrollToSheet(position, animated: false)
         return sheets.count
     }
@@ -2389,7 +2389,7 @@ final class ReaderViewController: UIViewController {
         guard canEditStructure,
               let result = ReaderStructure.deleteBlank(layout: layout, drawing: documentDrawing, geometry: geometry, at: index)
         else { return }
-        applyStructure(result, actionName: "Seite löschen")
+        applyStructure(result, actionName: tr("Seite löschen"))
     }
 
     func moveSheets(_ ids: [String], to target: ReaderReorder.Target) {
@@ -2399,7 +2399,7 @@ final class ReaderViewController: UIViewController {
         // The sheet at the top of the screen stays there, wherever it went.
         let anchor = viewportAnchor()
         let anchorID = anchor.flatMap { $0.sheet < layout.sheets.count ? layout.sheets[$0.sheet].id : nil }
-        applyStructure(result, actionName: "Seiten verschieben")
+        applyStructure(result, actionName: tr("Seiten verschieben"))
         // The book keeps its sheet wherever it went (setDocument).
         if !bookActive, var anchor, let anchorID, let index = layout.sheets.firstIndex(where: { $0.id == anchorID }) {
             anchor.sheet = index
@@ -2482,7 +2482,7 @@ final class ReaderViewController: UIViewController {
             // still the one this step left: if anything was written since whose own undo entry is gone
             // (PencilKit drops its entries when a drawing is assigned), putting it back would wipe that.
             guard !drawingChanged || target.inkMatches(new.drawing) else {
-                target.showNotice("Dieser Schritt lässt sich nicht mehr zurücknehmen: seither wurde geschrieben.")
+                target.showNotice(tr("Dieser Schritt lässt sich nicht mehr zurücknehmen: seither wurde geschrieben."))
                 return
             }
             // The correction mode's regions belong to the rounds in feedback.json, which undo does not touch: only
@@ -2616,7 +2616,7 @@ final class ReaderViewController: UIViewController {
         }
         guard saveFailureLabel == nil else { return }
         let reason = (try? String(contentsOf: ReaderStorage.failureURL(in: storage.directory), encoding: .utf8)) ?? ""
-        let label = makeLabel("Die Notizen konnten nicht gespeichert werden. Die App versucht es weiter – bitte nicht schließen."
+        let label = makeLabel(tr("Die Notizen konnten nicht gespeichert werden. Die App versucht es weiter – bitte nicht schließen.")
                               + (reason.isEmpty ? "" : "\n\(reason.prefix(300))"))
         label.font = UIFont.preferredFont(forTextStyle: .footnote)
         label.textColor = .white
@@ -2865,14 +2865,14 @@ final class ReaderViewController: UIViewController {
                                                      at: (drag.lineY - frame.frame.minY) / frame.scale,
                                                      height: (delta / frame.scale).rounded(),
                                                      fill: drag.fill)
-            applyStructure(result, actionName: "Platz einfügen")
+            applyStructure(result, actionName: tr("Platz einfügen"))
         case let .resize(segment, originalHeight):
             guard abs(delta) >= 4 else { return }
             let newHeight = max(0, originalHeight + delta / frame.scale)
             let result = ReaderStructure.resizeSpace(layout: layout, drawing: documentDrawing, geometry: geometry,
                                                      sheet: drag.sheet, segment: segment,
                                                      to: newHeight < 2 ? 0 : newHeight.rounded())
-            applyStructure(result, actionName: "Platz ändern")
+            applyStructure(result, actionName: tr("Platz ändern"))
         }
         endSplitMode()
     }
@@ -2990,7 +2990,7 @@ final class ReaderViewController: UIViewController {
               let (result, _) = ReaderStructure.splitSheet(layout: layout, drawing: documentDrawing, geometry: geometry,
                                                            sheet: drag.sheet, at: (position / frame.scale).rounded())
         else { return }
-        applyStructure(result, actionName: "Seite trennen")
+        applyStructure(result, actionName: tr("Seite trennen"))
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         endDivideMode()
     }
@@ -3096,7 +3096,7 @@ final class ReaderViewController: UIViewController {
                   upper + 1 < self.layout.sheets.count, self.layout.sheets[upper + 1].id == lowerID,
                   let result = ReaderStructure.mergeSheets(layout: self.layout, drawing: self.documentDrawing,
                                                            geometry: self.geometry, upper: upper) else { return }
-            self.applyStructure(result, actionName: "Seiten zusammenfügen")
+            self.applyStructure(result, actionName: tr("Seiten zusammenfügen"))
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         }
     }
@@ -3270,7 +3270,7 @@ final class ReaderViewController: UIViewController {
         let marksChanged = kept + outcome.marks != reviewMarks || newRegions != correctionRegions
         if marksChanged {
             apply(DocumentState(layout: layout, drawing: documentDrawing, marks: kept + outcome.marks, regions: newRegions),
-                  drawingChanged: false, actionName: "Korrekturen einfügen")
+                  drawingChanged: false, actionName: tr("Korrekturen einfügen"))
         } else {
             // Only the visibility changed.
             saveReview()
@@ -3281,7 +3281,7 @@ final class ReaderViewController: UIViewController {
     func clearReviewMarks() {
         guard !reviewMarks.isEmpty || !correctionRegions.isEmpty, !isReadOnly, source != nil else { return }
         apply(DocumentState(layout: layout, drawing: documentDrawing, marks: [], regions: []), drawingChanged: false,
-              actionName: "Korrekturen entfernen")
+              actionName: tr("Korrekturen entfernen"))
     }
 
     // MARK: Snapshot
@@ -3510,8 +3510,8 @@ final class ReaderViewController: UIViewController {
             && abs(r.maxY - q.maxY) < 0.01
     }
 
-    private static let scribbleActionName = "Kritzeln löschen"
-    private static let writingActionName = "Schreiben"
+    private static var scribbleActionName: String { tr("Kritzeln löschen") }
+    private static var writingActionName: String { tr("Schreiben") }
 
     /// Erases as one undo step that brings back exactly what was erased, without the scribble. PencilKit first takes
     /// back its own step for the scribble (as the undo button would), then the drawing without the erased strokes is
@@ -3598,8 +3598,8 @@ final class ReaderViewController: UIViewController {
         manager.groupsByEvent = grouped
     }
 
-    private static let shapeActionName = "Form"
-    private static let rulerActionName = "Linie am Lineal"
+    private static var shapeActionName: String { tr("Form") }
+    private static var rulerActionName: String { tr("Linie am Lineal") }
 
     /// The stroke just ended, held still at its end: PencilKit's step for it is taken back (as for a scribble, with the
     /// same care), and the clean shape goes in its place as one undo step of the app's own. If anything does not fit,
@@ -4200,7 +4200,7 @@ extension ReaderViewController {
             if let final, final != layout.sheets[selected.sheet].stickers[selected.sticker] {
                 var changed = layout
                 changed.sheets[selected.sheet].stickers[selected.sticker] = final
-                applyStickers(changed, actionName: resizing ? "Stickergröße ändern" : "Sticker verschieben")
+                applyStickers(changed, actionName: resizing ? tr("Stickergröße ändern") : tr("Sticker verschieben"))
             } else {
                 syncViews()
             }
@@ -4222,7 +4222,7 @@ extension ReaderViewController {
         case .delete:
             stickers.remove(at: selected.sticker)
             selectedSticker = nil
-            name = "Sticker löschen"
+            name = tr("Sticker löschen")
         case .duplicate:
             guard stickers.count < ReaderStickerGeometry.maxPerSheet else { return }
             var copy = sticker
@@ -4235,15 +4235,15 @@ extension ReaderViewController {
             copy = ReaderStickerGeometry.clamped(copy, sheetHeight: Double(frame.height / max(frame.width, 0.0001)))
             stickers.append(copy)
             selectedSticker = (changed.sheets[selected.sheet].id, copy.id)
-            name = "Sticker duplizieren"
+            name = tr("Sticker duplizieren")
         case .forward:
             guard selected.sticker < stickers.count - 1 else { return }
             stickers.append(stickers.remove(at: selected.sticker))
-            name = "Sticker nach vorn"
+            name = tr("Sticker nach vorn")
         case .backward:
             guard selected.sticker > 0 else { return }
             stickers.insert(stickers.remove(at: selected.sticker), at: 0)
-            name = "Sticker nach hinten"
+            name = tr("Sticker nach hinten")
         }
         changed.sheets[selected.sheet].stickers = stickers
         applyStickers(changed, actionName: name)
@@ -4271,7 +4271,7 @@ extension ReaderViewController {
         let width = Double(frame.frame.width)
         let sticker = ReaderSticker(id: UUID().uuidString, image: stored.name, x: Double(center.x - frame.frame.minX) / width,
                                     y: Double(center.y - frame.frame.minY) / width, width: size.width, height: size.height)
-        return addSticker(sticker, on: index, actionName: "Sticker einfügen")
+        return addSticker(sticker, on: index, actionName: tr("Sticker einfügen"))
     }
 
     func placePictures(_ urls: [URL]) -> Int {
@@ -4302,7 +4302,7 @@ extension ReaderViewController {
             last = clamped.id
         }
         if let last { selectedSticker = (changed.sheets[index].id, last) }
-        applyStickers(changed, actionName: stored.count == 1 ? "Bild aufs Blatt legen" : "Bilder aufs Blatt legen")
+        applyStickers(changed, actionName: stored.count == 1 ? tr("Bild aufs Blatt legen") : tr("Bilder aufs Blatt legen"))
         return stored.count
     }
 
@@ -4341,7 +4341,7 @@ extension ReaderViewController {
         let sticker = ReaderSticker(id: UUID().uuidString, image: stored.name, x: Double(placed.midX - frame.minX) / unit,
                                     y: Double(placed.midY - frame.minY) / unit, width: Double(placed.width) / unit,
                                     height: Double(placed.height) / unit, sketch: key)
-        return addSticker(sticker, on: index, actionName: "Skizze aufs Blatt legen")
+        return addSticker(sticker, on: index, actionName: tr("Skizze aufs Blatt legen"))
     }
 
     /// Every sticker laid from the sketch `key` off the sheets, one undoable step.
@@ -4358,7 +4358,7 @@ extension ReaderViewController {
         if let selected = selectedSticker, !changed.sheets.contains(where: { $0.id == selected.sheet && $0.stickers.contains { $0.id == selected.sticker } }) {
             deselectSticker()
         }
-        applyStickers(changed, actionName: "Skizze vom Blatt nehmen")
+        applyStickers(changed, actionName: tr("Skizze vom Blatt nehmen"))
     }
 
     /// The part of the document on screen (layout coordinates).

@@ -12,7 +12,8 @@ enum Transcription {
     /// Longest edge of a picture sent to the API.
     static let pictureEdge = 1568
 
-    static let systemPrompt = #"""
+    static var systemPrompt: String { AppLanguage.prompt(germanPrompt, EnglishPrompts.transcription) }
+    private static let germanPrompt = #"""
     WICHTIGSTE REGEL: Du bist ein Abschreiber, kein Korrektor. Ein falsch abgetippter Fehler
     ist schlimmer als ein unlesbares Zeichen. Steht etwas Falsches da, schreibst du das
     Falsche ab.
@@ -63,47 +64,47 @@ enum Transcription {
         /// Short, for `aktuell.txt`.
         var reason: String {
             switch self {
-            case .noKey: return "kein API-Key"
-            case .invalidKey: return "API-Key ungültig"
-            case .noCredit: return "API-Guthaben aufgebraucht"
-            case .refused: return "von Claude abgelehnt"
-            case .empty: return "leere Antwort"
-            case .truncated: return "Antwort zu lang"
-            case .network: return "Claude-API nicht erreichbar"
-            case .lost(.background): return "abgebrochen, PenPDF war im Hintergrund"
-            case .lost(.tooLong): return "Antwort dauerte zu lange"
-            case .lost: return "Verbindung während der Antwort abgerissen"
-            case .aborted("overloaded_error"): return "Claude überlastet, Antwort abgebrochen"
-            case .aborted: return "Antwort abgebrochen"
-            case let .api(status, _): return "API-Fehler \(status)"
+            case .noKey: return tr("kein API-Key")
+            case .invalidKey: return tr("API-Key ungültig")
+            case .noCredit: return tr("API-Guthaben aufgebraucht")
+            case .refused: return tr("von Claude abgelehnt")
+            case .empty: return tr("leere Antwort")
+            case .truncated: return tr("Antwort zu lang")
+            case .network: return tr("Claude-API nicht erreichbar")
+            case .lost(.background): return tr("abgebrochen, PenPDF war im Hintergrund")
+            case .lost(.tooLong): return tr("Antwort dauerte zu lange")
+            case .lost: return tr("Verbindung während der Antwort abgerissen")
+            case .aborted("overloaded_error"): return tr("Claude überlastet, Antwort abgebrochen")
+            case .aborted: return tr("Antwort abgebrochen")
+            case let .api(status, _): return tr("API-Fehler \(status)")
             }
         }
 
         /// For the person at the iPad.
         var message: String {
             switch self {
-            case .noKey: return "Kein Claude API-Key eingestellt – Einstellungen → Claude API-Key"
-            case .invalidKey: return "API-Key ungültig"
-            case .noCredit: return "API-Guthaben aufgebraucht"
-            case .refused: return "Claude hat die Transkription abgelehnt – ein anderes Modell (Einstellungen → Transkription) kann helfen"
-            case .empty: return "Claude hat nichts geantwortet"
-            case .truncated: return "Die Antwort wurde zu lang und abgeschnitten – eine niedrigere Stärke oder ein kleinerer Ausschnitt hilft"
-            case .network: return "Claude-API nicht erreichbar"
+            case .noKey: return tr("Kein Claude API-Key eingestellt – Einstellungen → Claude API-Key")
+            case .invalidKey: return tr("API-Key ungültig")
+            case .noCredit: return tr("API-Guthaben aufgebraucht")
+            case .refused: return tr("Claude hat die Transkription abgelehnt – ein anderes Modell (Einstellungen → Transkription) kann helfen")
+            case .empty: return tr("Claude hat nichts geantwortet")
+            case .truncated: return tr("Die Antwort wurde zu lang und abgeschnitten – eine niedrigere Stärke oder ein kleinerer Ausschnitt hilft")
+            case .network: return tr("Claude-API nicht erreichbar")
             case .lost(.background):
-                return "PenPDF war zu lange im Hintergrund, iPadOS hat die Verbindung zu Claude getrennt – nicht von selbst wiederholt"
+                return tr("PenPDF war zu lange im Hintergrund, iPadOS hat die Verbindung zu Claude getrennt – nicht von selbst wiederholt")
             case .lost(.silence):
-                return "Claude hat zu lange nichts mehr geschickt, die Verbindung gilt als abgerissen – nicht von selbst wiederholt, damit nichts doppelt bezahlt wird"
+                return tr("Claude hat zu lange nichts mehr geschickt, die Verbindung gilt als abgerissen – nicht von selbst wiederholt, damit nichts doppelt bezahlt wird")
             case .lost(.connection):
-                return "Die Verbindung zu Claude ist während der Antwort abgerissen – nicht von selbst wiederholt, damit nichts doppelt bezahlt wird"
+                return tr("Die Verbindung zu Claude ist während der Antwort abgerissen – nicht von selbst wiederholt, damit nichts doppelt bezahlt wird")
             case .lost(.tooLong):
-                return "Claudes Antwort hat zu lange gedauert und wurde abgebrochen – eine niedrigere Stärke oder ein kleinerer Ausschnitt hilft"
-            case .aborted("overloaded_error"): return "Claude war überlastet und hat die Antwort abgebrochen – später noch einmal"
-            case let .aborted(type): return "Claude hat die Antwort abgebrochen (\(type))"
+                return tr("Claudes Antwort hat zu lange gedauert und wurde abgebrochen – eine niedrigere Stärke oder ein kleinerer Ausschnitt hilft")
+            case .aborted("overloaded_error"): return tr("Claude war überlastet und hat die Antwort abgebrochen – später noch einmal")
+            case let .aborted(type): return tr("Claude hat die Antwort abgebrochen (\(type))")
             case let .api(status, message):
                 switch status {
-                case 429: return "Zu viele Anfragen an die Claude-API – später noch einmal"
-                case 529: return "Claude ist gerade überlastet – später noch einmal"
-                default: return message.isEmpty ? "Claude-API-Fehler \(status)" : "Claude-API-Fehler \(status): \(message)"
+                case 429: return tr("Zu viele Anfragen an die Claude-API – später noch einmal")
+                case 529: return tr("Claude ist gerade überlastet – später noch einmal")
+                default: return message.isEmpty ? tr("Claude-API-Fehler \(status)") : tr("Claude-API-Fehler \(status): \(message)")
                 }
             }
         }
@@ -127,7 +128,7 @@ enum Transcription {
     /// takes none. `effort`: how much the model thinks and writes; copying out needs little. The thinking comes
     /// back summarised, so the stream keeps moving while the model thinks.
     static func body(images: [Data], model: String, effort: String? = nil, maxTokens: Int,
-                     system: String? = systemPrompt, task: String = "Transkribiere diese Seite.") -> [String: Any] {
+                     system: String? = systemPrompt, task: String = AppLanguage.prompt("Transkribiere diese Seite.", EnglishPrompts.transcriptionTask)) -> [String: Any] {
         var content: [[String: Any]] = images.map { image in
             ["type": "image", "source": ["type": "base64", "media_type": "image/png", "data": image.base64EncodedString()]]
         }
@@ -142,11 +143,12 @@ enum Transcription {
 
     /// The number in the last line „Unsichere Stellen: N“; without that line, the marks are counted.
     static func uncertainCount(in text: String) -> Int {
-        if let range = text.range(of: #"Unsichere Stellen:\s*(\d+)"#, options: [.regularExpression, .backwards]) {
+        if let range = text.range(of: #"(?:Unsichere Stellen|Uncertain spots):\s*(\d+)"#, options: [.regularExpression, .backwards]) {
             let digits = text[range].filter(\.isNumber)
             if let count = Int(digits) { return count }
         }
         return text.components(separatedBy: "[?").count - 1 + text.components(separatedBy: "[unlesbar]").count - 1
+            + text.components(separatedBy: "[illegible]").count - 1
     }
 
     /// What became of a request. A text cut off at `max_tokens` is kept, with a note at its end.
@@ -158,7 +160,7 @@ enum Transcription {
             let cut = answer.stopReason == "max_tokens" || answer.stopReason == "model_context_window_exceeded"
             var text = answer.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return .failure(cut ? .truncated : .empty) }
-            if cut { text += "\n\n[Transkript abgeschnitten: die Antwort war zu lang. Eine niedrigere Stärke oder ein kleinerer Ausschnitt hilft.]" }
+            if cut { text += AppLanguage.prompt("\n\n[Transkript abgeschnitten: die Antwort war zu lang. Eine niedrigere Stärke oder ein kleinerer Ausschnitt hilft.]", EnglishPrompts.transcriptionCut) }
             return .success(Result(text: text, uncertain: uncertainCount(in: text), model: answer.model))
         case let .failure(.status(status, error)):
             if status == 401 || error.type == "authentication_error" { return .failure(.invalidKey) }

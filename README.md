@@ -1,127 +1,132 @@
-<p align="center"><img src="Icon/AppIcon.png" width="128" alt="PenPDF-Symbol"></p>
+<p align="center"><img src="Icon/AppIcon.png" width="128" alt="PenPDF icon"></p>
 
 <h1 align="center">PenPDF</h1>
 
-<p align="center">Mit dem Apple Pencil auf PDFs schreiben, die Rechnung von einer KI prüfen lassen und Fehler direkt auf dem Blatt ausbessern.</p>
+<p align="center">Write on PDFs with the Apple Pencil, have an AI check your work, and fix mistakes right on the sheet.</p>
 
 <p align="center">
-<a href="https://github.com/oweztrozoi/PenPDF-App/releases/latest"><b>IPA laden</b></a> ·
+<a href="https://github.com/oweztrozoi/PenPDF-App/releases/latest"><b>Download the IPA</b></a> ·
 <a href="#installation">Installation</a> ·
-<a href="#funktionen">Funktionen</a> ·
-<a href="#selbst-bauen">Selbst bauen</a>
+<a href="#features">Features</a> ·
+<a href="#build-it-yourself">Build it yourself</a> ·
+<a href="README.de.md">Deutsch</a>
 </p>
 
-<!-- Bild 1: <p align="center"><img src="docs/bilder/01-korrektur.gif" width="800" alt="Korrekturmodus: ein Fehler wird gezeigt und ausgebessert"></p> -->
+<p align="center"><img src="docs/bilder/korrektur.gif" width="800" alt="Correction mode: a card explains the missing factor, it is added on the sheet, and then everything is correct"></p>
 
 > [!IMPORTANT]
-> **Dieses Projekt ist vollständig mit KI erstellt.** Code, Tests, App-Symbol und auch diese README stammen von Claude. Ich habe die App entworfen und auf meinem iPad ausprobiert, aber niemand mit Fachkenntnis hat den Code geprüft. Verwende sie auf eigenes Risiko und behalte Kopien von wichtigen Dokumenten.
+> **This project was made entirely with AI.** The code, the tests, the app icon and this README were all written by Claude. I designed the app and tried it on my iPad, but nobody with professional knowledge has reviewed the code. Use it at your own risk and keep copies of important documents.
 
-Für iPad mit Apple Pencil, ab iPadOS 17. Die Oberfläche gibt es nur auf Deutsch.
+For iPad with Apple Pencil, iPadOS 17 or later. The interface comes in English and German, and an AI can translate it into any other language.
 
-## Funktionen
+## Features
 
-### Korrektur direkt auf dem Blatt
+### Correction right on the sheet
 
-Du rechnest auf dem Übungsblatt und lässt einen Ausschnitt oder das ganze Dokument prüfen. Der Korrekturmodus führt dich von Fehler zu Fehler: Die aktuelle Aufgabe bleibt scharf, der Rest wird weichgezeichnet, eine Karte erklärt den Fehler mit gesetzten Formeln und bei Bedarf einer Skizze. Du besserst an Ort und Stelle aus und lässt noch einmal prüfen.
+You work on your exercise sheet and have the visible area or the whole document checked. Correction mode takes you from mistake to mistake: the current exercise stays sharp, the rest is blurred, and a card explains the mistake with typeset formulas and, where it helps, a sketch. You fix it on the spot and have it checked again.
 
-Die KI ist freiwillig, und du wählst den Weg:
+The AI is optional, and you choose how to reach it:
 
-| Weg | Was du brauchst |
+| Way | What you need |
 |---|---|
-| Über einen Chat | Nichts weiter. PenPDF kopiert Bild und Anfrage, du fügst sie in Claude, Gemini oder einen anderen Chat ein und kopierst die Antwort zurück. |
-| Claude-API | Einen eigenen API-Key. Anthropic verrechnet die Anfragen direkt mit dir. |
-| Apple Intelligence | Ein unterstütztes iPad ab iPadOS 26. Nur für Sortieren, Vorlagen und Sticker, nicht für die Korrektur. |
+| Through a chat | Nothing else. PenPDF copies the picture and the request, you paste them into Claude, Gemini or another chat, and copy the answer back. |
+| Claude API | Your own API key. Anthropic bills the requests to you directly. |
+| Apple Intelligence | A supported iPad with iPadOS 26 or later. Only for sorting, templates and stickers, not for corrections. |
 
-### Schreiben und zeichnen
+### Writing and drawing
 
-<!-- Bild 2: ![Geodreieck und Formerkennung](docs/bilder/02-werkzeuge.gif) -->
+- Pens with your own colors, widths and opacity, a marker, and an eraser of adjustable size
+- A ruler and a set square with a millimeter scale that matches the page format
+- Hold the pen still at the end of a stroke: it becomes a line, a circle, a rectangle, a triangle or an arrow
+- Scribble over something to erase it
+- Make room in the middle of a sheet, split pages, insert blank ones
+- Squared, lined, dotted, or templates of your own
 
-- Stifte mit eigenen Farben, Stärken und Deckkraft, Marker, Radierer mit einstellbarer Größe
-- Lineal und Geodreieck mit Millimeterteilung passend zum Blattformat
-- Strich am Ende kurz halten: daraus wird eine Linie, ein Kreis, ein Rechteck, ein Dreieck oder ein Pfeil
-- Kritzeln löscht, was darunter steht
-- Platz mitten im Blatt schaffen, Seiten trennen, leere Seiten einfügen
-- Kariert, liniert, gepunktet oder eigene Vorlagen
+### Reading
 
-### Lesen
+- A book view for turning pages, with two pages side by side in landscape
+- Zoom and scroll freely, with several documents in tabs
+- Light and dark mode, with a dark sheet if you like
+- A table of contents from the PDF or one you make yourself
+- Arrange bars and buttons the way you want
 
-<!-- Bild 3: ![Buch-Ansicht](docs/bilder/03-buch.gif) -->
+### Library and scanning
 
-- Buch-Ansicht zum Umblättern, im Querformat als Doppelseite
-- Frei zoomen und scrollen, mehrere Dokumente in Tabs
-- Heller und dunkler Modus, auf Wunsch mit dunklem Blatt
-- Inhaltsverzeichnis aus dem PDF oder selbst angelegt
-- Leisten und Knöpfe frei anordnen
+- Folders, search, quick filters and the documents you opened last
+- If you want, the AI suggests folders; nothing moves until you say yes
+- Scan many pages at once, add photos as pages or place them on the sheet
+- Export with notes, without notes, the notes alone, or as pictures
+- A trash that keeps documents for 30 days, plus the last ten versions of your notes
 
-### Bibliothek und Scannen
+### Stickers, timers, colors
 
-<!-- Bild 4: ![Startseite](docs/bilder/04-bibliothek.png) -->
-<!-- Bild 5: ![Scannen](docs/bilder/05-scan.png) -->
+- Stickers from pictures, ZIP files and WhatsApp packs, animated ones too
+- An exam timer with reminders before the end, and a Pomodoro timer
+- An app icon in ten colors
 
-- Ordner, Suche, Schnellfilter und die zuletzt geöffneten Dokumente
-- Auf Wunsch schlägt die KI Ordner vor, verschoben wird erst nach deinem Ja
-- Mehrere Seiten auf einmal scannen, Fotos als Seite oder direkt aufs Blatt
-- Export mit Notizen, ohne Notizen, nur die Notizen oder als Bilder
-- Papierkorb für 30 Tage, dazu die letzten zehn Stände deiner Notizen
+<p align="center"><img src="docs/bilder/timer.gif" width="420" alt="The ring of the exam timer fills up and turns from green through yellow to red"></p>
 
-### Sticker, Timer, Farben
+![The app icon in ten colors](Icon/vorschau-alle.png)
 
-<!-- Bild 6: ![Sticker](docs/bilder/06-sticker.png) -->
+### In your language
 
-- Sticker aus Bildern, ZIP-Dateien und WhatsApp-Paketen, auch animiert
-- Prüfungstimer mit Hinweisen vor Schluss und Pomodoro-Timer
-- App-Symbol in zehn Farben
+<p align="center"><img src="docs/bilder/sprache.gif" width="380" alt="An AI translates the interface into Spanish, then the app speaks Spanish"></p>
 
-![Das App-Symbol in zehn Farben](Icon/vorschau-alle.png)
+- English and German are built in, and you can switch at any time
+- Claude translates the app into any other language through your API key, or any chat does it by copy and paste
+- A finished translation can be passed on as a file
+- The AI gives its corrections and feedback in the language you chose
+
+Some things stay German in every language: the self-test, the diagnostics, and file names such as “Name (Notizen).pdf” (the copy with your notes).
 
 ## Installation
 
-PenPDF gibt es nicht im App Store. Die IPA ist unsigniert und wird mit [SideStore](https://sidestore.io/) und deinem eigenen Apple-Account installiert, ohne Jailbreak.
+PenPDF isn't in the App Store. The IPA is unsigned; you install it with [SideStore](https://sidestore.io/) and your own Apple Account, without a jailbreak.
 
-1. SideStore nach der **[offiziellen Anleitung](https://docs.sidestore.io/docs/installation/prerequisites)** einrichten (Englisch). Einen Computer brauchst du nur dafür.
-2. Am iPad die IPA aus dem [neuesten Release](https://github.com/oweztrozoi/PenPDF-App/releases/latest) laden.
-3. LocalDevVPN einschalten, in SideStore „My Apps“ öffnen, auf das Plus tippen und die Datei auswählen.
+1. Set up SideStore with the **[official guide](https://docs.sidestore.io/docs/installation/prerequisites)**. This is the only step that needs a computer.
+2. On the iPad, download the IPA from the [latest release](https://github.com/oweztrozoi/PenPDF-App/releases/latest).
+3. Turn on LocalDevVPN, open “My Apps” in SideStore, tap the plus and choose the file.
 
-Mit einem kostenlosen Apple-Account musst du die App alle sieben Tage in SideStore auffrischen, und es sind höchstens drei Apps gleichzeitig erlaubt, SideStore mitgezählt.
+With a free Apple Account you have to refresh the app in SideStore every seven days, and at most three apps are allowed at the same time, SideStore included.
 
-## Daten und Google Drive
+## Data and Google Drive
 
-Dokumente und Notizen liegen auf deinem iPad und sind in der Dateien-App sichtbar. Im Code und in der IPA stecken keine Zugangsdaten und keine Client-ID.
+Documents and notes are stored on your iPad and visible in the Files app. Neither the code nor the IPA contains credentials or a client ID.
 
-Die Sicherung in Google Drive ist freiwillig und braucht einen eigenen Google-Zugang:
+The backup to Google Drive is optional and needs Google access of your own:
 
-1. In der [Google Cloud Console](https://console.cloud.google.com/) ein Projekt anlegen und die „Google Drive API“ aktivieren.
-2. Den Zustimmungsbildschirm einrichten und das eigene Google-Konto als Testnutzer eintragen.
-3. Eine OAuth-Client-ID vom Typ „iOS“ mit der Bundle-ID `at.penpdf.app` erstellen.
-4. Die ID in den Einstellungen von PenPDF unter „OAuth-Client-ID“ einfügen, „Übernehmen“ tippen und anmelden.
+1. Create a project in the [Google Cloud Console](https://console.cloud.google.com/) and enable the “Google Drive API”.
+2. Set up the consent screen and add your own Google account as a test user.
+3. Create an OAuth client ID of type “iOS” with the bundle ID `at.penpdf.app`.
+4. Paste the ID in PenPDF under Settings › Account & Sync › “OAuth client ID”, tap “Apply” and sign in.
 
-PenPDF darf deine Drive-Dateien lesen, um PDFs zu importieren. Ändern und löschen kann es nur Dateien, die es selbst angelegt hat.
+PenPDF may read your Drive files in order to import PDFs. It can change and delete only files it created itself.
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- In der Doppelseite geht ein Strich nicht über den Falz.
-- Animierte Sticker aus einer älteren Sicherung können still bleiben. Dann hilft es, das Paket neu zu importieren.
-- Die App ist für das iPad gestaltet. Auf dem iPhone ist sie nicht ausprobiert.
+- In the two-page view, a stroke can't cross the fold.
+- Animated stickers from an older backup may stand still. Importing the pack again helps.
+- The app is designed for the iPad. Nobody has tried it on an iPhone.
 
-## Selbst bauen
+## Build it yourself
 
-PenPDF wird ohne Mac mit [xtool](https://github.com/xtool-org/xtool) gebaut, entwickelt wird unter Linux mit Swift 6.4.2 und dem iOS-27.1-SDK. Ist xtool samt SDK eingerichtet:
+PenPDF is built without a Mac using [xtool](https://github.com/xtool-org/xtool); it is developed on Linux with Swift 6.4.2 and the iOS 27.1 SDK. Once xtool and the SDK are set up:
 
 ```bash
 ./build.sh
 ```
 
-Die fertige Datei liegt danach unter `xtool/PenPDF.ipa`. Eine eigene Client-ID kannst du in `Sources/PenPDF/Config.swift` fest eintragen.
+The finished file is then at `xtool/PenPDF.ipa`. You can put a client ID of your own into `Sources/PenPDF/Config.swift`.
 
-Die Tests laufen unter Linux ohne Gerät, gegen ein nachgebautes Drive und eine nachgebaute Claude-API:
+The tests run on Linux without a device, against a stand-in for Drive and one for the Claude API:
 
 ```bash
 ./Tests/DriveSync/run.sh
 ```
 
-## Fehler melden und mitmachen
+## Reporting bugs and contributing
 
-- **Issues sind willkommen.** Vielleicht behebe ich den Fehler, vielleicht auch nicht. Das ist ein privates Projekt ohne Zusagen.
-- **Pull Requests übernehme ich nicht.** Mir fehlen die Kenntnisse, um fremden Code auf Sicherheit zu prüfen, deshalb baue ich grundsätzlich keinen ein.
+- **Issues are welcome.** Maybe I'll fix the bug, maybe not. This is a private project without promises.
+- **I don't accept pull requests.** I lack the knowledge to check other people's code for security, so I don't merge any.
 
-PenPDF steht in keiner Verbindung zu Apple, Google, Anthropic oder SideStore.
+PenPDF is not affiliated with Apple, Google, Anthropic or SideStore.

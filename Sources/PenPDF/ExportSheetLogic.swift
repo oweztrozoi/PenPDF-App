@@ -32,19 +32,19 @@ enum ExportFormat: String, CaseIterable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .annotated: return "PDF mit Notizen"
-        case .original: return "PDF ohne Notizen"
-        case .notesOnly: return "Nur Notizen"
-        case .images: return "Bilder"
+        case .annotated: return tr("PDF mit Notizen")
+        case .original: return tr("PDF ohne Notizen")
+        case .notesOnly: return tr("Nur Notizen")
+        case .images: return tr("Bilder")
         }
     }
 
     var detail: String {
         switch self {
-        case .annotated: return "Die Seiten mit allem, was darauf geschrieben ist."
-        case .original: return "Die Seiten in der Reihenfolge des Dokuments, ohne Striche, Sticker und Markierungen."
-        case .notesOnly: return "Nur die Striche (und Sticker), ohne die Seiten darunter."
-        case .images: return "Ein Bild je Seite, mit Notizen."
+        case .annotated: return tr("Die Seiten mit allem, was darauf geschrieben ist.")
+        case .original: return tr("Die Seiten in der Reihenfolge des Dokuments, ohne Striche, Sticker und Markierungen.")
+        case .notesOnly: return tr("Nur die Striche (und Sticker), ohne die Seiten darunter.")
+        case .images: return tr("Ein Bild je Seite, mit Notizen.")
         }
     }
 
@@ -174,7 +174,7 @@ enum ExportRangeLogic {
 enum ExportNaming {
     /// Characters a file name cannot hold become "-", leading dots go, an empty name is `fallback`; cut to whole
     /// characters so that name and extension stay within the file systems' 255 bytes.
-    static func clean(_ name: String, fallback: String = "Dokument", reserve: Int = 0) -> String {
+    static func clean(_ name: String, fallback: String = tr("Dokument"), reserve: Int = 0) -> String {
         var text = name.trimmingCharacters(in: .whitespacesAndNewlines)
         text = String(text.map { "/:\\".contains($0) || $0.isNewline || $0 == "\0" ? "-" : $0 })
         while text.hasPrefix(".") { text.removeFirst() }
@@ -207,8 +207,8 @@ enum ExportNaming {
             name = clean(base(document), reserve: 30)
         }
         switch format {
-        case .original: name += " (ohne Notizen)"
-        case .notesOnly: name += " (nur Notizen)"
+        case .original: name += tr(" (ohne Notizen)")
+        case .notesOnly: name += tr(" (nur Notizen)")
         case .annotated, .images: break
         }
         return name
@@ -223,7 +223,7 @@ enum ExportNaming {
     static func imageName(_ typed: String, page: Int, pages: Int, type: ExportImageType) -> String {
         let digits = String(max(pages, 1)).count
         let number = String(repeating: "0", count: max(0, digits - String(page).count)) + String(page)
-        let suffix = pages > 1 ? " – Seite \(number)" : ""
+        let suffix = pages > 1 ? tr(" – Seite \(number)") : ""
         return clean(base(typed), reserve: suffix.utf8.count + 5) + suffix + "." + type.fileExtension
     }
 

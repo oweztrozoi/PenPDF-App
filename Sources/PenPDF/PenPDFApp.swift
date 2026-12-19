@@ -6,6 +6,8 @@ struct PenPDFApp: App {
     @Environment(\.scenePhase) private var phase
     /// "Akzentfarbe": the tint of the whole app, live.
     @AppStorage(AccentTint.key) private var accent = ""
+    /// "Sprache": every view hears of a change through its environment (LanguageSettings.swift).
+    @ObservedObject private var language = LanguageModel.shared
 
     var body: some Scene {
         WindowGroup {
@@ -13,6 +15,7 @@ struct PenPDFApp: App {
                 .environmentObject(model)
                 .environmentObject(model.library)
                 .tint(AccentTint.color(accent))
+                .environment(\.locale, AppLanguage.viewLocale)
                 .onChange(of: accent, initial: true) { _, value in
                     AccentTint.applyToWindows(value)
                     // "App-Symbol" › "An Akzentfarbe anpassen" (AppIconSettings.swift).
@@ -22,6 +25,7 @@ struct PenPDFApp: App {
                 }
                 // The timers speak up in the library, too; the reader shows them on its own.
                 .overlay { TimerOverlay(timer: .shared, noticesAtTop: false).readerChrome() }
+                .environment(\.appLanguage, language.stamp)
                 // A PDF handed over by another app ("Öffnen mit", "Teilen") or opened from the Files app.
                 .onOpenURL { url in model.openIncoming(url) }
                 .onAppear { registerClipboardAnswers() }
@@ -68,7 +72,7 @@ extension PenPDFApp {
                     } discard: {
                         close()
                     }
-                    .navigationTitle("Sortieren per Copy-and-paste")
+                    .navigationTitle(tr("Sortieren per Copy-and-paste"))
                     .navigationBarTitleDisplayMode(.inline)
                 }
             }
@@ -79,6 +83,7 @@ extension PenPDFApp {
             ClipboardWatcher.present { close in TemplateMakerView(bases: [], use: { _ in }, answer: text, close: close) }
             return true
         }
+        ClipboardAnswer.register(LanguageAI.clipboardKind) { text in LanguageModel.shared.take(answer: text) }
         ClipboardAnswer.register("sticker") { text in
             guard let svg = StickerSVG.extract(from: text), StickerImport.svgPNG(svg) != nil else { return false }
             ClipboardWatcher.present { close in StickerMakerView(answer: text, close: close) }
@@ -91,9 +96,9 @@ extension Date {
     /// "vor 3 Min." and the like.
     var relativeText: String {
         let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "de")
+        f.locale = AppLanguage.locale
         f.unitsStyle = .short
-        if abs(timeIntervalSinceNow) < 5 { return "gerade eben" }
+        if abs(timeIntervalSinceNow) < 5 { return tr("gerade eben") }
         return f.localizedString(for: self, relativeTo: Date())
     }
 }

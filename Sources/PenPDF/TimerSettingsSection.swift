@@ -3,6 +3,7 @@ import SwiftUI
 /// The settings of the exam timer and the Pomodoro: two sections, how the timers show and speak up, then the
 /// Pomodoro's times. Stored in UserDefaults like the others and mirrored into the configuration file in Drive.
 struct TimerSettingsSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage(TimerSettings.Key.display) private var display = TimerSettings.Display.ring.rawValue
     @AppStorage(TimerSettings.Key.every) private var every = 20
     @AppStorage(TimerSettings.Key.before10) private var before10 = false
@@ -23,28 +24,28 @@ struct TimerSettingsSection: View {
 
     var body: some View {
         Section {
-            Picker("Anzeige im Dokument", selection: $display) {
-                Text("Ring").tag(TimerSettings.Display.ring.rawValue)
-                Text("Ring mit Minuten").tag(TimerSettings.Display.ringMinutes.rawValue)
-                Text("Nichts").tag(TimerSettings.Display.off.rawValue)
+            Picker(tr("Anzeige im Dokument"), selection: $display) {
+                Text(tr("Ring")).tag(TimerSettings.Display.ring.rawValue)
+                Text(tr("Ring mit Minuten")).tag(TimerSettings.Display.ringMinutes.rawValue)
+                Text(tr("Nichts")).tag(TimerSettings.Display.off.rawValue)
             }
-            Picker("Hinweis alle", selection: $every) {
+            Picker(tr("Hinweis alle"), selection: $every) {
                 ForEach(TimerSettings.everyChoices, id: \.self) { minutes in
-                    Text(minutes == 0 ? "Aus" : "\(minutes) min").tag(minutes)
+                    Text(minutes == 0 ? tr("Aus") : tr("\(minutes) min")).tag(minutes)
                 }
             }
-            Toggle("Hinweis 10 min vor dem Ende", isOn: $before10)
-            Toggle("Hinweis 5 min vor dem Ende", isOn: $before5)
-            Toggle("Hinweis 1 min vor dem Ende", isOn: $before1)
-            Toggle("Hinweise einblenden", isOn: $toast)
-            Toggle("Haptisches Feedback", isOn: $haptic)
-            Toggle("Ton bei Ende und Phasenwechsel", isOn: $sound)
-            Toggle("Mitteilung, wenn PenPDF nicht offen ist", isOn: notificationChoice)
+            Toggle(tr("Hinweis 10 min vor dem Ende"), isOn: $before10)
+            Toggle(tr("Hinweis 5 min vor dem Ende"), isOn: $before5)
+            Toggle(tr("Hinweis 1 min vor dem Ende"), isOn: $before1)
+            Toggle(tr("Hinweise einblenden"), isOn: $toast)
+            Toggle(tr("Haptisches Feedback"), isOn: $haptic)
+            Toggle(tr("Ton bei Ende und Phasenwechsel"), isOn: $sound)
+            Toggle(tr("Mitteilung, wenn PenPDF nicht offen ist"), isOn: notificationChoice)
             if let hint = TimerNotificationLogic.hint(wanted: notification, permission: permission) {
                 Text(hint).font(.footnote).foregroundStyle(permission == .denied ? Color.orange : Color.secondary)
             }
         } header: {
-            Text("Anzeige und Hinweise")
+            Text(tr("Anzeige und Hinweise"))
         }
         // On the first section only: modifiers on both would run twice.
         .task { await lookUpPermission() }
@@ -52,14 +53,14 @@ struct TimerSettingsSection: View {
             if new == .active { Task { await lookUpPermission() } }
         }
         Section {
-            minutesStepper("Pomodoro: Arbeit", value: $work, range: TimerSettings.workRange)
-            Stepper("Pomodoro: kurze Pause \(shortBreak) min", value: $shortBreak, in: TimerSettings.shortBreakRange)
-            minutesStepper("Pomodoro: lange Pause", value: $longBreak, range: TimerSettings.longBreakRange)
-            Stepper("Lange Pause nach \(rounds) \(rounds == 1 ? "Runde" : "Runden")", value: $rounds, in: TimerSettings.roundsRange)
+            minutesStepper(tr("Pomodoro: Arbeit"), value: $work, range: TimerSettings.workRange)
+            Stepper(tr("Pomodoro: kurze Pause \(shortBreak) min"), value: $shortBreak, in: TimerSettings.shortBreakRange)
+            minutesStepper(tr("Pomodoro: lange Pause"), value: $longBreak, range: TimerSettings.longBreakRange)
+            Stepper(rounds == 1 ? tr("Lange Pause nach 1 Runde") : tr("Lange Pause nach \(rounds) Runden"), value: $rounds, in: TimerSettings.roundsRange)
         } header: {
-            Text("Pomodoro")
+            Text(tr("Pomodoro"))
         } footer: {
-            Text("Start im Dokument über „…“. Der Ring sitzt oben rechts in der Leiste und füllt sich mit der Zeit: beim Prüfungs-Timer grün, in den letzten 5 Minuten zunehmend rot; beim Pomodoro in der Farbe der Phase. Tippen zeigt die Restzeit, Halten pausiert oder beendet. Das Ende kommt immer als „Zeit abgelaufen“ in der Mitte, auch wenn PenPDF gerade nicht offen war. Neue Pomodoro-Zeiten gelten ab dem nächsten Start. Das iPad selbst vibriert nicht; Haptik ist höchstens im Apple Pencil Pro zu spüren.")
+            Text(tr("Start im Dokument über „…“. Der Ring sitzt oben rechts in der Leiste und füllt sich mit der Zeit: beim Prüfungs-Timer grün, in den letzten 5 Minuten zunehmend rot; beim Pomodoro in der Farbe der Phase. Tippen zeigt die Restzeit, Halten pausiert oder beendet. Das Ende kommt immer als „Zeit abgelaufen“ in der Mitte, auch wenn PenPDF gerade nicht offen war. Neue Pomodoro-Zeiten gelten ab dem nächsten Start. Das iPad selbst vibriert nicht; Haptik ist höchstens im Apple Pencil Pro zu spüren."))
         }
     }
 
@@ -86,7 +87,7 @@ struct TimerSettingsSection: View {
     /// Single minutes up to five, then fives.
     private func minutesStepper(_ title: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
         Stepper {
-            Text("\(title) \(value.wrappedValue) min")
+            Text(tr("\(title) \(value.wrappedValue) min"))
         } onIncrement: {
             value.wrappedValue = TimerSettings.step(value.wrappedValue, up: true, in: range)
         } onDecrement: {

@@ -87,9 +87,9 @@ struct ReviewRound: Codable, Identifiable, Equatable {
 
     var scopeText: String {
         switch scope {
-        case "document": return "Ganzes Dokument"
-        case "recheck": return "Nachkontrolle"
-        default: return "Ausschnitt"
+        case "document": return tr("Ganzes Dokument")
+        case "recheck": return tr("Nachkontrolle")
+        default: return tr("Ausschnitt")
         }
     }
 }
@@ -181,7 +181,8 @@ enum ReviewPresets {
         var lines = all.filter { selected.contains($0.id) }.map(\.text)
         if let custom = custom?.trimmingCharacters(in: .whitespacesAndNewlines), !custom.isEmpty { lines.append(custom) }
         guard !lines.isEmpty else { return "" }
-        return "Zusätzliche Wünsche zu diesem Dokument; wo sie den allgemeinen Regeln widersprechen, gelten die Wünsche:\n"
+        return AppLanguage.prompt("Zusätzliche Wünsche zu diesem Dokument; wo sie den allgemeinen Regeln widersprechen, gelten die Wünsche:\n",
+                                  "Additional wishes for this document; where they contradict the general rules, the wishes apply:\n")
             + lines.map { "- " + $0 }.joined(separator: "\n")
     }
 }
@@ -238,65 +239,67 @@ enum ClaudeClient {
         var errorDescription: String? {
             switch self {
             case .noKey:
-                return "Kein Claude-API-Key hinterlegt. Trag ihn in den Einstellungen ein."
+                return tr("Kein Claude-API-Key hinterlegt. Trag ihn in den Einstellungen ein.")
             case let .tooMuch(images, megabytes):
-                return "Das Dokument ist zu groß für eine Anfrage (\(images) Bilder, \(megabytes) MB). Prüfe stattdessen den sichtbaren Ausschnitt."
+                return tr("Das Dokument ist zu groß für eine Anfrage (\(images) Bilder, \(megabytes) MB). Prüfe stattdessen den sichtbaren Ausschnitt.")
             case .refused:
-                return "Claude hat die Korrektur abgelehnt. Ein anderes Review-Modell in den Einstellungen kann helfen."
+                return tr("Claude hat die Korrektur abgelehnt. Ein anderes Review-Modell in den Einstellungen kann helfen.")
             case .truncated:
-                return "Die Antwort war zu lang und wurde abgeschnitten. Eine niedrigere Review-Stärke in den Einstellungen oder weniger Seiten (der sichtbare Ausschnitt statt des ganzen Dokuments) helfen."
+                return tr("Die Antwort war zu lang und wurde abgeschnitten. Eine niedrigere Review-Stärke in den Einstellungen oder weniger Seiten (der sichtbare Ausschnitt statt des ganzen Dokuments) helfen.")
             case .unreadable:
-                return "Die Antwort von Claude war nicht lesbar. Erwartet wird das JSON-Objekt mit feedback und marks."
+                return tr("Die Antwort von Claude war nicht lesbar. Erwartet wird das JSON-Objekt mit feedback und marks.")
             case .network:
-                return "Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?"
+                return tr("Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?")
             case .lost(.background):
-                return "PenPDF war zu lange im Hintergrund, iPadOS hat die Verbindung zu Claude getrennt. Die Antwort ist verloren; die Anfrage wird nicht von selbst wiederholt."
+                return tr("PenPDF war zu lange im Hintergrund, iPadOS hat die Verbindung zu Claude getrennt. Die Antwort ist verloren; die Anfrage wird nicht von selbst wiederholt.")
             case .lost(.silence):
-                return "Claude hat zu lange nichts mehr geschickt, die Verbindung gilt als abgerissen. Die Anfrage wird nicht von selbst wiederholt, damit sie nicht doppelt bezahlt wird."
+                return tr("Claude hat zu lange nichts mehr geschickt, die Verbindung gilt als abgerissen. Die Anfrage wird nicht von selbst wiederholt, damit sie nicht doppelt bezahlt wird.")
             case .lost(.connection):
-                return "Die Verbindung zu Claude ist während der Antwort abgerissen. Die Anfrage wird nicht von selbst wiederholt, damit sie nicht doppelt bezahlt wird."
+                return tr("Die Verbindung zu Claude ist während der Antwort abgerissen. Die Anfrage wird nicht von selbst wiederholt, damit sie nicht doppelt bezahlt wird.")
             case .lost(.tooLong):
-                return "Claudes Antwort hat zu lange gedauert und wurde abgebrochen. Eine niedrigere Review-Stärke in den Einstellungen oder weniger Seiten helfen."
+                return tr("Claudes Antwort hat zu lange gedauert und wurde abgebrochen. Eine niedrigere Review-Stärke in den Einstellungen oder weniger Seiten helfen.")
             case let .aborted(type, message):
                 return type == "overloaded_error"
-                    ? "Claude war überlastet und hat die Antwort abgebrochen. Versuch es gleich noch einmal."
-                    : "Claude hat die Antwort abgebrochen (\(type)): \(message)"
+                    ? tr("Claude war überlastet und hat die Antwort abgebrochen. Versuch es gleich noch einmal.")
+                    : tr("Claude hat die Antwort abgebrochen (\(type)): \(message)")
             case let .api(status, message):
                 switch status {
-                case 401: return "Der Claude-API-Key ist ungültig."
-                case 429: return "Zu viele Anfragen oder Guthaben aufgebraucht: \(message)"
-                case 529: return "Claude ist gerade überlastet. Versuch es gleich noch einmal."
-                default: return "Claude-API-Fehler \(status): \(message)"
+                case 401: return tr("Der Claude-API-Key ist ungültig.")
+                case 429: return tr("Zu viele Anfragen oder Guthaben aufgebraucht: \(message)")
+                case 529: return tr("Claude ist gerade überlastet. Versuch es gleich noch einmal.")
+                default: return tr("Claude-API-Fehler \(status): \(message)")
                 }
             }
         }
     }
 
-    static let systemPrompt = """
-    Du gibst Rückmeldung zu handschriftlicher Arbeit. Du bekommst nummerierte Bilder von Seiten: oft gedruckter \
-    Text (Angabe, Vorlage, Skript), darauf oder daneben die Handschrift. Worum es geht und woran die Arbeit zu \
-    messen ist, erkennst du selbst. Beurteilt wird die Handschrift; das Gedruckte ist ihr Kontext. Wie ausführlich \
-    du wirst und ob ein Anstoß reicht oder du den ganzen Weg zeigst, entscheidest du danach, was dieser Person \
-    beim Lernen am meisten hilft.
+    static var systemPrompt: String {
+        guard AppLanguage.isGerman else { return EnglishPrompts.review + " " + AppLanguage.answerRule }
+        return """
+        Du gibst Rückmeldung zu handschriftlicher Arbeit. Du bekommst nummerierte Bilder von Seiten: oft gedruckter \
+        Text (Angabe, Vorlage, Skript), darauf oder daneben die Handschrift. Worum es geht und woran die Arbeit zu \
+        messen ist, erkennst du selbst. Beurteilt wird die Handschrift; das Gedruckte ist ihr Kontext. Wie ausführlich \
+        du wirst und ob ein Anstoß reicht oder du den ganzen Weg zeigst, entscheidest du danach, was dieser Person \
+        beim Lernen am meisten hilft.
 
-    Deine Antwort hat zwei Teile.
+        Deine Antwort hat zwei Teile.
 
-    marks: Markierungen, die die App direkt auf das Blatt zeichnet; jede umrahmt eine Stelle der Handschrift. \
-    Koordinaten relativ zum Bild image, von 0 bis 1000: x von links, y von oben, (x, y) ist die linke obere Ecke; \
-    der Rahmen liegt eng um die gemeinte Stelle. kind ist "error" für einen Fehler, "hint" für einen Hinweis, der \
-    kein Fehler ist, und "ok" für eine Stelle, die stimmt. text steht neben dem Rahmen auf dem Blatt und muss dort \
-    Platz finden: wenige Worte, bei "ok" leer oder ein Wort. Er wird als reiner Text gezeichnet, also Symbole und \
-    Formeln in Unicode (x², √, ·, π, →), kein LaTeX und kein Markdown. Markiere einen Fehler dort, wo er entsteht, \
-    nicht jede Folgestelle. Gibt es keine Handschrift, bleibt marks leer.
+        marks: Markierungen, die die App direkt auf das Blatt zeichnet; jede umrahmt eine Stelle der Handschrift. \
+        Koordinaten relativ zum Bild image, von 0 bis 1000: x von links, y von oben, (x, y) ist die linke obere Ecke; \
+        der Rahmen liegt eng um die gemeinte Stelle. kind ist "error" für einen Fehler, "hint" für einen Hinweis, der \
+        kein Fehler ist, und "ok" für eine Stelle, die stimmt. text steht neben dem Rahmen auf dem Blatt und muss dort \
+        Platz finden: wenige Worte, bei "ok" leer oder ein Wort. Er wird als reiner Text gezeichnet, also Symbole und \
+        Formeln in Unicode (x², √, ·, π, →), kein LaTeX und kein Markdown. Markiere einen Fehler dort, wo er entsteht, \
+        nicht jede Folgestelle. Gibt es keine Handschrift, bleibt marks leer.
 
-    feedback: ein Text zum späteren Nachlesen und Kopieren, reiner Text ohne Markdown, auch ohne das Blatt \
-    verständlich; nenne Stellen so, dass man sie wiederfindet. Aufbau und Länge wählst du selbst.
+        feedback: ein Text zum späteren Nachlesen und Kopieren, reiner Text ohne Markdown, auch ohne das Blatt \
+        verständlich; nenne Stellen so, dass man sie wiederfindet. Aufbau und Länge wählst du selbst.
 
-    Stehen frühere Durchgänge dabei, dann vergleiche: Nenne ausdrücklich, welche der damals \
-    genannten Fehler jetzt behoben sind ("nach der Verbesserung richtig"), welche noch da sind \
-    und was neu ist. Was du nicht sicher lesen kannst, sagst du, statt zu raten. Antworte auf \
-    Deutsch.
-    """
+        Stehen frühere Durchgänge dabei, dann vergleiche: Nenne ausdrücklich, welche der damals \
+        genannten Fehler jetzt behoben sind ("nach der Verbesserung richtig"), welche noch da sind \
+        und was neu ist. Was du nicht sicher lesen kannst, sagst du, statt zu raten. \(AppLanguage.answerRule)
+        """
+    }
 
     private static let schema: [String: Any] = [
         "type": "object",
@@ -329,12 +332,13 @@ enum ClaudeClient {
     static func chatPrompt(history: [ReviewRound], extra: String = "") -> String {
         var text = systemPrompt + "\n\n"
         if !history.isEmpty {
-            text += "Frühere Durchgänge zu diesem Dokument, ältester zuerst:\n"
+            text += AppLanguage.prompt("Frühere Durchgänge zu diesem Dokument, ältester zuerst:\n", "Earlier rounds on this document, oldest first:\n")
             for (number, round) in history.enumerated() {
                 text += "\n[\(number + 1)] \(round.scopeText):\n\(round.feedback)\n"
             }
             text += "\n"
         }
+        guard AppLanguage.isGerman else { return text + EnglishPrompts.reviewChat(extra: extra) }
         text += """
         Das angehängte Bild ist Bild 0: der Ausschnitt, der gerade auf dem Bildschirm steht. \
         Korrigiere die Handschrift darin.\(extra.isEmpty ? "" : "\n\n" + extra)
@@ -356,7 +360,7 @@ enum ClaudeClient {
         if let draft = parsed.draft {
             // Only the block ("Nur Korrekturmodus" or a terse chat): the overall explanations stand in for the text.
             let feedback = parsed.prose.isEmpty
-                ? draft.examples.map { "\($0.title): \($0.summary.isEmpty ? ($0.correct ? "richtig" : "Fehler") : $0.summary)" }
+                ? draft.examples.map { "\($0.title): \($0.summary.isEmpty ? ($0.correct ? tr("richtig") : tr("Fehler")) : $0.summary)" }
                     .joined(separator: "\n")
                 : parsed.prose
             return ReviewResult(feedback: feedback, marks: draft.marks, model: model, correction: draft)
@@ -387,13 +391,15 @@ enum ClaudeClient {
         // Only what earlier rounds found in what the pictures show (CorrectionPrompt.context), never the whole history.
         if !context.isEmpty { content.append(["type": "text", "text": context]) }
         for (index, image) in images.enumerated() {
-            content.append(["type": "text", "text": "Bild \(index):"])
+            content.append(["type": "text", "text": CorrectionChatPicture.label(index) + ":"])
             content.append(["type": "image",
                             "source": ["type": "base64", "media_type": "image/jpeg", "data": image.base64EncodedString()]])
         }
         let task = task ?? (wholeDocument
-            ? "Das sind alle Seiten des Dokuments in ihrer Reihenfolge. Korrigiere die Handschrift."
-            : "Das ist der Ausschnitt, der gerade auf dem Bildschirm steht. Korrigiere die Handschrift darin.")
+            ? AppLanguage.prompt("Das sind alle Seiten des Dokuments in ihrer Reihenfolge. Korrigiere die Handschrift.",
+                                 "These are all pages of the document in their order. Correct the handwriting.")
+            : AppLanguage.prompt("Das ist der Ausschnitt, der gerade auf dem Bildschirm steht. Korrigiere die Handschrift darin.",
+                                 "This is the part that is on the screen right now. Correct the handwriting in it."))
         content.append(["type": "text", "text": extra.isEmpty ? task : task + "\n\n" + extra])
 
         // The correction mode's answer is prose and a block, read tolerantly (no schema: a large one was refused).

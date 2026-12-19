@@ -80,6 +80,7 @@ extension ReaderSheetInfo {
 
 /// The list of "Inhalt".
 struct OutlineListView: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var editor: OutlineEditor
     @ObservedObject var controller: ReaderController
     /// Jumped to a sheet: the overview closes.
@@ -99,21 +100,21 @@ struct OutlineListView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if resolved.isEmpty {
                 ContentUnavailableView {
-                    Label("Noch kein Inhaltsverzeichnis", systemImage: "list.bullet.indent")
+                    Label(tr("Noch kein Inhaltsverzeichnis"), systemImage: "list.bullet.indent")
                 } description: {
-                    Text("Ein Inhaltsverzeichnis führt mit einem Tipp zu Kapiteln und Abschnitten. Einträge zeigen auf Seiten und bleiben dort, auch wenn Seiten verschoben oder eingefügt werden. Beim Export wird es zu Lesezeichen im PDF.")
+                    Text(tr("Ein Inhaltsverzeichnis führt mit einem Tipp zu Kapiteln und Abschnitten. Einträge zeigen auf Seiten und bleiben dort, auch wenn Seiten verschoben oder eingefügt werden. Beim Export wird es zu Lesezeichen im PDF."))
                 } actions: {
-                    Button { add() } label: { Label("Eintrag für die aktuelle Seite", systemImage: "plus") }
+                    Button { add() } label: { Label(tr("Eintrag für die aktuelle Seite"), systemImage: "plus") }
                         .buttonStyle(.borderedProminent)
                     if editor.pdfHasOutline {
-                        Button("Aus dem PDF laden") { editor.reloadFromPDF(sheets: refs) }
+                        Button(tr("Aus dem PDF laden")) { editor.reloadFromPDF(sheets: refs) }
                     }
                 }
             } else {
                 List {
                     if editor.model?.origin == .pdf {
                         Section {
-                            Label("Aus dem PDF übernommen. Sobald du etwas änderst, ist es dein eigenes.", systemImage: "doc.text.magnifyingglass")
+                            Label(tr("Aus dem PDF übernommen. Sobald du etwas änderst, ist es dein eigenes."), systemImage: "doc.text.magnifyingglass")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                     }
@@ -135,11 +136,11 @@ struct OutlineListView: View {
                 .environment(\.editMode, .constant(editing ? .active : .inactive))
             }
         }
-        .alert("Eintrag umbenennen", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }),
+        .alert(tr("Eintrag umbenennen"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }),
                presenting: renaming) { entry in
-            TextField("Titel", text: $newTitle)
-            Button("Sichern") { editor.change(refs) { $0.renaming(entry.id, to: newTitle) } }
-            Button("Abbrechen", role: .cancel) {}
+            TextField(tr("Titel"), text: $newTitle)
+            Button(tr("Sichern")) { editor.change(refs) { $0.renaming(entry.id, to: newTitle) } }
+            Button(tr("Abbrechen"), role: .cancel) {}
         }
     }
 
@@ -158,7 +159,7 @@ struct OutlineListView: View {
                     .lineLimit(2)
                 Spacer(minLength: 8)
                 if item.missing {
-                    Label("Seite fehlt", systemImage: "exclamationmark.triangle")
+                    Label(tr("Seite fehlt"), systemImage: "exclamationmark.triangle")
                         .labelStyle(.titleAndIcon)
                         .font(.caption).foregroundStyle(.orange)
                 }
@@ -169,35 +170,35 @@ struct OutlineListView: View {
                     Button { editor.change(refs) { $0.outdenting(entry.id) } } label: { Image(systemName: "decrease.indent") }
                         .buttonStyle(.borderless)
                         .disabled(!(model?.canOutdent(entry.id) ?? false))
-                        .accessibilityLabel("Ausrücken")
+                        .accessibilityLabel(tr("Ausrücken"))
                     Button { editor.change(refs) { $0.indenting(entry.id) } } label: { Image(systemName: "increase.indent") }
                         .buttonStyle(.borderless)
                         .disabled(!(model?.canIndent(entry.id) ?? false))
-                        .accessibilityLabel("Einrücken")
+                        .accessibilityLabel(tr("Einrücken"))
                 }
             }
             .padding(.leading, CGFloat(entry.level) * 22)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(item.missing ? "Die Seite dieses Eintrags gibt es nicht mehr." : "Springt zur Seite.")
+        .accessibilityHint(item.missing ? tr("Die Seite dieses Eintrags gibt es nicht mehr.") : tr("Springt zur Seite."))
         .contextMenu {
-            Button { newTitle = entry.title; renaming = entry } label: { Label("Umbenennen", systemImage: "pencil") }
+            Button { newTitle = entry.title; renaming = entry } label: { Label(tr("Umbenennen"), systemImage: "pencil") }
             Button {
                 editor.change(refs) { $0.retargeting(entry.id, to: controller.currentPage, sheets: refs) }
-            } label: { Label("Aktuelle Seite als Ziel (\(controller.currentPage + 1))", systemImage: "scope") }
-            Button { editor.change(refs) { $0.indenting(entry.id) } } label: { Label("Einrücken", systemImage: "increase.indent") }
+            } label: { Label(tr("Aktuelle Seite als Ziel (\(controller.currentPage + 1))"), systemImage: "scope") }
+            Button { editor.change(refs) { $0.indenting(entry.id) } } label: { Label(tr("Einrücken"), systemImage: "increase.indent") }
                 .disabled(!(model?.canIndent(entry.id) ?? false))
-            Button { editor.change(refs) { $0.outdenting(entry.id) } } label: { Label("Ausrücken", systemImage: "decrease.indent") }
+            Button { editor.change(refs) { $0.outdenting(entry.id) } } label: { Label(tr("Ausrücken"), systemImage: "decrease.indent") }
                 .disabled(!(model?.canOutdent(entry.id) ?? false))
             Divider()
-            Button(role: .destructive) { editor.change(refs) { $0.deleting(entry.id) } } label: { Label("Löschen", systemImage: "trash") }
+            Button(role: .destructive) { editor.change(refs) { $0.deleting(entry.id) } } label: { Label(tr("Löschen"), systemImage: "trash") }
         }
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) { editor.change(refs) { $0.deleting(entry.id) } } label: { Label("Löschen", systemImage: "trash") }
+            Button(role: .destructive) { editor.change(refs) { $0.deleting(entry.id) } } label: { Label(tr("Löschen"), systemImage: "trash") }
         }
         .swipeActions(edge: .leading) {
-            Button { editor.change(refs) { $0.indenting(entry.id) } } label: { Label("Einrücken", systemImage: "increase.indent") }
+            Button { editor.change(refs) { $0.indenting(entry.id) } } label: { Label(tr("Einrücken"), systemImage: "increase.indent") }
                 .tint(.blue)
         }
     }
@@ -213,18 +214,18 @@ extension View {
     /// The question for a new entry; `title` and `page` hold what is typed.
     func outlineAddAlert(request: Binding<OutlineAddRequest?>, title: Binding<String>, page: Binding<String>, count: Int,
                          add: @escaping (String, Int) -> Void) -> some View {
-        alert("Eintrag ins Inhaltsverzeichnis", isPresented: Binding(get: { request.wrappedValue != nil },
+        alert(tr("Eintrag ins Inhaltsverzeichnis"), isPresented: Binding(get: { request.wrappedValue != nil },
                                                                      set: { if !$0 { request.wrappedValue = nil } }),
               presenting: request.wrappedValue) { asked in
-            TextField("Titel", text: title)
-            TextField("Seite", text: page).keyboardType(.numberPad)
-            Button("Hinzufügen") {
+            TextField(tr("Titel"), text: title)
+            TextField(tr("Seite"), text: page).keyboardType(.numberPad)
+            Button(tr("Hinzufügen")) {
                 let number = Int(page.wrappedValue.trimmingCharacters(in: .whitespaces)) ?? (asked.sheet + 1)
                 add(title.wrappedValue, min(max(number, 1), max(count, 1)) - 1)
             }
-            Button("Abbrechen", role: .cancel) {}
+            Button(tr("Abbrechen"), role: .cancel) {}
         } message: { _ in
-            Text("Seite 1 bis \(count)")
+            Text(tr("Seite 1 bis \(count)"))
         }
     }
 }

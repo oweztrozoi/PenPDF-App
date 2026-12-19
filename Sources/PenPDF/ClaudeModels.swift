@@ -54,22 +54,23 @@ enum ClaudeModels {
     ]
 
     /// Apple Intelligence, on the iPad: no key, no strengths, no fallback, text only (iOS 26).
-    static let apple = ClaudeModel(id: AppleIntelligence.modelID, name: AppleIntelligence.name, efforts: [], fallbacks: false,
-                                   provider: .apple, readsImages: false)
+    static var apple: ClaudeModel {
+        ClaudeModel(id: AppleIntelligence.modelID, name: AppleIntelligence.name, efforts: [], fallbacks: false, provider: .apple, readsImages: false)
+    }
 
     /// What the model pickers list: the Claude models, then Apple Intelligence.
-    static let offered = all + [apple]
+    static var offered: [ClaudeModel] { all + [apple] }
 
     static func model(_ id: String?) -> ClaudeModel? { offered.first { $0.id == id } }
 
     /// The strength as the settings show it.
     static func effortName(_ effort: String) -> String {
         switch effort {
-        case "low": return "niedrig"
-        case "medium": return "mittel"
-        case "high": return "hoch"
-        case "xhigh": return "sehr hoch"
-        case "max": return "maximal"
+        case "low": return tr("niedrig")
+        case "medium": return tr("mittel")
+        case "high": return tr("hoch")
+        case "xhigh": return tr("sehr hoch")
+        case "max": return tr("maximal")
         default: return effort
         }
     }
@@ -88,6 +89,8 @@ struct ClaudeChoice: Equatable {
 /// The calls the app makes, each with its own model and strength in the settings.
 enum ClaudeUse {
     case review, transcription, template, sorting, sticker
+    /// A language for the app (LanguageAI.swift).
+    case translation
 
     var modelKey: String {
         switch self {
@@ -96,6 +99,7 @@ enum ClaudeUse {
         case .template: return ConfigStore.Key.templateModel
         case .sorting: return ConfigStore.Key.sortingModel
         case .sticker: return ConfigStore.Key.stickerModel
+        case .translation: return "translationModel"
         }
     }
 
@@ -106,6 +110,7 @@ enum ClaudeUse {
         case .template: return ConfigStore.Key.templateEffort
         case .sorting: return ConfigStore.Key.sortingEffort
         case .sticker: return ConfigStore.Key.stickerEffort
+        case .translation: return "translationEffort"
         }
     }
 
@@ -118,6 +123,7 @@ enum ClaudeUse {
         case .template: return ClaudeChoice(model: TemplateAI.defaultModel, effort: TemplateAI.defaultEffort)
         case .sorting: return ClaudeChoice(model: LibrarySorting.defaultModel, effort: LibrarySorting.defaultEffort)
         case .sticker: return ClaudeChoice(model: StickerAI.defaultModel, effort: StickerAI.defaultEffort)
+        case .translation: return ClaudeChoice(model: LanguageAI.defaultModel, effort: LanguageAI.defaultEffort)
         }
     }
 
@@ -127,6 +133,7 @@ enum ClaudeUse {
     /// Why `model` cannot be chosen for this call (shown under the picker); nil when it can.
     func unavailableReason(_ model: ClaudeModel, apple: AppleModelStatus) -> String? {
         if needsImages && !model.readsImages { return AppleIntelligence.imagesMessage }
+        if self == .translation && model.provider == .apple { return tr("Für die ganze App ist das Modell auf dem iPad zu klein.") }
         if model.provider == .apple { return apple.reason }
         return nil
     }
@@ -135,7 +142,9 @@ enum ClaudeUse {
     /// a strength the model does not take the default strength (or the nearest one the model has). A model that
     /// reads no pictures is never the choice of a call with pictures.
     func valid(model: Any?, effort: Any?) -> ClaudeChoice {
-        let asked = ClaudeModels.model(model as? String).flatMap { !needsImages || $0.readsImages ? $0 : nil }
+        let asked = ClaudeModels.model(model as? String).flatMap {
+            (!needsImages || $0.readsImages) && (self != .translation || $0.provider != .apple) ? $0 : nil
+        }
         let chosen = asked ?? ClaudeModels.model(defaults.model) ?? ClaudeModels.all[0]
         return ClaudeChoice(model: chosen.id, effort: chosen.effort(effort as? String, otherwise: defaults.effort))
     }
@@ -158,6 +167,8 @@ enum ClaudeUse {
         // One picture as SVG text.
         case (.sticker, "medium"): return 32_000
         case (.sticker, _): return 16_000
+        // One portion of the app's texts.
+        case (.translation, _): return 32_000
         }
     }
 

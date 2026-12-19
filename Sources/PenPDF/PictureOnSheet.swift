@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 enum PictureOnSheet {
     enum Problem: LocalizedError {
         case unreadable
-        var errorDescription: String? { "Das Bild ließ sich nicht lesen." }
+        var errorDescription: String? { tr("Das Bild ließ sich nicht lesen.") }
     }
 
     /// The picture file at `url` as a PNG in `folder`.
@@ -62,13 +62,13 @@ enum PictureOnSheet {
             }.value
             if let result { made.append(result) } else { failed += 1 }
         }
-        guard !made.isEmpty else { return failed > 0 ? "Das Bild ließ sich nicht lesen." : "" }
+        guard !made.isEmpty else { return failed > 0 ? tr("Das Bild ließ sich nicht lesen.") : "" }
         let placed = controller.placePictures(made)
         guard placed == made.count else {
-            return "Das Bild ließ sich hier nicht einfügen (Dokument schreibgeschützt, noch nicht geladen oder schon \(ReaderStickerGeometry.maxPerSheet) Sticker auf dem Blatt)."
+            return tr("Das Bild ließ sich hier nicht einfügen (Dokument schreibgeschützt, noch nicht geladen oder schon \(ReaderStickerGeometry.maxPerSheet) Sticker auf dem Blatt).")
         }
-        let what = placed == 1 ? "Bild eingefügt – ziehen zum Verschieben, Ecke für die Größe" : "\(placed) Bilder eingefügt"
-        return failed > 0 ? what + " (\(failed) nicht lesbar)" : what
+        let what = placed == 1 ? tr("Bild eingefügt – ziehen zum Verschieben, Ecke für die Größe") : tr("\(placed) Bilder eingefügt")
+        return failed > 0 ? what + tr(" (\(failed) nicht lesbar)") : what
     }
 }
 

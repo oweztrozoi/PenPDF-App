@@ -171,10 +171,20 @@ private final class ReaderMergeButton {
     }
 
     /// Icon and text in white as one bitmap at screen scale (the container shows it 1:1).
-    private static let labelImage: UIImage = {
+    private static var labelImage: UIImage {
+        let text = tr("Zusammenfügen")
+        if let drawn = drawnLabel, drawn.text == text { return drawn.image }
+        let image = drawLabel(text)
+        drawnLabel = (text, image)
+        return image
+    }
+
+    private static var drawnLabel: (text: String, image: UIImage)?
+
+    private static func drawLabel(_ label: String) -> UIImage {
         let font = UIFont.systemFont(ofSize: 15, weight: .semibold)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white]
-        let text = "Zusammenfügen" as NSString
+        let text = label as NSString
         let textSize = text.size(withAttributes: attributes)
         let configuration = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
         let symbol = ["arrow.down.and.line.horizontal.and.arrow.up", "rectangle.compress.vertical", "link"].lazy
@@ -192,5 +202,5 @@ private final class ReaderMergeButton {
             symbol?.draw(at: CGPoint(x: 0, y: (size.height - symbolSize.height) / 2))
             text.draw(at: CGPoint(x: symbolSize.width + spacing, y: (size.height - textSize.height) / 2), withAttributes: attributes)
         }
-    }()
+    }
 }

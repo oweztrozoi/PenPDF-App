@@ -7,6 +7,7 @@ import UIKit
 
 /// "Mit KI sortieren" and "Sortieren per Copy-and-paste".
 struct SortingSheet: View {
+    @Environment(\.appLanguage) private var appLanguage
     enum Mode: String, Identifiable {
         case api, paste
         var id: String { rawValue }
@@ -32,13 +33,13 @@ struct SortingSheet: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(mode == .api ? "Mit KI sortieren" : "Sortieren per Copy-and-paste")
+                .navigationTitle(mode == .api ? tr("Mit KI sortieren") : tr("Sortieren per Copy-and-paste"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     // The proposal has buttons of its own.
                     if !showsProposal {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Abbrechen") {
+                            Button(tr("Abbrechen")) {
                                 task?.cancel()
                                 dismiss()
                             }
@@ -60,20 +61,20 @@ struct SortingSheet: View {
     @ViewBuilder private var content: some View {
         switch step {
         case .preparing:
-            ProgressView("Die Dokumente werden gelesen …")
+            ProgressView(tr("Die Dokumente werden gelesen …"))
         case let .confirm(snapshot):
             confirm(snapshot)
         case let .asking(done, total):
-            let who = ClaudeUse.sorting.current.provider == .apple ? "Apple Intelligence" : "Claude"
+            let who = ClaudeUse.sorting.current.provider == .apple ? tr("Apple Intelligence") : "Claude"
             VStack(spacing: 14) {
                 if total > 1 {
                     ProgressView(value: Double(done - 1), total: Double(total)).frame(maxWidth: 280)
-                    Text("\(who) sortiert … Block \(done) von \(total)").foregroundStyle(.secondary)
+                    Text(tr("\(who) sortiert … Block \(done) von \(total)")).foregroundStyle(.secondary)
                 } else {
                     ProgressView()
-                    Text("\(who) sortiert …").foregroundStyle(.secondary)
+                    Text(tr("\(who) sortiert …")).foregroundStyle(.secondary)
                 }
-                Button("Abbrechen", role: .cancel) {
+                Button(tr("Abbrechen"), role: .cancel) {
                     task?.cancel()
                     dismiss()
                 }
@@ -90,12 +91,12 @@ struct SortingSheet: View {
             }
         case let .failed(message):
             ContentUnavailableView {
-                Label("Nicht sortiert", systemImage: "exclamationmark.triangle")
+                Label(tr("Nicht sortiert"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
-                if AIRoutes.current.offersChat { Button("Stattdessen per Copy-and-paste") { Task { await switchToPaste() } } }
-                Button("Schließen") { dismiss() }
+                if AIRoutes.current.offersChat { Button(tr("Stattdessen per Copy-and-paste")) { Task { await switchToPaste() } } }
+                Button(tr("Schließen")) { dismiss() }
             }
         }
     }
@@ -127,38 +128,38 @@ struct SortingSheet: View {
         return Form {
             Section {
                 if onDevice {
-                    LabeledContent("Umfang", value: "ca. \(estimate.documents) Dokumente")
+                    LabeledContent(tr("Umfang"), value: tr("ca. \(estimate.documents) Dokumente"))
                 } else {
-                    LabeledContent("Umfang", value: "ca. \(estimate.documents) Dokumente, ~\(estimate.tokens.formatted(.number.locale(Locale(identifier: "de")))) Tokens")
+                    LabeledContent(tr("Umfang"), value: tr("ca. \(estimate.documents) Dokumente, ~\(estimate.tokens.formatted(.number.locale(AppLanguage.locale))) Tokens"))
                 }
-                LabeledContent("Modell", value: SettingsSummary.choice(choice))
-                if batches > 1 { LabeledContent("Blöcke", value: "\(batches) nacheinander, je höchstens \(size) Dokumente") }
+                LabeledContent(tr("Modell"), value: SettingsSummary.choice(choice))
+                if batches > 1 { LabeledContent(tr("Blöcke"), value: tr("\(batches) nacheinander, je höchstens \(size) Dokumente")) }
             } footer: {
                 if onDevice {
-                    Text("Apple Intelligence sortiert auf dem iPad: Dateinamen, Ordnernamen und der Anfang der ersten Seite verlassen das Gerät nicht. Das Modell ist klein, daher kleinere Blöcke. Du siehst den Vorschlag, bevor etwas verschoben wird.")
+                    Text(tr("Apple Intelligence sortiert auf dem iPad: Dateinamen, Ordnernamen und der Anfang der ersten Seite verlassen das Gerät nicht. Das Modell ist klein, daher kleinere Blöcke. Du siehst den Vorschlag, bevor etwas verschoben wird."))
                 } else {
-                    Text("Gesendet werden Dateinamen, Ordnernamen und der Anfang der ersten Seite – E-Mail-Adressen, Links und lange IDs vorher entfernt. Keine Notizen, keine Dateien, keine Drive-IDs, kein Konto. Du siehst den Vorschlag, bevor etwas verschoben wird.")
+                    Text(tr("Gesendet werden Dateinamen, Ordnernamen und der Anfang der ersten Seite – E-Mail-Adressen, Links und lange IDs vorher entfernt. Keine Notizen, keine Dateien, keine Drive-IDs, kein Konto. Du siehst den Vorschlag, bevor etwas verschoben wird."))
                 }
             }
             Section {
                 Button {
                     send(snapshot)
                 } label: {
-                    Label(onDevice ? "Auf dem iPad sortieren" : "An Claude senden", systemImage: onDevice ? "sparkles" : "paperplane")
+                    Label(onDevice ? tr("Auf dem iPad sortieren") : tr("An Claude senden"), systemImage: onDevice ? "sparkles" : "paperplane")
                 }
                 .disabled((onDevice ? unavailable != nil : !hasKey) || snapshot.entries.isEmpty)
                 if AIRoutes.current.offersChat {
                     Button {
                         Task { await switchToPaste() }
                     } label: {
-                        Label("Stattdessen per Copy-and-paste", systemImage: "doc.on.clipboard")
+                        Label(tr("Stattdessen per Copy-and-paste"), systemImage: "doc.on.clipboard")
                     }
                 }
             } footer: {
                 if let unavailable {
-                    Text(unavailable + " Wähle in den Einstellungen › Claude › Sortieren ein Claude-Modell oder sortiere per Copy-and-paste.")
+                    Text(unavailable + " " + tr("Wähle in den Einstellungen › Claude › Sortieren ein Claude-Modell oder sortiere per Copy-and-paste."))
                 } else if !onDevice && !hasKey {
-                    Text("Ohne Claude-API-Key (Einstellungen › Claude) geht es per Copy-and-paste: Die Anfrage kommt in die Zwischenablage, du fügst sie in einen Claude-Chat ein und Claudes Antwort wieder hier.")
+                    Text(tr("Ohne Claude-API-Key (Einstellungen › Claude) geht es per Copy-and-paste: Die Anfrage kommt in die Zwischenablage, du fügst sie in einen Claude-Chat ein und Claudes Antwort wieder hier."))
                 }
             }
         }
@@ -182,6 +183,7 @@ struct SortingSheet: View {
 /// Step 1: the request to the clipboard, for a Claude chat. Step 2: the chat's answer back, from the clipboard or
 /// typed into the field, checked as the API's would be.
 private struct PasteSortingView: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     let snapshot: LibrarySorting.Snapshot
     let found: (LibrarySorting.Proposal) -> Void
@@ -204,12 +206,12 @@ private struct PasteSortingView: View {
                     ClipboardWatcher.copyRequest(LibrarySorting.chatPrompt(asked), kind: "sorting", code: code)
                     copied = true
                 } label: {
-                    Label(copied ? "Anfrage kopiert" : "Anfrage kopieren", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    Label(copied ? tr("Anfrage kopiert") : tr("Anfrage kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc")
                 }
             } header: {
-                Text("1. In einen Claude-Chat")
+                Text(tr("1. In einen Claude-Chat"))
             } footer: {
-                Text("Kopiert die ganze Aufgabe: ca. \(estimate.documents) Dokumente, ~\(estimate.tokens.formatted(.number.locale(Locale(identifier: "de")))) Tokens. Füge sie in einen Chat mit Claude ein. Darin stehen nur Dateinamen, Ordnernamen und der Anfang der ersten Seite, ohne E-Mail-Adressen, Links und IDs. Kein API-Key nötig.")
+                Text(tr("Kopiert die ganze Aufgabe: ca. \(estimate.documents) Dokumente, ~\(estimate.tokens.formatted(.number.locale(AppLanguage.locale))) Tokens. Füge sie in einen Chat mit Claude ein. Darin stehen nur Dateinamen, Ordnernamen und der Anfang der ersten Seite, ohne E-Mail-Adressen, Links und IDs. Kein API-Key nötig."))
             }
             Section {
                 // The system's paste button hands over the clipboard without the "allow paste" question.
@@ -225,22 +227,22 @@ private struct PasteSortingView: View {
                     .font(.footnote.monospaced())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
-                Button("Eingefügten Text prüfen") { check(answer) }
+                Button(tr("Eingefügten Text prüfen")) { check(answer) }
                     .disabled(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 if let problem {
                     Text(problem).font(.footnote).foregroundStyle(.orange)
                 }
             } header: {
-                Text("2. Antwort einfügen")
+                Text(tr("2. Antwort einfügen"))
             } footer: {
-                Text("Kopiere Claudes ganze Antwort und wechsle zurück in die App: Eine Antwort mit dem Code der zuletzt kopierten Anfrage wird von selbst übernommen. Sonst mit „Einsetzen“ oder ins Feld; Text um das JSON herum stört nicht.")
+                Text(tr("Kopiere Claudes ganze Antwort und wechsle zurück in die App: Eine Antwort mit dem Code der zuletzt kopierten Anfrage wird von selbst übernommen. Sonst mit „Einsetzen“ oder ins Feld; Text um das JSON herum stört nicht."))
             }
         }
-        .alert("Antwort ohne Code übernehmen?", isPresented: Binding(get: { unconfirmed != nil }, set: { if !$0 { unconfirmed = nil } })) {
-            Button("Übernehmen") { if let text = unconfirmed { check(text, withoutCode: true) } }
-            Button("Abbrechen", role: .cancel) {}
+        .alert(tr("Antwort ohne Code übernehmen?"), isPresented: Binding(get: { unconfirmed != nil }, set: { if !$0 { unconfirmed = nil } })) {
+            Button(tr("Übernehmen")) { if let text = unconfirmed { check(text, withoutCode: true) } }
+            Button(tr("Abbrechen"), role: .cancel) {}
         } message: {
-            Text("Die Antwort enthält den Code der zuletzt kopierten Anfrage nicht – vielleicht gehört sie zu einer älteren.")
+            Text(tr("Die Antwort enthält den Code der zuletzt kopierten Anfrage nicht – vielleicht gehört sie zu einer älteren."))
         }
         .onAppear { token = ClipboardAnswer.attach("sorting") { text in check(text, auto: true) } }
         .onDisappear { ClipboardAnswer.detach("sorting", token: token) }
@@ -252,7 +254,7 @@ private struct PasteSortingView: View {
     private func check(_ text: String, auto: Bool = false, withoutCode: Bool = false) -> Bool {
         // The list the answer belongs to: the one copied last (the app may have been gone meanwhile).
         guard var asked = model.pasteSnapshot else {
-            problem = "Kopiere zuerst die Anfrage (Schritt 1) und gib sie Claude."
+            problem = tr("Kopiere zuerst die Anfrage (Schritt 1) und gib sie Claude.")
             return false
         }
         if withoutCode { asked.requestID = nil }
@@ -276,6 +278,7 @@ private struct PasteSortingView: View {
 /// The proposal before anything moves: the folders it fills (new ones marked) with how many documents go into each,
 /// every move "Name: alt → neu", each folder and each move to leave out; what stays where it is, and why.
 struct SortingProposalView: View {
+    @Environment(\.appLanguage) private var appLanguage
     let proposal: LibrarySorting.Proposal
     let apply: ([LibrarySorting.Move]) -> Void
     let discard: () -> Void
@@ -296,14 +299,14 @@ struct SortingProposalView: View {
                 Text(summary(chosen: chosen.count))
             }
             if !targets.isEmpty {
-                Section("Ordner") {
+                Section(tr("Ordner")) {
                     ForEach(targets) { target in
                         Toggle(isOn: folderBinding(target.path)) {
                             HStack(spacing: 8) {
                                 Image(systemName: "folder").foregroundStyle(AnyShapeStyle.accent())
                                 Text(target.path.last ?? LibraryTree.topName).lineLimit(1)
                                 if target.isNew {
-                                    Text("neu").font(.caption2.weight(.semibold)).padding(.horizontal, 5).padding(.vertical, 1)
+                                    Text(tr("neu")).font(.caption2.weight(.semibold)).padding(.horizontal, 5).padding(.vertical, 1)
                                         .background(AnyShapeStyle.accent(0.15), in: Capsule())
                                 }
                                 Spacer(minLength: 6)
@@ -315,7 +318,7 @@ struct SortingProposalView: View {
                 }
             }
             if !proposal.moves.isEmpty {
-                Section("Verschiebungen") {
+                Section(tr("Verschiebungen")) {
                     ForEach(proposal.moves) { move in
                         Toggle(isOn: Binding(get: { !excluded.contains(move.id) },
                                              set: { if $0 { excluded.remove(move.id) } else { excluded.insert(move.id) } })) {
@@ -336,18 +339,18 @@ struct SortingProposalView: View {
                         }
                     }
                     if !proposal.unknown.isEmpty {
-                        Text("Nummern ohne Dokument übergangen: \(proposal.unknown.map(String.init).joined(separator: ", "))")
+                        Text(tr("Nummern ohne Dokument übergangen: \(proposal.unknown.map(String.init).joined(separator: ", "))"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Bleiben, wo sie sind")
+                    Text(tr("Bleiben, wo sie sind"))
                 }
             }
         }
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Verwerfen", action: discard) }
+            ToolbarItem(placement: .cancellationAction) { Button(tr("Verwerfen"), action: discard) }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Anwenden") { apply(chosen) }.disabled(chosen.isEmpty)
+                Button(tr("Anwenden")) { apply(chosen) }.disabled(chosen.isEmpty)
             }
         }
     }
@@ -355,14 +358,15 @@ struct SortingProposalView: View {
     private func summary(chosen: Int) -> String {
         // Blocks without an answer: their documents are listed below as not sorted.
         let failed = proposal.failedBlocks.count
-        let notSorted = failed == 0 ? "" : " " + (failed == 1 ? "Block \(proposal.failedBlocks[0]) von \(proposal.blocks)"
-                                                    : "\(failed) von \(proposal.blocks) Blöcken") + " ohne Antwort: Diese Dokumente sind nicht sortiert."
+        let notSorted = failed == 0 ? "" : " " + (failed == 1
+            ? tr("Block \(proposal.failedBlocks[0]) von \(proposal.blocks) ohne Antwort: Diese Dokumente sind nicht sortiert.")
+            : tr("\(failed) von \(proposal.blocks) Blöcken ohne Antwort: Diese Dokumente sind nicht sortiert."))
         if proposal.moves.isEmpty {
-            return failed == 0 ? "Die KI schlägt keine Änderung vor: Alles liegt schon, wo es hingehört." : "Keine Änderung vorgeschlagen." + notSorted
+            return failed == 0 ? tr("Die KI schlägt keine Änderung vor: Alles liegt schon, wo es hingehört.") : tr("Keine Änderung vorgeschlagen.") + notSorted
         }
-        let moving = chosen == 1 ? "1 Dokument wird verschoben" : "\(chosen) Dokumente werden verschoben"
+        let moving = chosen == 1 ? tr("1 Dokument wird verschoben") : tr("\(chosen) Dokumente werden verschoben")
         let staying = proposal.unchanged + proposal.kept.count + (proposal.moves.count - chosen)
-        return "\(moving), \(staying) bleiben, wo sie sind." + notSorted + " Danach lässt es sich einmal rückgängig machen (Sortieren-Menü)."
+        return tr("\(moving), \(staying) bleiben, wo sie sind.") + notSorted + " " + tr("Danach lässt es sich einmal rückgängig machen (Sortieren-Menü).")
     }
 
     /// The folders the moves go into, with the folders above them, parents first.

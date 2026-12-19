@@ -14,6 +14,7 @@ struct OpenDoc: Identifiable {
 /// later and not at all while the reader lies over it (every stroke changes a document; the screen behind the
 /// reader used to be worked out anew each time). What it does to the library goes through `model.library`.
 struct LibraryView: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     @StateObject private var index = LibraryIndex()
 
@@ -125,7 +126,7 @@ struct LibraryView: View {
         .sheet(isPresented: $showTrash) {
             NavigationStack {
                 TrashView()
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fertig") { showTrash = false } } }
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Fertig")) { showTrash = false } } }
             }
             .environmentObject(model)
             .environmentObject(library)
@@ -149,23 +150,23 @@ struct LibraryView: View {
         }
         .alert(naming?.title ?? "", isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
             let request = naming
-            TextField("Name", text: $newName)
-            Button("Abbrechen", role: .cancel) {}
-            Button(request?.confirm ?? "Sichern") { if let request { commit(request) } }
+            TextField(tr("Name"), text: $newName)
+            Button(tr("Abbrechen"), role: .cancel) {}
+            Button(request?.confirm ?? tr("Sichern")) { if let request { commit(request) } }
         } message: {
-            if case let .newFolder(parent)? = naming { Text("In „\(parent.last ?? LibraryTree.topName)“") }
+            if case let .newFolder(parent)? = naming { Text(tr("In „\(parent.last ?? LibraryTree.topName)“")) }
         }
         .sheet(item: $moving) { task in
             Group {
                 switch task {
                 case let .documents(docs):
                     let places = Set(docs.map { FolderName.keys(LibraryTree.folder(of: $0)) })
-                    FolderPicker(title: docs.count == 1 ? "„\(docs[0].name)“ verschieben" : "\(docs.count) Dokumente verschieben",
+                    FolderPicker(title: docs.count == 1 ? tr("„\(docs[0].name)“ verschieben") : tr("\(docs.count) Dokumente verschieben"),
                                  current: places.count == 1 ? docs.first.map(LibraryTree.folder(of:)) : nil) { target in
                         library.moveDocuments(docs.map(\.id), to: target)
                     }
                 case let .folder(path):
-                    FolderPicker(title: "„\(path.last ?? "")“ verschieben", current: Array(path.dropLast()), moving: path) { target in
+                    FolderPicker(title: tr("„\(path.last ?? "")“ verschieben"), current: Array(path.dropLast()), moving: path) { target in
                         try library.moveFolder(path, into: target)
                     }
                 case let .choice(docs, folders):
@@ -178,16 +179,16 @@ struct LibraryView: View {
         // On views of their own: one question per view is what SwiftUI shows reliably.
         .background {
             Color.clear
-                .confirmationDialog("Ordner „\(deletingFolder?.last ?? "")“ löschen?",
+                .confirmationDialog(tr("Ordner „\(deletingFolder?.last ?? "")“ löschen?"),
                                     isPresented: Binding(get: { deletingFolder != nil }, set: { if !$0 { deletingFolder = nil } }),
                                     titleVisibility: .visible, presenting: deletingFolder) { path in
-                    Button("Löschen", role: .destructive) { library.deleteFolder(path) }
-                    Button("Abbrechen", role: .cancel) {}
+                    Button(tr("Löschen"), role: .destructive) { library.deleteFolder(path) }
+                    Button(tr("Abbrechen"), role: .cancel) {}
                 } message: { path in
                     let inside = LibraryTree.contents(of: library.docs, folders: library.folders, at: path)
                     Text(inside.folders.isEmpty && inside.documents.isEmpty
-                         ? "Der Ordner ist leer."
-                         : "Was darin liegt, kommt nach „\(path.dropLast().last ?? LibraryTree.topName)“. Es geht nichts verloren.")
+                         ? tr("Der Ordner ist leer.")
+                         : tr("Was darin liegt, kommt nach „\(path.dropLast().last ?? LibraryTree.topName)“. Es geht nichts verloren."))
                 }
             removeChoiceQuestion
         }
@@ -200,13 +201,13 @@ struct LibraryView: View {
         }
         .background {
             Color.clear
-                .alert("Notizen konnten nicht geladen werden", isPresented: Binding(get: { notesFailure != nil }, set: { if !$0 { notesFailure = nil } }),
+                .alert(tr("Notizen konnten nicht geladen werden"), isPresented: Binding(get: { notesFailure != nil }, set: { if !$0 { notesFailure = nil } }),
                        presenting: notesFailure) { failure in
-                    Button("Erneut versuchen") { openDoc(failure.doc) }
-                    Button("Ohne Notizen öffnen", role: .destructive) { openDoc(failure.doc, withoutNotes: true) }
-                    Button("Abbrechen", role: .cancel) {}
+                    Button(tr("Erneut versuchen")) { openDoc(failure.doc) }
+                    Button(tr("Ohne Notizen öffnen"), role: .destructive) { openDoc(failure.doc, withoutNotes: true) }
+                    Button(tr("Abbrechen"), role: .cancel) {}
                 } message: { failure in
-                    Text("„\(failure.doc.name)“: \(failure.message) Das Dokument bleibt geschlossen, damit die Notizen in Drive nicht durch ein leeres Blatt ersetzt werden. „Ohne Notizen öffnen“ lässt die Kopie mit Notizen in Drive unverändert; was du jetzt schreibst, kommt in eine neue, eigene Kopie.")
+                    Text(tr("„\(failure.doc.name)“: \(failure.message) Das Dokument bleibt geschlossen, damit die Notizen in Drive nicht durch ein leeres Blatt ersetzt werden. „Ohne Notizen öffnen“ lässt die Kopie mit Notizen in Drive unverändert; was du jetzt schreibst, kommt in eine neue, eigene Kopie."))
                 }
         }
         .sheet(item: $backupsOf) { doc in BackupsView(doc: doc).environmentObject(model) }
@@ -219,18 +220,18 @@ struct LibraryView: View {
             .environmentObject(model)
             .environmentObject(library)
         }
-        .confirmationDialog(deleting.count > 1 ? "\(deleting.count) Dokumente in den Papierkorb legen?" : "In den Papierkorb legen?",
+        .confirmationDialog(deleting.count > 1 ? tr("\(deleting.count) Dokumente in den Papierkorb legen?") : tr("In den Papierkorb legen?"),
                             isPresented: Binding(get: { !deleting.isEmpty }, set: { if !$0 { deleting = [] } }),
                             titleVisibility: .visible) {
             let chosen = deleting
-            Button("In den Papierkorb", role: .destructive) { trash(chosen) }
-            Button("Abbrechen", role: .cancel) {}
+            Button(tr("In den Papierkorb"), role: .destructive) { trash(chosen) }
+            Button(tr("Abbrechen"), role: .cancel) {}
         } message: {
             let unsent = deleting.filter(\.needsSync)
             if unsent.count == 1, let doc = unsent.first {
-                Text("„\(doc.name)“ hat Notizen, die noch nicht hochgeladen sind. Im Papierkorb werden sie nicht hochgeladen; nach 30 Tagen wird das Dokument endgültig vom iPad gelöscht.")
+                Text(tr("„\(doc.name)“ hat Notizen, die noch nicht hochgeladen sind. Im Papierkorb werden sie nicht hochgeladen; nach 30 Tagen wird das Dokument endgültig vom iPad gelöscht."))
             } else {
-                Text("\(unsent.count) Dokumente haben Notizen, die noch nicht hochgeladen sind. Im Papierkorb werden sie nicht hochgeladen; nach 30 Tagen werden die Dokumente endgültig vom iPad gelöscht.")
+                Text(tr("\(unsent.count) Dokumente haben Notizen, die noch nicht hochgeladen sind. Im Papierkorb werden sie nicht hochgeladen; nach 30 Tagen werden die Dokumente endgültig vom iPad gelöscht."))
             }
         }
     }
@@ -275,7 +276,7 @@ struct LibraryView: View {
                         // Shown where it now is.
                         templates = TemplatePurposeItem(purpose: .manage)
                     } catch {
-                        model.syncError = "„\(doc.name)“ konnte nicht als Vorlage gesichert werden: \(error.localizedDescription)"
+                        model.syncError = tr("„\(doc.name)“ konnte nicht als Vorlage gesichert werden: \(error.localizedDescription)")
                     }
                 }
             },
@@ -335,15 +336,15 @@ struct LibraryView: View {
 
         var title: String {
             switch self {
-            case .document: return "Umbenennen"
-            case .newFolder: return "Neuer Ordner"
-            case .folder: return "Ordner umbenennen"
+            case .document: return tr("Umbenennen")
+            case .newFolder: return tr("Neuer Ordner")
+            case .folder: return tr("Ordner umbenennen")
             }
         }
 
         var confirm: String {
-            if case .newFolder = self { return "Anlegen" }
-            return "Sichern"
+            if case .newFolder = self { return tr("Anlegen") }
+            return tr("Sichern")
         }
     }
 
@@ -418,7 +419,7 @@ struct LibraryView: View {
         let docPlaces: [[String]] = docs.map { FolderName.keys(LibraryTree.folder(of: $0)) }
         let folderPlaces: [[String]] = folders.map { FolderName.keys(Array($0.dropLast())) }
         let places = Set(docPlaces + folderPlaces)
-        let title = LibraryView.choiceTitle(docs: docs.count, folders: folders.count) + " verschieben"
+        let title = tr("\(LibraryView.choiceTitle(docs: docs.count, folders: folders.count)) verschieben")
         return FolderPicker(title: title, current: places.count == 1 ? places.first : nil, movingAlso: folders) { [library] target in
             // The folders first: a problem with one (a name taken there) and no document has moved yet.
             for path in folders where FolderName.keys(Array(path.dropLast())) != FolderName.keys(target) {
@@ -430,12 +431,12 @@ struct LibraryView: View {
 
     /// The question before documents and folders chosen together go ("Löschen" in the selection bar).
     private var removeChoiceQuestion: some View {
-        let title = LibraryView.choiceTitle(docs: removingChoice?.docs.count ?? 0, folders: removingChoice?.folders.count ?? 0) + " löschen?"
+        let title = tr("\(LibraryView.choiceTitle(docs: removingChoice?.docs.count ?? 0, folders: removingChoice?.folders.count ?? 0)) löschen?")
         let shown = Binding<Bool>(get: { removingChoice != nil }, set: { if !$0 { removingChoice = nil } })
         return Color.clear
             .confirmationDialog(title, isPresented: shown, titleVisibility: .visible, presenting: removingChoice) { (choice: RemovingChoice) in
-                Button("Löschen", role: .destructive) { removeChoice(choice) }
-                Button("Abbrechen", role: .cancel) {}
+                Button(tr("Löschen"), role: .destructive) { removeChoice(choice) }
+                Button(tr("Abbrechen"), role: .cancel) {}
             } message: { (choice: RemovingChoice) in
                 Text(LibraryView.removeChoiceMessage(hasDocuments: !choice.docs.isEmpty))
             }
@@ -449,16 +450,16 @@ struct LibraryView: View {
 
     static func removeChoiceMessage(hasDocuments: Bool) -> String {
         hasDocuments
-            ? "Die Dokumente kommen in den Papierkorb. Was in den Ordnern liegt, kommt in den Ordner darüber. Es geht nichts verloren."
-            : "Was in den Ordnern liegt, kommt in den Ordner darüber. Es geht nichts verloren."
+            ? tr("Die Dokumente kommen in den Papierkorb. Was in den Ordnern liegt, kommt in den Ordner darüber. Es geht nichts verloren.")
+            : tr("Was in den Ordnern liegt, kommt in den Ordner darüber. Es geht nichts verloren.")
     }
 
     /// What a choice holds, in words: "2 Ordner und 3 Dokumente", "1 Ordner", "4 Dokumente".
     static func choiceTitle(docs: Int, folders: Int) -> String {
-        let folderText = folders == 1 ? "1 Ordner" : "\(folders) Ordner"
-        let docText = docs == 1 ? "1 Dokument" : "\(docs) Dokumente"
+        let folderText = folders == 1 ? tr("1 Ordner") : tr("\(folders) Ordner")
+        let docText = docs == 1 ? tr("1 Dokument") : tr("\(docs) Dokumente")
         switch (folders > 0, docs > 0) {
-        case (true, true): return "\(folderText) und \(docText)"
+        case (true, true): return tr("\(folderText) und \(docText)")
         case (true, false): return folderText
         default: return docText
         }
@@ -493,7 +494,7 @@ struct LibraryView: View {
             } catch let error as AppModel.NotesUnavailable {
                 notesFailure = NotesFailure(doc: doc, message: error.localizedDescription)
             } catch {
-                model.syncError = "„\(doc.name)“: Das Original fehlt auf dem iPad und konnte nicht aus Drive geladen werden. \(error.localizedDescription)"
+                model.syncError = tr("„\(doc.name)“: Das Original fehlt auf dem iPad und konnte nicht aus Drive geladen werden. \(error.localizedDescription)")
             }
         }
     }
@@ -504,10 +505,10 @@ struct LibraryView: View {
         if let first = trashed.first {
             HStack(spacing: 8) {
                 Image(systemName: "trash").foregroundStyle(.secondary)
-                Text(trashed.count == 1 ? "„\(first.name)“ liegt im Papierkorb (Mehr › Papierkorb)." : "\(trashed.count) Dokumente liegen im Papierkorb (Mehr › Papierkorb).")
+                Text(trashed.count == 1 ? tr("„\(first.name)“ liegt im Papierkorb (Mehr › Papierkorb).") : tr("\(trashed.count) Dokumente liegen im Papierkorb (Mehr › Papierkorb)."))
                     .lineLimit(2)
                 Spacer()
-                Button("Wiederherstellen") {
+                Button(tr("Wiederherstellen")) {
                     for doc in trashed {
                         if let gone = library.trashed(doc.id) { model.restoreFromTrash(gone) }
                     }
@@ -521,19 +522,19 @@ struct LibraryView: View {
             // A new document filed by Claude (LibrarySorting.swift): where it went, to change at once; the first time
             // also what went to Claude for it.
             let place = filed.path.isEmpty ? LibraryTree.topName : filed.path.joined(separator: " › ")
-            let what = filed.others > 0 ? "„\(doc.name)“ und \(filed.others) weitere einsortiert, „\(doc.name)“ in \(place)"
-                : "„\(doc.name)“ einsortiert in \(place)"
+            let what = filed.others > 0 ? tr("„\(doc.name)“ und \(filed.others) weitere einsortiert, „\(doc.name)“ in \(place)")
+                : tr("„\(doc.name)“ einsortiert in \(place)")
             HStack(spacing: 8) {
                 Image(systemName: "sparkles").foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(what).lineLimit(2)
                     if filed.firstTime {
-                        Text("Dafür gingen Name, Ordnerliste und der Anfang der ersten Seite an Claude (Haiku 5.5, E-Mail-Adressen und Links entfernt). Abschalten: Einstellungen › Claude › Sortieren.")
+                        Text(tr("Dafür gingen Name, Ordnerliste und der Anfang der ersten Seite an Claude (Haiku 5.5, E-Mail-Adressen und Links entfernt). Abschalten: Einstellungen › Claude › Sortieren."))
                             .foregroundStyle(.secondary).lineLimit(3)
                     }
                 }
                 Spacer()
-                Button("Ändern") {
+                Button(tr("Ändern")) {
                     model.autoFiled = nil
                     moving = .documents([doc])
                 }
@@ -550,6 +551,7 @@ struct LibraryView: View {
 
 /// The copies of a document's notes kept on the iPad; one of them can be put back.
 struct BackupsView: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let doc: Doc
@@ -562,35 +564,35 @@ struct BackupsView: View {
             List {
                 Section {
                     if entries.isEmpty {
-                        Text("Noch keine Sicherung vorhanden.").foregroundStyle(.secondary)
+                        Text(tr("Noch keine Sicherung vorhanden.")).foregroundStyle(.secondary)
                     }
                     ForEach(entries.reversed()) { entry in
                         Button { chosen = entry } label: {
                             LabeledContent {
-                                Text(entry.strokes.map { $0 == 1 ? "1 Strich" : "\($0) Striche" } ?? "")
+                                Text(entry.strokes.map { $0 == 1 ? tr("1 Strich") : tr("\($0) Striche") } ?? "")
                             } label: {
-                                Text(entry.date.formatted(.dateTime.day().month().hour().minute().second().locale(Locale(identifier: "de"))))
+                                Text(entry.date.formatted(.dateTime.day().month().hour().minute().second().locale(AppLanguage.locale)))
                             }
                         }
                         .foregroundStyle(.primary)
                     }
                 } footer: {
-                    Text("Die App behält die letzten \(NotesBackup.limit) Stände der Notizen auf dem iPad: beim Öffnen und vor jedem Hochladen. Beim Zurückholen wird der jetzige Stand vorher ebenfalls gesichert.")
+                    Text(tr("Die App behält die letzten \(NotesBackup.limit) Stände der Notizen auf dem iPad: beim Öffnen und vor jedem Hochladen. Beim Zurückholen wird der jetzige Stand vorher ebenfalls gesichert."))
                 }
             }
             .navigationTitle(doc.name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
-            .confirmationDialog("Diesen Stand zurückholen?", isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } }),
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig")) { dismiss() } } }
+            .confirmationDialog(tr("Diesen Stand zurückholen?"), isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } }),
                                 titleVisibility: .visible, presenting: chosen) { entry in
-                Button("Zurückholen") {
+                Button(tr("Zurückholen")) {
                     if model.restoreBackup(entry, of: doc.id) { dismiss() } else { failed = true }
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(tr("Abbrechen"), role: .cancel) {}
             } message: { _ in
-                Text("Die Notizen werden durch diesen Stand ersetzt. Der jetzige Stand bleibt als Sicherung erhalten.")
+                Text(tr("Die Notizen werden durch diesen Stand ersetzt. Der jetzige Stand bleibt als Sicherung erhalten."))
             }
-            .alert("Der Stand konnte nicht zurückgeholt werden.", isPresented: $failed) { Button("OK") {} }
+            .alert(tr("Der Stand konnte nicht zurückgeholt werden."), isPresented: $failed) { Button("OK") {} }
         }
         .onAppear { entries = model.backups(of: doc.id) }
     }
@@ -599,6 +601,7 @@ struct BackupsView: View {
 /// The sync button with its state, in the library (from LibraryIndex: not worked out anew for every stroke while
 /// the reader lies over it).
 struct SyncButton: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var index: LibraryIndex
 
@@ -613,7 +616,7 @@ struct SyncButton: View {
             }
         }
         .disabled(model.syncing || !model.signedIn)
-        .accessibilityLabel("Sync")
+        .accessibilityLabel(tr("Sync"))
     }
 
     private var icon: String {

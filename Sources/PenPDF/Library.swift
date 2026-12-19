@@ -173,7 +173,7 @@ final class Library: ObservableObject {
     private func load(_ opened: LibraryStore.Opened) {
         readOnly = opened.unreadable
         if readOnly {
-            saveFailure = "Die Bibliothek auf dem iPad konnte nicht gelesen werden. Bitte PenPDF ganz beenden und neu starten; bis dahin wird nichts gespeichert oder abgeglichen."
+            saveFailure = tr("Die Bibliothek auf dem iPad konnte nicht gelesen werden. Bitte PenPDF ganz beenden und neu starten; bis dahin wird nichts gespeichert oder abgeglichen.")
         }
         // The text of page 1 is kept apart from the entries.
         let texts = store.readPageTexts()
@@ -598,8 +598,8 @@ final class Library: ObservableObject {
             id.hasPrefix("local-") || doc(driveFileID: id) != nil || trashed(driveFileID: id) != nil ? nil : id
         }
         let date = orphan.modified ?? now()
-        let stamp = date.formatted(.dateTime.day().month().year().locale(Locale(identifier: "de")))
-        var doc = Doc(name: orphan.name ?? "Wiederhergestellt \(stamp)", driveFileID: known ?? "local-\(orphan.id.uuidString)", driveParentID: nil)
+        let stamp = date.formatted(.dateTime.day().month().year().locale(AppLanguage.locale))
+        var doc = Doc(name: orphan.name ?? tr("Wiederhergestellt \(stamp)"), driveFileID: known ?? "local-\(orphan.id.uuidString)", driveParentID: nil)
         doc.id = orphan.id
         doc.added = date
         doc.lastOpened = date
@@ -687,7 +687,7 @@ final class Library: ObservableObject {
             if !readOnly { saveFailure = nil }
             return
         }
-        saveFailure = "Die Bibliothek konnte nicht auf dem iPad gespeichert werden (Speicher voll?). Es wird weiter versucht; bitte Platz schaffen."
+        saveFailure = tr("Die Bibliothek konnte nicht auf dem iPad gespeichert werden (Speicher voll?). Es wird weiter versucht; bitte Platz schaffen.")
         guard retryTask == nil else { return }
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 5_000_000_000)

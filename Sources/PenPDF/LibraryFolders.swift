@@ -27,13 +27,13 @@ enum FolderName {
 
         var message: String {
             switch self {
-            case .empty: return "Der Name darf nicht leer sein."
-            case .slash: return "Ein Ordnername darf keinen „/“ enthalten."
-            case .tooLong: return "Ein Ordnername hat höchstens \(FolderName.maxLength) Zeichen."
-            case .dots: return "„.“ und „..“ gehen als Ordnername nicht."
-            case let .exists(name): return "Hier gibt es schon einen Ordner „\(name)“."
-            case .missing: return "Diesen Ordner gibt es nicht mehr."
-            case .intoItself: return "Ein Ordner kann nicht in sich selbst oder in einen Ordner darin."
+            case .empty: return tr("Der Name darf nicht leer sein.")
+            case .slash: return tr("Ein Ordnername darf keinen „/“ enthalten.")
+            case .tooLong: return tr("Ein Ordnername hat höchstens \(FolderName.maxLength) Zeichen.")
+            case .dots: return tr("„.“ und „..“ gehen als Ordnername nicht.")
+            case let .exists(name): return tr("Hier gibt es schon einen Ordner „\(name)“.")
+            case .missing: return tr("Diesen Ordner gibt es nicht mehr.")
+            case .intoItself: return tr("Ein Ordner kann nicht in sich selbst oder in einen Ordner darin.")
             }
         }
     }
@@ -81,7 +81,7 @@ enum FolderName {
     static func clean(_ raw: String) -> String {
         var name = tidy(raw.replacingOccurrences(of: "/", with: "-"))
         if name.count > maxLength { name = String(name.prefix(maxLength)).trimmingCharacters(in: .whitespaces) }
-        return name.isEmpty || name.allSatisfy({ $0 == "." }) ? "Ohne Namen" : name
+        return name.isEmpty || name.allSatisfy({ $0 == "." }) ? tr("Ohne Namen") : name
     }
 
     static func isValid(_ name: String) -> Bool { (try? validate(name).get()) == name }

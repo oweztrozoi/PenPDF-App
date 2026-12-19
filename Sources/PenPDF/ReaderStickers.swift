@@ -61,7 +61,7 @@ final class ReaderStickerEditorView: UIView {
         bar.layer.cornerRadius = 10
         bar.layoutMargins = UIEdgeInsets(top: 2, left: 6, bottom: 2, right: 6)
         bar.isLayoutMarginsRelativeArrangement = true
-        for (title, action) in [("Löschen", Action.delete), ("Duplizieren", .duplicate), ("Nach vorn", .forward), ("Nach hinten", .backward)] {
+        for (title, action) in [(tr("Löschen"), Action.delete), (tr("Duplizieren"), .duplicate), (tr("Nach vorn"), .forward), (tr("Nach hinten"), .backward)] {
             var configuration = UIButton.Configuration.plain()
             configuration.title = title
             configuration.baseForegroundColor = action == .delete ? .systemRed : .white

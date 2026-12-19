@@ -111,7 +111,7 @@ enum NotesSync {
     /// The upload refused because the notes on the iPad are incomplete (`incompleteNotes`).
     struct IncompleteNotes: LocalizedError {
         var errorDescription: String? {
-            "Die Notizen auf dem iPad sind unvollständig; sie werden nicht hochgeladen, damit die Notizen in Drive erhalten bleiben. Einstellungen › Ablage › Speicher."
+            tr("Die Notizen auf dem iPad sind unvollständig; sie werden nicht hochgeladen, damit die Notizen in Drive erhalten bleiben. Einstellungen › Ablage › Speicher.")
         }
     }
 

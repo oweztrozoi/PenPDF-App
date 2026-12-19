@@ -168,6 +168,7 @@ private final class StickerNoticeRoot: UIViewController {
 }
 
 struct StickerNoticeCard: View {
+    @Environment(\.appLanguage) private var appLanguage
     let message: StickerImportReport.Message
     let showsPack: Bool
     let show: () -> Void
@@ -186,7 +187,7 @@ struct StickerNoticeCard: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if showsPack {
-                Button("Anzeigen", action: show)
+                Button(tr("Anzeigen"), action: show)
                     .font(.subheadline.weight(.semibold))
                     .buttonStyle(.borderedProminent)
             }
@@ -194,7 +195,7 @@ struct StickerNoticeCard: View {
                 Image(systemName: "xmark").font(.footnote.weight(.bold)).frame(width: 28, height: 28).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Schließen")
+            .accessibilityLabel(tr("Schließen"))
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 16).padding(.vertical, 12)

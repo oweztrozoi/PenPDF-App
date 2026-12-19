@@ -14,13 +14,13 @@ enum ScanCamera {
     /// Why the camera cannot be used, in words; nil when it can (or the system will ask).
     static func problem() -> String? {
         guard VNDocumentCameraViewController.isSupported else {
-            return "Auf diesem Gerät gibt es keine Kamera zum Scannen. Du kannst Fotos oder Bilder aus der Dateien-App nehmen."
+            return tr("Auf diesem Gerät gibt es keine Kamera zum Scannen. Du kannst Fotos oder Bilder aus der Dateien-App nehmen.")
         }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .denied:
-            return "PenPDF darf die Kamera nicht benutzen. Erlaube es unter Einstellungen › Datenschutz & Sicherheit › Kamera (bei LiveContainer für LiveContainer) und versuch es noch einmal."
+            return tr("PenPDF darf die Kamera nicht benutzen. Erlaube es unter Einstellungen › Datenschutz & Sicherheit › Kamera (bei LiveContainer für LiveContainer) und versuch es noch einmal.")
         case .restricted:
-            return "Die Kamera ist auf diesem iPad eingeschränkt (Bildschirmzeit oder Verwaltung)."
+            return tr("Die Kamera ist auf diesem iPad eingeschränkt (Bildschirmzeit oder Verwaltung).")
         default:
             return nil
         }
@@ -142,7 +142,7 @@ enum PhotoImport {
         return try await withCheckedThrowingContinuation { continuation in
             _ = provider.loadFileRepresentation(forTypeIdentifier: type) { url, error in
                 guard let url else {
-                    continuation.resume(throwing: error ?? ScanImaging.Problem.unreadable("Das Foto"))
+                    continuation.resume(throwing: error ?? ScanImaging.Problem.unreadable(tr("Das Foto")))
                     return
                 }
                 // The file exists only while this runs.

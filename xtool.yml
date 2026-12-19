@@ -3,6 +3,9 @@ bundleID: at.penpdf.app
 infoPath: Info.plist
 iconPath: Icon/AppIcon.png
 resources:
+  - Sprachen/en.json
+  - Sprachen/de.lproj
+  - Sprachen/en.lproj
   - Icon/files/Icon-abend-83.5@2x~ipad.png
   - Icon/files/Icon-abend@2x.png
   - Icon/files/Icon-abend@2x~ipad.png

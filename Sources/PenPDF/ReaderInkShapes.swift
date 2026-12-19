@@ -4,20 +4,21 @@ import UIKit
 
 /// The pen's rows in Einstellungen beside "Kritzeln zum Löschen": its sensitivity and "Halten für Formen".
 struct ScribblePenSettingsRows: View {
+    @Environment(\.appLanguage) private var appLanguage
     let scribbleErase: Bool
     @AppStorage(ConfigStore.Key.scribbleSensitivity) private var sensitivity = ScribbleErase.Sensitivity.normal.rawValue
     @AppStorage(ConfigStore.Key.shapeHold) private var shapeHold = true
 
     var body: some View {
         if scribbleErase {
-            Picker("Empfindlichkeit", selection: $sensitivity) {
+            Picker(tr("Empfindlichkeit"), selection: $sensitivity) {
                 ForEach(ScribbleErase.Sensitivity.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
             }
         }
         Toggle(isOn: $shapeHold) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Halten für Formen")
-                Text("Am Ende eines Strichs den Stift kurz ruhig halten: aus der Linie wird eine gerade Linie, ein Kreis, eine Ellipse, ein Rechteck, ein Dreieck oder ein Pfeil.")
+                Text(tr("Halten für Formen"))
+                Text(tr("Am Ende eines Strichs den Stift kurz ruhig halten: aus der Linie wird eine gerade Linie, ein Kreis, eine Ellipse, ein Rechteck, ein Dreieck oder ein Pfeil."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

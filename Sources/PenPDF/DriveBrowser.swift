@@ -9,14 +9,15 @@ enum DrivePlace: Hashable {
     var title: String {
         switch self {
         case .folder(_, let name): return name
-        case .sharedWithMe: return "Für mich freigegeben"
-        case .sharedDrives: return "Geteilte Ablagen"
+        case .sharedWithMe: return tr("Für mich freigegeben")
+        case .sharedDrives: return tr("Geteilte Ablagen")
         }
     }
 }
 
 /// Sheet for picking a PDF from Google Drive. One tap on a PDF downloads and opens it.
 struct DriveBrowser: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let onImported: (Doc) -> Void
@@ -32,47 +33,47 @@ struct DriveBrowser: View {
         NavigationStack(path: $path) {
             List {
                 if let results {
-                    Section("Treffer") {
-                        if results.isEmpty { Text("Nichts gefunden").foregroundStyle(.secondary) }
+                    Section(tr("Treffer")) {
+                        if results.isEmpty { Text(tr("Nichts gefunden")).foregroundStyle(.secondary) }
                         ForEach(results) { file in row(file) }
                     }
                 } else if !search.isEmpty {
                     if let searchError {
                         Text(searchError).foregroundStyle(.orange)
                     } else {
-                        HStack { ProgressView(); Text("Suche …").foregroundStyle(.secondary) }
+                        HStack { ProgressView(); Text(tr("Suche …")).foregroundStyle(.secondary) }
                     }
                 } else {
-                    Section("Orte") {
-                        NavigationLink(value: DrivePlace.folder(id: "root", name: "Meine Ablage")) {
-                            Label("Meine Ablage", systemImage: "externaldrive")
+                    Section(tr("Orte")) {
+                        NavigationLink(value: DrivePlace.folder(id: "root", name: tr("Meine Ablage"))) {
+                            Label(tr("Meine Ablage"), systemImage: "externaldrive")
                         }
                         NavigationLink(value: DrivePlace.sharedWithMe) {
-                            Label("Für mich freigegeben", systemImage: "person.2")
+                            Label(tr("Für mich freigegeben"), systemImage: "person.2")
                         }
                         NavigationLink(value: DrivePlace.sharedDrives) {
-                            Label("Geteilte Ablagen", systemImage: "externaldrive.connected.to.line.below")
+                            Label(tr("Geteilte Ablagen"), systemImage: "externaldrive.connected.to.line.below")
                         }
                     }
-                    Section("Zuletzt verwendete PDFs") {
+                    Section(tr("Zuletzt verwendete PDFs")) {
                         if let recent {
-                            if recent.isEmpty { Text("Keine PDFs gefunden").foregroundStyle(.secondary) }
+                            if recent.isEmpty { Text(tr("Keine PDFs gefunden")).foregroundStyle(.secondary) }
                             ForEach(recent) { file in row(file) }
                         } else {
-                            HStack { ProgressView(); Text("Lädt …").foregroundStyle(.secondary) }
+                            HStack { ProgressView(); Text(tr("Lädt …")).foregroundStyle(.secondary) }
                         }
                     }
                 }
             }
-            .navigationTitle("Google Drive")
+            .navigationTitle(tr("Google Drive"))
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: DrivePlace.self) { place in
                 DriveFolderView(place: place, importer: importer)
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Abbrechen")) { dismiss() } }
             }
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "In Drive suchen")
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("In Drive suchen"))
             .task(id: search) { await runSearch() }
             .task {
                 if recent == nil { recent = (try? await model.drive?.recentPDFs(limit: 25)) ?? [] }
@@ -145,6 +146,7 @@ final class Importer: ObservableObject {
 }
 
 private struct ImportOverlay: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var importer: Importer
 
     var body: some View {
@@ -152,13 +154,13 @@ private struct ImportOverlay: View {
             ZStack {
                 Color.black.opacity(0.25).ignoresSafeArea()
                 VStack(spacing: 14) {
-                    Text("Lade „\(file.name)“").font(.headline).multilineTextAlignment(.center).lineLimit(3)
+                    Text(tr("Lade „\(file.name)“")).font(.headline).multilineTextAlignment(.center).lineLimit(3)
                     if importer.progress > 0 {
                         ProgressView(value: importer.progress)
                     } else {
                         ProgressView()
                     }
-                    Button("Abbrechen") { importer.cancel() }
+                    Button(tr("Abbrechen")) { importer.cancel() }
                 }
                 .padding(24)
                 .frame(maxWidth: 340)
@@ -182,6 +184,7 @@ private struct ImportOverlay: View {
 }
 
 private struct DriveRow: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var library: Library
     let file: DriveFile
     @ObservedObject var importer: Importer
@@ -228,6 +231,7 @@ private struct DriveRow: View {
 }
 
 private struct DriveFolderView: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     let place: DrivePlace
     @ObservedObject var importer: Importer
@@ -241,17 +245,17 @@ private struct DriveFolderView: View {
             if let error {
                 Section {
                     Text(error).foregroundStyle(.orange)
-                    Button("Erneut versuchen") { Task { await load() } }
+                    Button(tr("Erneut versuchen")) { Task { await load() } }
                 }
             } else if let drives {
-                if drives.isEmpty { Text("Keine geteilten Ablagen").foregroundStyle(.secondary) }
+                if drives.isEmpty { Text(tr("Keine geteilten Ablagen")).foregroundStyle(.secondary) }
                 ForEach(drives) { drive in
                     NavigationLink(value: DrivePlace.folder(id: drive.id, name: drive.name)) {
                         Label(drive.name, systemImage: "externaldrive")
                     }
                 }
             } else if let files {
-                if files.isEmpty { Text("Keine Ordner oder PDFs hier").foregroundStyle(.secondary) }
+                if files.isEmpty { Text(tr("Keine Ordner oder PDFs hier")).foregroundStyle(.secondary) }
                 ForEach(files) { file in
                     if file.isFolder {
                         NavigationLink(value: DrivePlace.folder(id: file.id, name: file.name)) {
@@ -262,7 +266,7 @@ private struct DriveFolderView: View {
                     }
                 }
             } else {
-                HStack { ProgressView(); Text("Lädt …").foregroundStyle(.secondary) }
+                HStack { ProgressView(); Text(tr("Lädt …")).foregroundStyle(.secondary) }
             }
         }
         .navigationTitle(place.title)

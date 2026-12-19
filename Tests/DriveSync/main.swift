@@ -16,6 +16,10 @@ let base = "http://127.0.0.1:\(port)/ns/\(namespace)"
 
 var failures = 0
 var checks = 0
+
+// The app speaks German in the phases, whatever the computer does; English lies beside the code.
+AppLanguage.preferred = ["de-AT"]
+AppLanguage.englishURL = ProcessInfo.processInfo.environment["PENPDF_ENGLISH"].map { URL(fileURLWithPath: $0) }
 func check(_ ok: Bool, _ what: String) {
     checks += 1
     if !ok { failures += 1; print("  FAIL: \(what)") }
@@ -203,6 +207,9 @@ case "drive-tree": try await phaseDriveTree()
 case "drive-tree-crash": try await phaseDriveTreeCrash()
 case "drive-tree-two": try await phaseDriveTreeTwo()
 case "drive-copies": try await phaseDriveCopies()
+case "language": try await phaseLanguage()
+case "language-ai": try await phaseLanguageAI()
+case "prompts": try await phasePrompts()
 case "sorting": try await phaseSorting()
 case "sorting-claude": try await phaseSortingClaude()
 case "sorting-blocks": try await phaseSortingBlocks()

@@ -51,10 +51,10 @@ enum StickerPicks {
     /// used last ("pack/<hex>.png", newest first) that are still here; at most `limit`. Empty items: neither.
     static func quickRow(favorites: [String], recent: [String], packs: [StickerPack], limit: Int = 24) -> (title: String, items: [String]) {
         let favored = shown(favorites, packs: packs)
-        if !favored.isEmpty { return ("Favoriten", Array(favored.prefix(limit))) }
+        if !favored.isEmpty { return (tr("Favoriten"), Array(favored.prefix(limit))) }
         var seen = Set<String>()
         let used = shown(recent, packs: packs).filter { seen.insert($0).inserted }
-        return ("Zuletzt benutzt", Array(used.prefix(limit)))
+        return (tr("Zuletzt benutzt"), Array(used.prefix(limit)))
     }
 
     /// The picture a pack shows on its tile in the popover: its first sticker ("pack/<hex>.png"); nil for an empty pack.

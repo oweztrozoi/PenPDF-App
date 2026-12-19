@@ -205,7 +205,7 @@ enum StickerImport {
             file.failure = .notPicture
             return file
         }
-        file.packs = [Report.Pack(id: StickerStore.ownPack, name: "Eigene", count: 1)]
+        file.packs = [Report.Pack(id: StickerStore.ownPack, name: tr("Eigene"), count: 1)]
         return file
     }
 

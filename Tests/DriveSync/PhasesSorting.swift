@@ -34,7 +34,7 @@ func sortingLibrary(_ name: String) throws -> (Library, [Doc]) {
     let long = String(repeating: "Grenzwerte und Stetigkeit, ", count: 40)
     let specs: [(name: String, folder: [String], location: DriveLocation?, text: String?)] = [
         ("Mathe 1 Übungsblatt 3", ["Uni"], DriveLocation(root: .myDrive, folders: [DriveFolderRef(id: "F1", name: "Uni")]),
-         "Übungsblatt 3\n\nzur Vorlesung   Mathematik 1 für Maschinenbau. Fragen an prof.mueller@example.org"),
+         "Übungsblatt 3\n\nzur Vorlesung   Mathematik 1 für Physik. Fragen an prof.mueller@example.org"),
         ("Mathe 1 Skriptum", ["Uni"], DriveLocation(root: .myDrive, folders: [DriveFolderRef(id: "F1", name: "Uni")]), long),
         ("Mechanik Prüfung 2025", [], DriveLocation(root: .sharedDrive, driveID: "0AD", driveName: "Fachschaft",
                                                      folders: [DriveFolderRef(id: "F2", name: "Skripten")]), "Prüfung Mechanik 1, 12.3.2025"),
@@ -70,7 +70,7 @@ func phaseSorting() async throws {
 
     // One line per document: number, name, folder, origin ("=" when it is the folder), text; "-" for nothing.
     let first = byName[docs[0].id]!
-    check(LibrarySorting.line(first) == "\(first.index)\tMathe 1 Übungsblatt 3\tUni\t=\tÜbungsblatt 3 zur Vorlesung Mathematik 1 für Maschinenbau. Fragen an [E-Mail]",
+    check(LibrarySorting.line(first) == "\(first.index)\tMathe 1 Übungsblatt 3\tUni\t=\tÜbungsblatt 3 zur Vorlesung Mathematik 1 für Physik. Fragen an [E-Mail]",
           "the line of a document: \(LibrarySorting.line(first))")
     let shared = byName[docs[2].id]!
     check(LibrarySorting.line(shared).hasSuffix("\tMechanik Prüfung 2025\t-\tFachschaft/Skripten\tPrüfung Mechanik 1, 12.3.2025"),

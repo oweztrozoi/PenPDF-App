@@ -340,12 +340,12 @@ final class AppModel: ObservableObject {
         }.value
         let name = suggestedName?.trimmingCharacters(in: .whitespacesAndNewlines)
         return try await importStaged(staged, name: name?.isEmpty == false ? name : nil,
-                                      fallback: "Eingefügt \(ImportLogic.stamp(Date()))")
+                                      fallback: tr("Eingefügt \(ImportLogic.stamp(Date()))"))
     }
 
     enum PasteError: LocalizedError {
         case notAPDF
-        var errorDescription: String? { "In der Zwischenablage liegt kein PDF." }
+        var errorDescription: String? { tr("In der Zwischenablage liegt kein PDF.") }
     }
 
     /// Where every PDF from outside Drive ends (the clipboard, the Files app, other apps, a drop; ImportEntry.swift):
@@ -376,12 +376,12 @@ final class AppModel: ObservableObject {
             refreshThumbnail(for: doc.id)
             // Until its original is in Drive the document lives only here: said, when that will take a while.
             if !signedIn {
-                importNotice = "„\(doc.name)“ liegt nur auf diesem iPad, bis du dich bei Google anmeldest (Einstellungen)."
+                importNotice = tr("„\(doc.name)“ liegt nur auf diesem iPad, bis du dich bei Google anmeldest (Einstellungen).")
             }
             Task {
                 await syncAll()
                 if signedIn, let now = library.doc(doc.id), now.originalPending == true, now.lastError != nil {
-                    importNotice = "„\(doc.name)“ liegt noch nur auf diesem iPad: Google Drive war nicht erreichbar. Es wird beim nächsten Abgleich hochgeladen."
+                    importNotice = tr("„\(doc.name)“ liegt noch nur auf diesem iPad: Google Drive war nicht erreichbar. Es wird beim nächsten Abgleich hochgeladen.")
                 }
             }
         }
@@ -391,7 +391,7 @@ final class AppModel: ObservableObject {
 
     /// Opens it the way the reader does (PDFKit): a password or no pages is said in words.
     nonisolated static func validatePDF(_ url: URL, name: String?) -> ImportProblem? {
-        let shown = name ?? "Das PDF"
+        let shown = name ?? tr("Das PDF")
         guard let document = PDFDocument(url: url) else { return .damaged(shown) }
         if document.isLocked { return .locked(shown) }
         return document.pageCount > 0 ? nil : .damaged(shown)
@@ -480,7 +480,7 @@ final class AppModel: ObservableObject {
     /// opened (an empty reader would upload an empty state over them).
     struct NotesUnavailable: LocalizedError {
         var reason: String
-        var errorDescription: String? { "Die Notizen konnten nicht geladen werden. \(reason)" }
+        var errorDescription: String? { tr("Die Notizen konnten nicht geladen werden. \(reason)") }
     }
 
     /// Fetches the original of a document whose files were lost (LibraryStore.Report.recreated) from Drive again,
@@ -510,15 +510,15 @@ final class AppModel: ObservableObject {
             do {
                 try await drive.download(fileID: copy, to: temp, progress: nil)
             } catch DriveError.notFound {
-                throw NotesUnavailable(reason: "Die Kopie mit Notizen ist in Google Drive nicht mehr da (gelöscht oder im Papierkorb).")
+                throw NotesUnavailable(reason: tr("Die Kopie mit Notizen ist in Google Drive nicht mehr da (gelöscht oder im Papierkorb)."))
             } catch {
-                throw NotesUnavailable(reason: "Google Drive ist gerade nicht erreichbar (\(error.localizedDescription)).")
+                throw NotesUnavailable(reason: tr("Google Drive ist gerade nicht erreichbar (\(error.localizedDescription))."))
             }
             guard let payload = PDFPayload.read(from: temp), payload.originalFileID == doc.driveFileID else {
-                throw NotesUnavailable(reason: "Die Kopie mit Notizen in Google Drive enthält keine bearbeitbaren Notizen zu diesem Original.")
+                throw NotesUnavailable(reason: tr("Die Kopie mit Notizen in Google Drive enthält keine bearbeitbaren Notizen zu diesem Original."))
             }
             guard await Self.restore(payload, original: staged, into: files.dir) else {
-                throw NotesUnavailable(reason: "Die Notizen aus Google Drive ließen sich auf dem iPad nicht ablegen.")
+                throw NotesUnavailable(reason: tr("Die Notizen aus Google Drive ließen sich auf dem iPad nicht ablegen."))
             }
             seen = try? ImportLogic.md5(of: temp)
         }
@@ -932,7 +932,7 @@ final class AppModel: ObservableObject {
     /// that the PDF there matches the picture, and has the handwriting transcribed when that is switched on.
     func uploadScreenshot(_ pictures: ScreenshotUploader.Pictures, rows: ClosedRange<Double>, docID: UUID,
                           page: Int, pages: Int) async -> ScreenshotOutcome {
-        guard let doc = library.doc(docID) else { return .failed("Dokument nicht gefunden") }
+        guard let doc = library.doc(docID) else { return .failed(tr("Dokument nicht gefunden")) }
         let choice = ClaudeUse.transcription.current
         let item = ScreenshotUploader.Item(docID: docID, pdfName: doc.name, pdfDriveFileID: doc.driveFileID, page: page, pages: pages,
                                            date: Date(), appVersion: Config.appVersion,
@@ -943,16 +943,16 @@ final class AppModel: ObservableObject {
         do {
             try screenshots.enqueue(item, pictures: pictures)
         } catch {
-            return .failed("Der Screenshot konnte nicht gespeichert werden: \(error.localizedDescription)")
+            return .failed(tr("Der Screenshot konnte nicht gespeichert werden: \(error.localizedDescription)"))
         }
-        guard signedIn else { return .waiting("Nicht bei Google angemeldet") }
+        guard signedIn else { return .waiting(tr("Nicht bei Google angemeldet")) }
         await syncDocuments()
         let result = await flushScreenshots()
         guard screenshots.isPending(item.id) else { return .uploaded(result.transcript ?? .off) }
         switch result.error {
-        case DriveError.network?: return .waiting("Keine Verbindung")
-        case DriveError.authExpired?, DriveError.notSignedIn?: return .waiting("Google-Anmeldung abgelaufen")
-        case DriveError.cancelled?, nil: return .waiting("Ein Upload läuft schon")
+        case DriveError.network?: return .waiting(tr("Keine Verbindung"))
+        case DriveError.authExpired?, DriveError.notSignedIn?: return .waiting(tr("Google-Anmeldung abgelaufen"))
+        case DriveError.cancelled?, nil: return .waiting(tr("Ein Upload läuft schon"))
         case let error?: return .failed(error.localizedDescription)
         }
     }
@@ -975,7 +975,7 @@ final class AppModel: ObservableObject {
             let restored = found.isEmpty ? 0 : await config.enqueueRestore(found)
             recovery.noteRestored(restored)
             if restored > 0 {
-                recoveryNotice = restored == 1 ? "1 Dokument aus Google Drive wiederhergestellt" : "\(restored) Dokumente aus Google Drive wiederhergestellt"
+                recoveryNotice = restored == 1 ? tr("1 Dokument aus Google Drive wiederhergestellt") : tr("\(restored) Dokumente aus Google Drive wiederhergestellt")
                 scheduleMirror()
             }
             return restored
@@ -991,7 +991,7 @@ final class AppModel: ObservableObject {
     /// once more against the library and the configuration. The error, if one stopped it.
     /// `chosen`: copies with notes of their own (DuplicateFile.choosable) the user picked one by one.
     func trashDuplicates(_ group: DuplicateGroup, chosen: Set<String> = []) async -> String? {
-        guard signedIn, let drive else { return "Nicht bei Google angemeldet." }
+        guard signedIn, let drive else { return tr("Nicht bei Google angemeldet.") }
         let listed = config.listedDocuments
         var done = Set<String>()
         defer { recovery.forget(done) }
@@ -1002,7 +1002,7 @@ final class AppModel: ObservableObject {
                 try await drive.trash(fileID: file.id)
                 done.insert(file.id)
             } catch {
-                return "„\(file.name)“: \(error.localizedDescription)"
+                return tr("„\(file.name)“: \(error.localizedDescription)")
             }
         }
         return nil
@@ -1032,7 +1032,7 @@ final class AppModel: ObservableObject {
                 if let warning { failure = "\(doc.name): \(warning)" }
             } catch DriveError.authExpired, DriveError.notSignedIn {
                 signedIn = false
-                failure = "Die Anmeldung bei Google ist abgelaufen. Bitte neu anmelden."
+                failure = tr("Die Anmeldung bei Google ist abgelaufen. Bitte neu anmelden.")
                 break
             } catch DriveError.cancelled {
                 break

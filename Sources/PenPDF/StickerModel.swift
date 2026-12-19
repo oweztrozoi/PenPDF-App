@@ -194,11 +194,11 @@ enum StickerImportReport {
 
         var text: String {
             switch self {
-            case .encrypted: return "verschlüsselt"
-            case .method: return "unbekannte Kompression"
-            case .tooLarge: return "zu groß"
-            case .damaged: return "beschädigt"
-            case .notPicture: return "kein lesbares Bild"
+            case .encrypted: return tr("verschlüsselt")
+            case .method: return tr("unbekannte Kompression")
+            case .tooLarge: return tr("zu groß")
+            case .damaged: return tr("beschädigt")
+            case .notPicture: return tr("kein lesbares Bild")
             }
         }
     }
@@ -229,16 +229,16 @@ enum StickerImportReport {
 
     static func reason(_ failure: Failure) -> String {
         switch failure {
-        case .unreadable: return "Datei nicht lesbar"
-        case .notPicture: return "Kein lesbares Bild"
-        case .noPictures: return "Keine Bilder im Archiv gefunden"
-        case .noneReadable: return "Kein Bild im Archiv ließ sich lesen"
-        case .encrypted: return "Archiv ist verschlüsselt"
-        case .tooLarge: return "Datei zu groß (höchstens 200 MB)"
-        case .zip64: return "ZIP64 wird nicht unterstützt"
-        case .notZip: return "Kein lesbares ZIP-Archiv"
-        case .tooManyEntries: return "Zu viele Dateien im Archiv (höchstens 500)"
-        case .tooLargeUnpacked: return "Entpackt zu groß (höchstens 200 MB)"
+        case .unreadable: return tr("Datei nicht lesbar")
+        case .notPicture: return tr("Kein lesbares Bild")
+        case .noPictures: return tr("Keine Bilder im Archiv gefunden")
+        case .noneReadable: return tr("Kein Bild im Archiv ließ sich lesen")
+        case .encrypted: return tr("Archiv ist verschlüsselt")
+        case .tooLarge: return tr("Datei zu groß (höchstens 200 MB)")
+        case .zip64: return tr("ZIP64 wird nicht unterstützt")
+        case .notZip: return tr("Kein lesbares ZIP-Archiv")
+        case .tooManyEntries: return tr("Zu viele Dateien im Archiv (höchstens 500)")
+        case .tooLargeUnpacked: return tr("Entpackt zu groß (höchstens 200 MB)")
         }
     }
 
@@ -247,10 +247,10 @@ enum StickerImportReport {
         let total = skipped.values.reduce(0, +)
         guard total > 0 else { return nil }
         let parts = skipped.filter { $0.value > 0 }.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key.text)" }
-        return "\(total) übersprungen (\(parts.joined(separator: ", ")))"
+        return tr("\(total) übersprungen (\(parts.joined(separator: ", ")))")
     }
 
-    static func stickers(_ count: Int) -> String { "\(count) Sticker" }
+    static func stickers(_ count: Int) -> String { count == 1 ? tr("1 Sticker") : tr("\(count) Sticker") }
 
     static func message(_ files: [File]) -> Message {
         // Single pictures all go to the same pack ("Eigene"): counted once.
@@ -265,22 +265,22 @@ enum StickerImportReport {
         var details: [String] = []
         if let line = skippedText(skipped) { details.append(line) }
         for file in failures {
-            details.append("„\(file.name)“: \(reason(file.failure ?? .unreadable))")
+            details.append(tr("„\(file.name)“: \(reason(file.failure ?? .unreadable))"))
         }
         guard added > 0 else {
             let text: String
             if failures.count == 1, let file = failures.first {
-                text = "„\(file.name)“ nicht importiert: \(reason(file.failure ?? .unreadable))"
+                text = tr("„\(file.name)“ nicht importiert: \(reason(file.failure ?? .unreadable))")
                 details.removeLast()
             } else if failures.isEmpty {
-                text = "Keine Sticker importiert: \(reason(.noPictures))"
+                text = tr("Keine Sticker importiert: \(reason(.noPictures))")
             } else {
-                text = "Keine Sticker importiert"
+                text = tr("Keine Sticker importiert")
             }
             return Message(text: text, detail: details.isEmpty ? nil : details.joined(separator: " · "), failed: true, pack: nil)
         }
-        let text = packs.count == 1 ? "Stickerpaket „\(packs[0].name)“ importiert: \(stickers(added))"
-            : "\(packs.count) Pakete, \(stickers(added)) importiert"
+        let text = packs.count == 1 ? tr("Stickerpaket „\(packs[0].name)“ importiert: \(stickers(added))")
+            : tr("\(packs.count) Pakete, \(stickers(added)) importiert")
         return Message(text: text, detail: details.isEmpty ? nil : details.joined(separator: " · "), failed: false, pack: packs.first?.id)
     }
 }
@@ -465,10 +465,10 @@ enum ReaderStickerFiles {
         /// The words for the document's line when something stayed out.
         var warning: String? {
             if missingPictures > 0 {
-                return "\(missingPictures) Bild(er) passten nicht in die Notizen-Kopie für Drive (zu groß). Diese Blätter wären nach dem Wiederherstellen leer."
+                return tr("\(missingPictures) Bild(er) passten nicht in die Notizen-Kopie für Drive (zu groß). Diese Blätter wären nach dem Wiederherstellen leer.")
             }
             if missingAnimations > 0 {
-                return "\(missingAnimations) Animation(en) passten nicht in die Notizen-Kopie für Drive; diese Sticker wären nach dem Wiederherstellen unbewegt."
+                return tr("\(missingAnimations) Animation(en) passten nicht in die Notizen-Kopie für Drive; diese Sticker wären nach dem Wiederherstellen unbewegt.")
             }
             return nil
         }

@@ -16,8 +16,8 @@ enum RewriteAI {
 
         var title: String {
             switch self {
-            case .api: return "Mit Claude (API)"
-            case .chat: return "Über einen Chat (Copy-and-paste)"
+            case .api: return tr("Mit Claude (API)")
+            case .chat: return tr("Über einen Chat (Copy-and-paste)")
             }
         }
 
@@ -75,10 +75,10 @@ enum RewriteAI {
             switch self {
             case let .request(failure):
                 // The transcription's words name its own call; the rest says it right for this one too.
-                if failure == .refused { return "Claude hat das Neusetzen abgelehnt. Das Foto bleibt, wie es ist." }
-                return failure.message + ". Das Foto bleibt, wie es ist."
+                if failure == .refused { return tr("Claude hat das Neusetzen abgelehnt. Das Foto bleibt, wie es ist.") }
+                return tr("\(failure.message). Das Foto bleibt, wie es ist.")
             case let .answer(problem): return problem.errorDescription
-            case .picture: return "Das Bild der Seite ließ sich nicht lesen."
+            case .picture: return tr("Das Bild der Seite ließ sich nicht lesen.")
             case .apple: return AppleIntelligence.imagesMessage
             }
         }

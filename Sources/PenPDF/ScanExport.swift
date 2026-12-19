@@ -13,8 +13,8 @@ enum ScanExport {
 
         var errorDescription: String? {
             switch self {
-            case let .unreadablePage(number): return "Seite \(number) ließ sich nicht lesen. Lösche sie oder nimm sie neu auf."
-            case .unwritable: return "Das PDF konnte nicht geschrieben werden (Speicher voll?)."
+            case let .unreadablePage(number): return tr("Seite \(number) ließ sich nicht lesen. Lösche sie oder nimm sie neu auf.")
+            case .unwritable: return tr("Das PDF konnte nicht geschrieben werden (Speicher voll?).")
             }
         }
     }

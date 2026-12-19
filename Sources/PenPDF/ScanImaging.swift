@@ -18,8 +18,8 @@ enum ScanImaging {
 
         var errorDescription: String? {
             switch self {
-            case let .unreadable(name): return "„\(name)“ ist kein Bild, das sich lesen lässt."
-            case .unwritable: return "Das Bild konnte nicht zwischengespeichert werden (Speicher voll?)."
+            case let .unreadable(name): return tr("„\(name)“ ist kein Bild, das sich lesen lässt.")
+            case .unwritable: return tr("Das Bild konnte nicht zwischengespeichert werden (Speicher voll?).")
             }
         }
     }

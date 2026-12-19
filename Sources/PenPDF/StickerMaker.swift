@@ -5,6 +5,7 @@ import UIKit
 //  (StickerImport) → saved into the pack "KI". Sent are only the wish and the SVG subset's description.
 
 struct StickerMakerView: View {
+    @Environment(\.appLanguage) private var appLanguage
     /// Called with the saved picture when it should go onto the page too ("Sichern und einfügen").
     var place: ((URL) -> Void)?
     /// A chat's answer taken from the clipboard (ClipboardWatcher), shown at once.
@@ -34,44 +35,44 @@ struct StickerMakerView: View {
                             .padding(8)
                             .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
                     } header: {
-                        Text("Vorschau")
+                        Text(tr("Vorschau"))
                     }
                     Section {
-                        Button("Sichern") { save(result.png, andPlace: false) }
+                        Button(tr("Sichern")) { save(result.png, andPlace: false) }
                         if place != nil {
-                            Button("Sichern und einfügen") { save(result.png, andPlace: true) }
+                            Button(tr("Sichern und einfügen")) { save(result.png, andPlace: true) }
                         }
-                        Button("Nochmal") {
+                        Button(tr("Nochmal")) {
                             self.result = nil
                             generate()
                         }
                         .disabled(!hasWish)
-                        Button("Verwerfen", role: .destructive) { self.result = nil }
+                        Button(tr("Verwerfen"), role: .destructive) { self.result = nil }
                     }
                 } else {
                     Section {
-                        TextField("z. B. eine lachende Sonne mit Sonnenbrille", text: $wish, axis: .vertical)
+                        TextField(tr("z. B. eine lachende Sonne mit Sonnenbrille"), text: $wish, axis: .vertical)
                             .lineLimit(2...6)
                     } header: {
-                        Text("Wie soll der Sticker aussehen?")
+                        Text(tr("Wie soll der Sticker aussehen?"))
                     } footer: {
-                        Text("Gesendet werden nur dieser Text und die Beschreibung des SVG-Formats – nichts aus deinen Dokumenten.")
+                        Text(tr("Gesendet werden nur dieser Text und die Beschreibung des SVG-Formats – nichts aus deinen Dokumenten."))
                     }
                     if AIRoutes.current.offersAPI { Section {
                         Button {
                             generate()
                         } label: {
                             HStack {
-                                Label("Mit Claude erstellen", systemImage: "sparkles")
+                                Label(tr("Mit Claude erstellen"), systemImage: "sparkles")
                                 if working { Spacer(); ProgressView() }
                             }
                         }
                         .disabled(working || !hasWish)
                         if working {
-                            Button("Abbrechen", role: .cancel) { task?.cancel() }
+                            Button(tr("Abbrechen"), role: .cancel) { task?.cancel() }
                         }
                     } footer: {
-                        Text("Braucht den Claude-API-Key; Modell und Stärke unter Einstellungen › Claude › Sticker.")
+                        Text(tr("Braucht den Claude-API-Key; Modell und Stärke unter Einstellungen › Claude › Sticker."))
                     } }
                     Section {
                         Button {
@@ -79,7 +80,7 @@ struct StickerMakerView: View {
                             ClipboardWatcher.copyRequest(StickerAI.chatPrompt(wish: wish, code: code), kind: "sticker", code: code)
                             copied = true
                         } label: {
-                            Label(copied ? "Prompt kopiert" : "Prompt kopieren", systemImage: copied ? "checkmark" : "doc.on.doc")
+                            Label(copied ? tr("Prompt kopiert") : tr("Prompt kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc")
                         }
                         .disabled(!hasWish || !AIRoutes.current.offersChat)
                         PasteButton(payloadType: String.self) { strings in
@@ -89,21 +90,21 @@ struct StickerMakerView: View {
                             }
                         }
                     } header: {
-                        Text("Ohne API: über einen Chat")
+                        Text(tr("Ohne API: über einen Chat"))
                     } footer: {
-                        Text("„Prompt kopieren“, in einen Chat mit einer KI einfügen, deren Antwort kopieren und zurück in die App wechseln: Eine Antwort mit dem Code des Prompts wird von selbst übernommen. Sonst hier mit „Einsetzen“. Auch ein anderes einfaches SVG lässt sich so einsetzen.")
+                        Text(tr("„Prompt kopieren“, in einen Chat mit einer KI einfügen, deren Antwort kopieren und zurück in die App wechseln: Eine Antwort mit dem Code des Prompts wird von selbst übernommen. Sonst hier mit „Einsetzen“. Auch ein anderes einfaches SVG lässt sich so einsetzen."))
                     }
                 }
             }
-            .navigationTitle("Sticker mit KI erstellen")
+            .navigationTitle(tr("Sticker mit KI erstellen"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Schließen") { task?.cancel(); done() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Schließen")) { task?.cancel(); done() } } }
             .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) { Button("OK") {} }
-            .alert("Antwort ohne Code übernehmen?", isPresented: Binding(get: { unconfirmed != nil }, set: { if !$0 { unconfirmed = nil } })) {
-                Button("Übernehmen") { if let text = unconfirmed { take(text) } }
-                Button("Abbrechen", role: .cancel) {}
+            .alert(tr("Antwort ohne Code übernehmen?"), isPresented: Binding(get: { unconfirmed != nil }, set: { if !$0 { unconfirmed = nil } })) {
+                Button(tr("Übernehmen")) { if let text = unconfirmed { take(text) } }
+                Button(tr("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Der Text enthält den Code des zuletzt kopierten Prompts nicht – vielleicht die Antwort auf einen älteren.")
+                Text(tr("Der Text enthält den Code des zuletzt kopierten Prompts nicht – vielleicht die Antwort auf einen älteren."))
             }
             .onAppear {
                 if let answer, result == nil { take(answer) }
@@ -130,7 +131,7 @@ struct StickerMakerView: View {
     @discardableResult
     private func take(_ text: String) -> Bool {
         guard let svg = StickerSVG.extract(from: text) else {
-            problem = "In der Zwischenablage ist kein SVG (<svg …>…</svg>)."
+            problem = tr("In der Zwischenablage ist kein SVG (<svg …>…</svg>).")
             return false
         }
         guard show(svg) else { return false }

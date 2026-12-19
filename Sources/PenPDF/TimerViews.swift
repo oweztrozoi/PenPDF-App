@@ -10,6 +10,7 @@ extension TimerRingLogic.RGB {
 /// briefly; held, it offers what the timer button does (the time left, pausing, ending, starting the other timer or
 /// another duration: TimerMenuItems). Not there while no timer runs or when the settings hide it.
 struct TimerRing: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var timer: ExamTimer
     /// Asks for a duration of one's own ("Andere Dauer …"); nil: the menu offers pausing and ending only.
     var askMinutes: (() -> Void)?
@@ -24,11 +25,11 @@ struct TimerRing: View {
                 } else {
                     if !timer.hasEnded {
                         Button { timer.togglePause() } label: {
-                            Label(timer.isPaused ? "Fortsetzen" : "Pausieren", systemImage: timer.isPaused ? "play.circle" : "pause.circle")
+                            Label(timer.isPaused ? tr("Fortsetzen") : tr("Pausieren"), systemImage: timer.isPaused ? "play.circle" : "pause.circle")
                         }
                     }
                     Button(role: .destructive) { timer.stop() } label: {
-                        Label(timer.mode == .pomodoro ? "Pomodoro beenden" : "Timer beenden", systemImage: "stop.circle")
+                        Label(timer.mode == .pomodoro ? tr("Pomodoro beenden") : tr("Timer beenden"), systemImage: "stop.circle")
                     }
                 }
             } label: {
@@ -40,7 +41,7 @@ struct TimerRing: View {
                 timer.showStatus()
             }
             .menuOrder(.fixed)
-            .accessibilityLabel(timer.mode == .pomodoro ? "Pomodoro" : "Prüfungs-Timer")
+            .accessibilityLabel(timer.mode == .pomodoro ? tr("Pomodoro") : tr("Prüfungs-Timer"))
             .accessibilityValue(timer.statusText)
         }
     }
@@ -60,7 +61,7 @@ struct TimerRing: View {
             }
             .frame(width: 20, height: 20)
             if minutes {
-                Text("\(ring.minutesLeft) min")
+                Text(tr("\(ring.minutesLeft) min"))
                     .font(.footnote.weight(.semibold)).monospacedDigit()
                     .foregroundStyle(.primary)
             }
@@ -76,6 +77,7 @@ struct TimerRing: View {
 /// bottom of the library). Takes no touches, so the writing goes on underneath. The end of an exam is not
 /// here but in `TimerBannerWindow`, above sheets and alerts.
 struct TimerOverlay: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var timer: ExamTimer
     var noticesAtTop = true
 
@@ -113,6 +115,7 @@ struct TimerOverlay: View {
 
 /// The end of an exam as a red card in the middle.
 struct TimerBannerCard: View {
+    @Environment(\.appLanguage) private var appLanguage
     let banner: ExamTimer.Banner
 
     var body: some View {
@@ -210,6 +213,7 @@ private final class BannerHost: UIHostingController<TimerBannerCard> {
 
 /// The timers' part of the reader's menu: what runs, with pausing and ending, and the starts.
 struct TimerMenuItems: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var timer: ExamTimer
     /// Asks for a duration of one's own.
     var askMinutes: () -> Void
@@ -219,27 +223,27 @@ struct TimerMenuItems: View {
             Text(timer.menuText)
             if !timer.hasEnded {
                 Button { timer.togglePause() } label: {
-                    Label(timer.isPaused ? "Fortsetzen" : "Pausieren", systemImage: timer.isPaused ? "play.circle" : "pause.circle")
+                    Label(timer.isPaused ? tr("Fortsetzen") : tr("Pausieren"), systemImage: timer.isPaused ? "play.circle" : "pause.circle")
                 }
             }
             Button(role: .destructive) { timer.stop() } label: {
-                Label(timer.mode == .pomodoro ? "Pomodoro beenden" : "Timer beenden", systemImage: "stop.circle")
+                Label(timer.mode == .pomodoro ? tr("Pomodoro beenden") : tr("Timer beenden"), systemImage: "stop.circle")
             }
         }
         if timer.mode != .exam || timer.hasEnded {
             Menu {
                 ForEach([30, 45, 60, 90, 120, 180], id: \.self) { minutes in
-                    Button("\(minutes) min") { timer.request(.exam(minutes: minutes)) }
+                    Button(tr("\(minutes) min")) { timer.request(.exam(minutes: minutes)) }
                 }
-                Button("Andere Dauer …", action: askMinutes)
+                Button(tr("Andere Dauer …"), action: askMinutes)
             } label: {
-                Label("Prüfungs-Timer", systemImage: "timer")
+                Label(tr("Prüfungs-Timer"), systemImage: "timer")
             }
         }
         if timer.mode != .pomodoro {
             let plan = TimerSettings.load().plan
             Button { timer.request(.pomodoro) } label: {
-                Label("Pomodoro (\(plan.work)/\(plan.shortBreak) min)", systemImage: "repeat.circle")
+                Label(tr("Pomodoro (\(plan.work)/\(plan.shortBreak) min)"), systemImage: "repeat.circle")
             }
         }
     }
@@ -247,13 +251,14 @@ struct TimerMenuItems: View {
 
 /// Asks before a start ends the timer that runs.
 struct TimerSwitchConfirmation: ViewModifier {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var timer: ExamTimer
 
     func body(content: Content) -> some View {
-        content.alert(timer.mode == .pomodoro ? "Pomodoro läuft noch" : "Prüfungs-Timer läuft noch",
+        content.alert(timer.mode == .pomodoro ? tr("Pomodoro läuft noch") : tr("Prüfungs-Timer läuft noch"),
                       isPresented: Binding(get: { timer.pendingStart != nil }, set: { if !$0 { timer.pendingStart = nil } })) {
-            Button("Beenden und starten", role: .destructive) { timer.confirmPendingStart() }
-            Button("Abbrechen", role: .cancel) {}
+            Button(tr("Beenden und starten"), role: .destructive) { timer.confirmPendingStart() }
+            Button(tr("Abbrechen"), role: .cancel) {}
         } message: {
             Text(question)
         }
@@ -261,8 +266,8 @@ struct TimerSwitchConfirmation: ViewModifier {
 
     private var question: String {
         switch timer.pendingStart {
-        case let .exam(minutes): return "Der Pomodoro wird beendet und ein Prüfungs-Timer über \(minutes) min gestartet."
-        case .pomodoro: return "Der Prüfungs-Timer wird beendet und ein Pomodoro gestartet."
+        case let .exam(minutes): return tr("Der Pomodoro wird beendet und ein Prüfungs-Timer über \(minutes) min gestartet.")
+        case .pomodoro: return tr("Der Prüfungs-Timer wird beendet und ein Pomodoro gestartet.")
         case nil: return ""
         }
     }

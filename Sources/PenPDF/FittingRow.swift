@@ -6,6 +6,7 @@ import SwiftUI
 
 /// A row of buttons drawn by `content`: with full labels (`compact` false) when they fit on one line, else compact.
 struct FittingRow<Content: View>: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ViewBuilder let content: (_ compact: Bool) -> Content
 
     var body: some View {

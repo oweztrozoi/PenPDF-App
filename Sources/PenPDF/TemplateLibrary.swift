@@ -92,7 +92,7 @@ final class TemplateStore: @unchecked Sendable {
                       let meta = read(pdfMetaURL(id)) else { continue }
                 let title = TemplateRead.cleanText(TemplateRead.string(meta["name"]) ?? "", limit: TemplateSpec.maxNameLength)
                 let pages = Int(saturating: TemplateRead.number(meta["pages"]) ?? 1)
-                result.append(TemplateEntry(id: id, name: title.isEmpty ? "PDF-Vorlage" : title,
+                result.append(TemplateEntry(id: id, name: title.isEmpty ? tr("PDF-Vorlage") : title,
                                             kind: .pdf(pages: min(max(pages, 1), Self.maxPDFPages)),
                                             updated: ConfigLogic.date(TemplateRead.string(meta["updated"])) ?? .distantPast))
             } else if name.hasSuffix(".json") {
@@ -147,7 +147,7 @@ final class TemplateStore: @unchecked Sendable {
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try FileManager.default.copyItem(at: source, to: pdfURL(id))
-            try writeMeta(id: id, name: title.isEmpty ? "PDF-Vorlage" : title, pages: pages, updated: now)
+            try writeMeta(id: id, name: title.isEmpty ? tr("PDF-Vorlage") : title, pages: pages, updated: now)
         } catch {
             try? FileManager.default.removeItem(at: pdfURL(id))
             lock.unlock()
@@ -155,7 +155,7 @@ final class TemplateStore: @unchecked Sendable {
         }
         lock.unlock()
         notify()
-        return TemplateEntry(id: id, name: title.isEmpty ? "PDF-Vorlage" : title,
+        return TemplateEntry(id: id, name: title.isEmpty ? tr("PDF-Vorlage") : title,
                              kind: .pdf(pages: min(max(pages, 1), Self.maxPDFPages)), updated: now)
     }
 
@@ -184,7 +184,7 @@ final class TemplateStore: @unchecked Sendable {
     @discardableResult
     func duplicate(_ id: String, now: Date = Date()) throws -> TemplateEntry? {
         guard let entry = entry(id) else { return nil }
-        let name = TemplateRead.cleanText(entry.name + " (Kopie)", limit: TemplateSpec.maxNameLength)
+        let name = TemplateRead.cleanText(entry.name + tr(" (Kopie)"), limit: TemplateSpec.maxNameLength)
         switch entry.kind {
         case var .spec(spec):
             spec.name = name
@@ -294,7 +294,7 @@ enum TemplateNewDocument {
 
     /// The name offered: the template's name and today's date ("Kariert 25.11.2026").
     static func suggestedName(template: String, date: Date) -> String {
-        let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de")))
+        let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(AppLanguage.locale))
         return TemplateRead.cleanText("\(template) \(day)", limit: 100)
     }
 
@@ -308,7 +308,7 @@ enum TemplateNewDocument {
         cleaned = cleaned.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ".")))
         if cleaned.lowercased().hasSuffix(".pdf") { cleaned = String(cleaned.dropLast(4)).trimmingCharacters(in: .whitespaces) }
         cleaned = String(cleaned.prefix(100)).trimmingCharacters(in: .whitespaces)
-        return (cleaned.isEmpty ? "Neues Dokument" : cleaned) + ".pdf"
+        return (cleaned.isEmpty ? tr("Neues Dokument") : cleaned) + ".pdf"
     }
 
     /// Which pages of a PDF template go into a new document, in order (0-based): the chosen page `count` times, or

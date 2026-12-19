@@ -42,7 +42,7 @@ enum MirrorNames {
         var text = String(scalars).split(whereSeparator: \.isWhitespace).joined(separator: " ")
         while text.hasPrefix(".") { text.removeFirst() }
         text = text.trimmingCharacters(in: .whitespaces)
-        if text.isEmpty { text = "Ohne Namen" }
+        if text.isEmpty { text = tr("Ohne Namen") }
         return truncate(text, bytes: limit)
     }
 
@@ -194,7 +194,7 @@ final class FilesMirror: @unchecked Sendable {
         var notCloned: [String: Int64]?
     }
 
-    static let readme = """
+    static var readme: String { tr("""
     Hier zeigt PenPDF deine Dokumente, in den Ordnern deiner Bibliothek: das Original als „Name.pdf“, \
     die Kopie mit deinen Notizen als „Name (Notizen).pdf“, sobald sie einmal hochgeladen wurde.
 
@@ -205,7 +205,7 @@ final class FilesMirror: @unchecked Sendable {
     PDFs, die du in diesen Ordner legst, werden nicht importiert. Zum Importieren in PenPDF auf „+“ › „Aus Dateien importieren“ tippen, \
     das PDF auf die Bibliothek ziehen oder es über „Teilen“ an PenPDF schicken.
 
-    """
+    """) }
 
     let documents: URL
     let manifestURL: URL

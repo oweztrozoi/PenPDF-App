@@ -8,6 +8,7 @@ import UIKit
 //  sheet, importing stickers, and the full manager (StickerPickerView: packs, AI, renaming, deleting).
 
 struct StickerPopoverView: View {
+    @Environment(\.appLanguage) private var appLanguage
     /// Places the sticker picture at the URL; false if it could not be.
     let place: (URL) -> Bool
     /// The full manager (the old picker), after this popover has gone.
@@ -50,7 +51,7 @@ struct StickerPopoverView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if library.packs.isEmpty {
-                        Text("Noch keine Sticker. Importiere ein Paket (ZIP, WhatsApp-Sticker) oder einzelne Bilder über das Menü oben rechts.")
+                        Text(tr("Noch keine Sticker. Importiere ein Paket (ZIP, WhatsApp-Sticker) oder einzelne Bilder über das Menü oben rechts."))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     } else {
@@ -60,7 +61,7 @@ struct StickerPopoverView: View {
                 }
                 .padding(14)
             }
-            .navigationTitle("Sticker")
+            .navigationTitle(tr("Sticker"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar(showsClose: true) }
             .navigationDestination(for: String.self) { id in packPage(id) }
@@ -85,24 +86,24 @@ struct StickerPopoverView: View {
         if showsClose {
             ToolbarItem(placement: .topBarLeading) {
                 Button { dismiss() } label: { Image(systemName: "xmark") }
-                    .accessibilityLabel("Schließen")
+                    .accessibilityLabel(tr("Schließen"))
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Section {
-                    Button { leave { picture(.photos) } } label: { Label("Bild vom Gerät …", systemImage: "photo.badge.plus") }
-                    Button { leave { picture(.files) } } label: { Label("Bild aus Dateien …", systemImage: "folder") }
+                    Button { leave { picture(.photos) } } label: { Label(tr("Bild vom Gerät …"), systemImage: "photo.badge.plus") }
+                    Button { leave { picture(.files) } } label: { Label(tr("Bild aus Dateien …"), systemImage: "folder") }
                 }
                 Section {
-                    Button { importing = true } label: { Label("Sticker importieren …", systemImage: "square.and.arrow.down") }
+                    Button { importing = true } label: { Label(tr("Sticker importieren …"), systemImage: "square.and.arrow.down") }
                         .disabled(working)
-                    Button { leave(manage) } label: { Label("Alle Sticker verwalten …", systemImage: "square.grid.2x2") }
+                    Button { leave(manage) } label: { Label(tr("Alle Sticker verwalten …"), systemImage: "square.grid.2x2") }
                 }
             } label: {
                 if working { ProgressView() } else { Image(systemName: "ellipsis.circle") }
             }
-            .accessibilityLabel("Mehr")
+            .accessibilityLabel(tr("Mehr"))
         }
     }
 
@@ -113,7 +114,7 @@ struct StickerPopoverView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(row.title).font(.headline)
             if row.items.isEmpty {
-                Text("Halte einen Sticker gedrückt › „Zu Favoriten“, dann steht er hier.")
+                Text(tr("Halte einen Sticker gedrückt › „Zu Favoriten“, dann steht er hier."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
@@ -131,7 +132,7 @@ struct StickerPopoverView: View {
 
     private var sets: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Sets").font(.headline)
+            Text(tr("Sets")).font(.headline)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96, maximum: 140), spacing: 10)], spacing: 10) {
                 ForEach(library.packs) { pack in
                     NavigationLink(value: pack.id) { tile(pack) }
@@ -152,14 +153,14 @@ struct StickerPopoverView: View {
             }
             .frame(height: 56)
             .frame(maxWidth: .infinity)
-            Text(pack.name).font(.caption.weight(.semibold)).lineLimit(1).truncationMode(.middle)
+            Text(pack.title).font(.caption.weight(.semibold)).lineLimit(1).truncationMode(.middle)
             Text("\(pack.stickers.count)").font(.caption2).foregroundStyle(.secondary).monospacedDigit()
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.secondary.opacity(0.1)))
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(pack.name), \(pack.stickers.count) Sticker")
+        .accessibilityLabel("\(pack.title), \(StickerImportReport.stickers(pack.stickers.count))")
         .accessibilityAddTraits(.isButton)
     }
 
@@ -173,10 +174,10 @@ struct StickerPopoverView: View {
                 }
                 .padding(14)
             } else {
-                Text("Dieses Set ist leer.").foregroundStyle(.secondary).padding(14)
+                Text(tr("Dieses Set ist leer.")).foregroundStyle(.secondary).padding(14)
             }
         }
-        .navigationTitle(pack?.name ?? "Set")
+        .navigationTitle(pack?.name ?? tr("Set"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(showsClose: false) }
     }
@@ -191,7 +192,7 @@ struct StickerPopoverView: View {
                 UserDefaults.standard.set(StickerRecent.noting(item.id, in: recent), forKey: StickerRecent.key)
                 dismiss()
             } else {
-                message = "Der Sticker ließ sich hier nicht einfügen (Dokument schreibgeschützt oder höchstens \(ReaderStickerGeometry.maxPerSheet) Sticker je Seite)."
+                message = tr("Der Sticker ließ sich hier nicht einfügen (Dokument schreibgeschützt oder höchstens \(ReaderStickerGeometry.maxPerSheet) Sticker je Seite).")
             }
         } label: {
             StickerThumb(url: url, animation: animation)
@@ -212,12 +213,12 @@ struct StickerPopoverView: View {
                 UserDefaults.standard.set(favorites, forKey: StickerPicks.favoritesKey)
             } label: {
                 if favorites.contains(item.id) {
-                    Label("Aus Favoriten entfernen", systemImage: "star.slash")
+                    Label(tr("Aus Favoriten entfernen"), systemImage: "star.slash")
                 } else {
-                    Label("Zu Favoriten", systemImage: "star")
+                    Label(tr("Zu Favoriten"), systemImage: "star")
                 }
             }
-            Button { sizing = item } label: { Label("Größe auf dem Blatt …", systemImage: "arrow.up.left.and.arrow.down.right") }
+            Button { sizing = item } label: { Label(tr("Größe auf dem Blatt …"), systemImage: "arrow.up.left.and.arrow.down.right") }
         }
     }
 

@@ -90,32 +90,32 @@ enum DriveError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notSignedIn:
-            return "Du bist nicht bei Google angemeldet."
+            return tr("Du bist nicht bei Google angemeldet.")
         case .authExpired:
-            return "Die Google-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte melde dich erneut an."
+            return tr("Die Google-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte melde dich erneut an.")
         case .notFound:
-            return "Die Datei wurde in Google Drive nicht gefunden oder liegt im Papierkorb."
+            return tr("Die Datei wurde in Google Drive nicht gefunden oder liegt im Papierkorb.")
         case let .http(status, message, reason):
             let summary: String
             switch status {
-            case 400: summary = "Google Drive hat die Anfrage abgelehnt"
-            case 401: summary = "Die Google-Anmeldung ist ungültig"
-            case 403 where reason == "storageQuotaExceeded": summary = "Dein Speicher in Google Drive ist voll"
-            case 403 where Self.rateLimitReasons.contains(reason): summary = "Zu viele Anfragen an Google Drive, bitte versuche es später erneut"
-            case 403: summary = "Kein Zugriff auf Google Drive"
-            case 404: summary = "Nicht gefunden"
-            case 429: summary = "Zu viele Anfragen an Google Drive, bitte versuche es später erneut"
-            case 500...599: summary = "Google Drive ist vorübergehend nicht erreichbar"
-            default: summary = "Google Drive hat einen Fehler gemeldet"
+            case 400: summary = tr("Google Drive hat die Anfrage abgelehnt")
+            case 401: summary = tr("Die Google-Anmeldung ist ungültig")
+            case 403 where reason == "storageQuotaExceeded": summary = tr("Dein Speicher in Google Drive ist voll")
+            case 403 where Self.rateLimitReasons.contains(reason): summary = tr("Zu viele Anfragen an Google Drive, bitte versuche es später erneut")
+            case 403: summary = tr("Kein Zugriff auf Google Drive")
+            case 404: summary = tr("Nicht gefunden")
+            case 429: summary = tr("Zu viele Anfragen an Google Drive, bitte versuche es später erneut")
+            case 500...599: summary = tr("Google Drive ist vorübergehend nicht erreichbar")
+            default: summary = tr("Google Drive hat einen Fehler gemeldet")
             }
             let detail = message.trimmingCharacters(in: .whitespacesAndNewlines)
             return detail.isEmpty ? "\(summary) (HTTP \(status))." : "\(summary): \(detail) (HTTP \(status))"
         case let .network(error):
-            return "Keine Verbindung zu Google Drive: \(error.localizedDescription)"
+            return tr("Keine Verbindung zu Google Drive: \(error.localizedDescription)")
         case .cancelled:
-            return "Der Vorgang wurde abgebrochen."
+            return tr("Der Vorgang wurde abgebrochen.")
         case .invalidResponse:
-            return "Google hat eine unerwartete Antwort geschickt."
+            return tr("Google hat eine unerwartete Antwort geschickt.")
         }
     }
 }
@@ -294,8 +294,7 @@ final class GoogleAuth: @unchecked Sendable {
             await revoke(refreshToken)
             throw DriveError.http(
                 status: 403,
-                message: "Bei der Anmeldung wurde der Zugriff auf Google Drive nicht erlaubt. "
-                    + "Bitte melde dich erneut an und erlaube den Zugriff."
+                message: tr("Bei der Anmeldung wurde der Zugriff auf Google Drive nicht erlaubt. Bitte melde dich erneut an und erlaube den Zugriff.")
             )
         }
         let newTokens = GoogleTokens(

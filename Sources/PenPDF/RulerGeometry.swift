@@ -72,7 +72,7 @@ enum RulerGeometry {
     enum Kind: String, CaseIterable, Sendable {
         case ruler, triangle
 
-        var label: String { self == .ruler ? "Lineal" : "Geodreieck" }
+        var label: String { self == .ruler ? tr("Lineal") : tr("Geodreieck") }
 
         static func from(_ value: Any?) -> Kind { (value as? String).flatMap(Kind.init(rawValue:)) ?? .ruler }
     }

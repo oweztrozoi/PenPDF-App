@@ -231,6 +231,7 @@ enum ReaderBackgroundImageStore {
 /// On the light glow the last glow shown, under its veil, as the readers' backdrop shows it: a change of tab or of
 /// document cross-fades over the same colours instead of a blank ground.
 struct ReaderGround: View {
+    @Environment(\.appLanguage) private var appLanguage
     @Environment(\.colorScheme) private var scheme
     @AppStorage(ReaderBackground.Key.kind) private var kind = ReaderBackground.Kind.black.rawValue
     @AppStorage(ReaderBackground.Key.color) private var color = ReaderBackground.defaultColor

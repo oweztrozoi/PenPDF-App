@@ -5,37 +5,37 @@ import Foundation
 
 enum SettingsSummary {
     /// What a double tap with two or three fingers does in the reader, as the settings offer it.
-    static let tapActions: [(id: String, name: String)] = [
-        ("none", "Nichts"), ("undo", "Rückgängig"), ("redo", "Wiederholen"), ("eraser", "Radierer und zurück"),
-        ("ruler", "Lineal ein/aus"), ("screenshot", "Screenshot"), ("toolbar", "Stiftleiste ein/aus"),
-    ]
+    static var tapActions: [(id: String, name: String)] { [
+        ("none", tr("Nichts")), ("undo", tr("Rückgängig")), ("redo", tr("Wiederholen")), ("eraser", tr("Radierer und zurück")),
+        ("ruler", tr("Lineal ein/aus")), ("screenshot", tr("Screenshot")), ("toolbar", tr("Stiftleiste ein/aus")),
+    ] }
 
     /// Anything unknown does nothing in the reader.
-    static func tapName(_ id: String) -> String { tapActions.first { $0.id == id }?.name ?? "Nichts" }
+    static func tapName(_ id: String) -> String { tapActions.first { $0.id == id }?.name ?? tr("Nichts") }
 
     /// "name@gmail.com · zuletzt vor 3 Min.", "Nicht angemeldet". `lastSync` as the library words it.
     static func account(signedIn: Bool, email: String?, lastSync: String?) -> String {
-        guard signedIn else { return "Nicht angemeldet" }
-        let who = email.flatMap { $0.isEmpty ? nil : $0 } ?? "Angemeldet"
-        return "\(who) · \(lastSync.map { "zuletzt \($0)" } ?? "noch nicht synchronisiert")"
+        guard signedIn else { return tr("Nicht angemeldet") }
+        let who = email.flatMap { $0.isEmpty ? nil : $0 } ?? tr("Angemeldet")
+        return "\(who) · \(lastSync.map { tr("zuletzt \($0)") } ?? tr("noch nicht synchronisiert"))"
     }
 
     /// "2 Finger: Rückgängig · 3 Finger: Wiederholen · Handballen ignoriert".
     static func writing(twoFingers: String, threeFingers: String, palmRejection: Bool) -> String {
-        "2 Finger: \(tapName(twoFingers)) · 3 Finger: \(tapName(threeFingers)) · Handballen \(palmRejection ? "ignoriert" : "nicht ignoriert")"
+        tr("2 Finger: \(tapName(twoFingers)) · 3 Finger: \(tapName(threeFingers)) · Handballen \(palmRejection ? "ignoriert" : tr("nicht ignoriert"))")
     }
 
     /// "Papier 30 % wärmer · Hintergrund Leuchten · Leisten farbig".
     static func look(paperTint: Double, background: ReaderBackground.Kind, chromeTint: String) -> String {
         let strength = PaperTint.clamp(paperTint)
-        var parts = [strength == 0 ? "Papier weiß" : "Papier \(Int((strength * 100).rounded())) % wärmer"]
+        var parts = [strength == 0 ? tr("Papier weiß") : tr("Papier \(Int((strength * 100).rounded())) % wärmer")]
         switch background {
-        case .black: parts.append("Hintergrund Schwarz")
-        case .color: parts.append("Hintergrund Farbe")
-        case .image: parts.append("Hintergrund Bild")
-        case .glow: parts.append("Hintergrund Leuchten")
+        case .black: parts.append(tr("Hintergrund Schwarz"))
+        case .color: parts.append(tr("Hintergrund Farbe"))
+        case .image: parts.append(tr("Hintergrund Bild"))
+        case .glow: parts.append(tr("Hintergrund Leuchten"))
         }
-        if !chromeTint.isEmpty { parts.append("Leisten farbig") }
+        if !chromeTint.isEmpty { parts.append(tr("Leisten farbig")) }
         return parts.joined(separator: " · ")
     }
 
@@ -43,14 +43,14 @@ enum SettingsSummary {
     static func screenshot(target: String, crop: String) -> String {
         let cropName: String
         switch crop {
-        case "handwriting": cropName = "Handschrift"
-        case "page": cropName = "Ganze Seite"
-        default: cropName = "Bildschirm"
+        case "handwriting": cropName = tr("Handschrift")
+        case "page": cropName = tr("Ganze Seite")
+        default: cropName = tr("Bildschirm")
         }
         switch target {
-        case "clipboard": return "Zwischenablage"
-        case "drive": return "Google Drive · \(cropName)"
-        default: return "Zwischenablage und Drive · \(cropName)"
+        case "clipboard": return tr("Zwischenablage")
+        case "drive": return tr("Google Drive · \(cropName)")
+        default: return tr("Zwischenablage und Drive · \(cropName)")
         }
     }
 
@@ -62,24 +62,24 @@ enum SettingsSummary {
 
     /// "Review: Opus 5.5 · hoch, Transkription: Sonnet 5.5 · niedrig"; `transcription` nil when it is switched off.
     static func claude(hasKey: Bool, review: ClaudeChoice, transcription: ClaudeChoice?) -> String {
-        guard hasKey else { return "Kein API-Key" }
-        return "Review: \(choice(review)), Transkription: \(transcription.map(choice) ?? "aus")"
+        guard hasKey else { return tr("Kein API-Key") }
+        return tr("Review: \(choice(review)), Transkription: \(transcription.map(choice) ?? tr("aus"))")
     }
 
     /// "Ring · Pomodoro 25/5/15 min".
     static func timer(display: TimerSettings.Display, work: Int, shortBreak: Int, longBreak: Int) -> String {
         let shown: String
         switch display {
-        case .ring: shown = "Ring"
-        case .ringMinutes: shown = "Ring mit Minuten"
-        case .off: shown = "Keine Anzeige"
+        case .ring: shown = tr("Ring")
+        case .ringMinutes: shown = tr("Ring mit Minuten")
+        case .off: shown = tr("Keine Anzeige")
         }
-        return "\(shown) · Pomodoro \(work)/\(shortBreak)/\(longBreak) min"
+        return tr("\(shown) · Pomodoro \(work)/\(shortBreak)/\(longBreak) min")
     }
 
     /// "12 Dokumente · 3 im Papierkorb"; " · Drive-Ordner nicht abgeglichen" after a failed run of the folders in Drive.
     static func storage(documents: Int, trash: Int, driveProblem: Bool = false) -> String {
-        let count = documents == 1 ? "1 Dokument" : "\(documents) Dokumente"
-        return "\(count) · \(trash == 0 ? "Papierkorb leer" : "\(trash) im Papierkorb")" + (driveProblem ? " · Drive-Ordner nicht abgeglichen" : "")
+        let count = documents == 1 ? tr("1 Dokument") : tr("\(documents) Dokumente")
+        return "\(count) · \(trash == 0 ? tr("Papierkorb leer") : tr("\(trash) im Papierkorb"))" + (driveProblem ? tr(" · Drive-Ordner nicht abgeglichen") : "")
     }
 }

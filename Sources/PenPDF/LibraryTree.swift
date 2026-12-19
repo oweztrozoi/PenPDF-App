@@ -49,16 +49,16 @@ enum LibraryTree {
 
         var title: String {
             switch self {
-            case .lastOpened: return "Zuletzt geöffnet"
-            case .name: return "Name"
-            case .added: return "Hinzugefügt"
-            case .lastChanged: return "Zuletzt geändert"
+            case .lastOpened: return tr("Zuletzt geöffnet")
+            case .name: return tr("Name")
+            case .added: return tr("Hinzugefügt")
+            case .lastChanged: return tr("Zuletzt geändert")
             }
         }
     }
 
     /// The first step of the path bar, the top.
-    static let topName = "Bibliothek"
+    static var topName: String { tr("Bibliothek") }
 
     // MARK: Own folders
 
@@ -80,7 +80,7 @@ enum LibraryTree {
         case .myDrive: names = below
         case .sharedDrive:
             let name = (location.driveName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            names = [name.isEmpty ? "Geteilte Ablage" : name] + below
+            names = [name.isEmpty ? tr("Geteilte Ablage") : name] + below
         case .sharedWithMe: names = [DriveLocation.rootNames[.sharedWithMe]!] + below
         case .imported: names = [DriveLocation.rootNames[.imported]!]
         case .other: names = [DriveLocation.rootNames[.other]!] + below
@@ -102,7 +102,7 @@ enum LibraryTree {
         case .sharedDrive:
             let name = (location.driveName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             steps = [Component(key: "shared", name: DriveLocation.sharedDrivesName),
-                     Component(key: "drive:" + (location.driveID ?? ""), name: name.isEmpty ? "Geteilte Ablage" : name)]
+                     Component(key: "drive:" + (location.driveID ?? ""), name: name.isEmpty ? tr("Geteilte Ablage") : name)]
         }
         return steps + location.folders.map { Component(key: "f:" + $0.id, name: $0.name) }
     }
@@ -284,8 +284,8 @@ extension LibraryTree.Order {
 extension LibraryTree.Folder {
     /// "1 Dokument", "8 Dokumente · 2 Ordner", "Leer".
     var summary: String {
-        if documentCount == 0 && folderCount == 0 { return "Leer" }
-        let documents = documentCount == 1 ? "1 Dokument" : "\(documentCount) Dokumente"
-        return folderCount > 0 ? "\(documents) · \(folderCount) Ordner" : documents
+        if documentCount == 0 && folderCount == 0 { return tr("Leer") }
+        let documents = documentCount == 1 ? tr("1 Dokument") : tr("\(documentCount) Dokumente")
+        return folderCount == 0 ? documents : folderCount == 1 ? tr("\(documents) · 1 Ordner") : tr("\(documents) · \(folderCount) Ordner")
     }
 }

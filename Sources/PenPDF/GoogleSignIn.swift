@@ -76,7 +76,7 @@ final class GoogleSignInPresenter: NSObject, ASWebAuthenticationPresentationCont
         case couldNotStart
 
         var errorDescription: String? {
-            "Das Google-Anmeldefenster konnte nicht geöffnet werden."
+            tr("Das Google-Anmeldefenster konnte nicht geöffnet werden.")
         }
     }
 

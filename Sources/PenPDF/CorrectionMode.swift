@@ -26,6 +26,7 @@ enum CorrectionMetrics {
 }
 
 struct CorrectionModeView: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var session: CorrectionSession
     @ObservedObject var stage: CorrectionStage
     @ObservedObject var controller: ReaderController
@@ -37,7 +38,6 @@ struct CorrectionModeView: View {
     /// True while correcting: the reader screen shows its pen bar then.
     @Binding var penBar: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
     /// Examples whose correct lines have swept in (once each while the mode is open; again after a re-check gave
     /// new lines: revealKey).
     @State private var revealed: Set<String> = []
@@ -217,7 +217,7 @@ struct CorrectionModeView: View {
             }
             .buttonStyle(.plain)
             .background { GlassBackdrop(shape: Circle()) }
-            .accessibilityLabel("Korrekturmodus verlassen, später weiter")
+            .accessibilityLabel(tr("Korrekturmodus verlassen, später weiter"))
             if let example = session.example {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(example.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary).lineLimit(1)
@@ -235,13 +235,13 @@ struct CorrectionModeView: View {
                             .frame(width: CorrectionMetrics.bar, height: CorrectionMetrics.bar).contentShape(Rectangle())
                     }
                     .disabled(!controller.canUndo)
-                    .accessibilityLabel("Rückgängig")
+                    .accessibilityLabel(tr("Rückgängig"))
                     Button { controller.redo() } label: {
                         Image(systemName: "arrow.uturn.forward")
                             .frame(width: CorrectionMetrics.bar, height: CorrectionMetrics.bar).contentShape(Rectangle())
                     }
                     .disabled(!controller.canRedo)
-                    .accessibilityLabel("Wiederholen")
+                    .accessibilityLabel(tr("Wiederholen"))
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 16, weight: .semibold))
@@ -249,25 +249,26 @@ struct CorrectionModeView: View {
                 .padding(.horizontal, 4)
                 .background { GlassBackdrop(shape: Capsule()) }
                 if controller.splitMode {
-                    Text("An der Stelle ansetzen und nach unten ziehen").font(.footnote.weight(.medium)).foregroundStyle(Color.primary)
+                    Text(tr("An der Stelle ansetzen und nach unten ziehen")).font(.footnote.weight(.medium)).foregroundStyle(Color.primary)
                         .padding(.horizontal, CorrectionMetrics.gap)
                         .frame(height: CorrectionMetrics.bar)
                         .background { GlassBackdrop(shape: Capsule()) }
                 }
                 Button { controller.splitMode.toggle() } label: {
-                    Label(controller.splitMode ? "Abbrechen" : "Platz schaffen", systemImage: "arrow.up.and.down")
+                    Label(controller.splitMode ? tr("Abbrechen") : tr("Platz schaffen"), systemImage: "arrow.up.and.down")
                 }
                 .buttonStyle(CorrectionButtonStyle(kind: .glass, height: CorrectionMetrics.bar, fill: false))
-                // Over the page, not over a card: when light on the bars' glass, so its dark label reads on any page.
-                .background { if scheme != .dark { GlassBackdrop(shape: Capsule()) } }
+                // Over the page, not over a card: on the bars' glass, light or dark, so its label reads on any page (the
+                // page stays light when the iPad is dark).
+                .background { GlassBackdrop(shape: Capsule()) }
                 Button {
                     controller.splitMode = false
                     session.finishCorrecting()
                 } label: {
-                    Label("Fertig", systemImage: "checkmark")
+                    Label(tr("Fertig"), systemImage: "checkmark")
                 }
                 .buttonStyle(CorrectionButtonStyle(kind: .primary, height: CorrectionMetrics.bar, fill: false))
-                .accessibilityLabel("Verbessern fertig, zurück zur Erklärung")
+                .accessibilityLabel(tr("Verbessern fertig, zurück zur Erklärung"))
             }
         }
         .padding(.horizontal, ChromeMetrics.margin + safeInsets.left)
@@ -294,15 +295,15 @@ struct CorrectionModeView: View {
             }
             if layout.hiddenAfter > 0 { more(layout.hiddenAfter) }
             if !grouped {
-                Text("\(number) von \(total)").font(.caption2.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7))
+                Text(tr("\(number) von \(total)")).font(.caption2.weight(.medium)).foregroundStyle(Color.primary.opacity(0.7))
                     .padding(.leading, 4)
             }
         }
         .fixedSize()
         .animation(.easeInOut(duration: 0.2), value: session.index)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(grouped ? "Aufgabe \(number) von \(total), Schritt \(step) von \(current?.count ?? 1)"
-                                    : "Beispiel \(number) von \(total)")
+        .accessibilityLabel(grouped ? tr("Aufgabe \(number) von \(total), Schritt \(step) von \(current?.count ?? 1)")
+                                    : tr("Beispiel \(number) von \(total)"))
     }
 
     private func more(_ count: Int) -> some View {
@@ -372,7 +373,7 @@ struct CorrectionModeView: View {
                     withAnimation(.spring) { dragDown = 0 }
                 })
             .position(x: frame.midX, y: frame.midY)
-            .accessibilityAction(named: "Später weiter", leave)
+            .accessibilityAction(named: tr("Später weiter"), leave)
     }
 
     // MARK: The end
@@ -381,12 +382,12 @@ struct CorrectionModeView: View {
         let summary = session.summary
         let toFix = session.set.examples.filter { !$0.isCorrect }
         return VStack(alignment: .leading, spacing: CorrectionMetrics.inset) {
-            Text(summary.toFix == 0 ? "Alles richtig" : "Geschafft – durchgeklickt")
+            Text(summary.toFix == 0 ? tr("Alles richtig") : tr("Geschafft – durchgeklickt"))
                 .font(.system(.largeTitle, design: .rounded).weight(.bold)).foregroundStyle(Color.primary)
             HStack(spacing: CorrectionMetrics.gap) {
-                stat("\(summary.examples)", summary.examples == 1 ? "Beispiel" : "Beispiele", Color.primary)
-                stat("\(summary.correct)", "richtig", .green)
-                stat("\(summary.toFix)", "zu verbessern", summary.toFix == 0 ? Color.primary.opacity(0.5) : .orange)
+                stat("\(summary.examples)", summary.examples == 1 ? tr("Beispiel") : tr("Beispiele"), Color.primary)
+                stat("\(summary.correct)", tr("richtig"), .green)
+                stat("\(summary.toFix)", tr("zu verbessern"), summary.toFix == 0 ? Color.primary.opacity(0.5) : .orange)
             }
             if !toFix.isEmpty {
                 ScrollView {
@@ -397,14 +398,14 @@ struct CorrectionModeView: View {
                                     Text(example.title).font(.headline).foregroundStyle(Color.primary)
                                     let open = example.allFindings.filter { $0.isError && $0.status == .open }.count
                                     let done = example.allFindings.filter { $0.status == .improved }.count
-                                    Text(done > 0 ? "\(done) verbessert, \(open) offen" : "\(open) Fehler")
+                                    Text(done > 0 ? tr("\(done) verbessert, \(open) offen") : open == 1 ? tr("1 Fehler") : tr("\(open) Fehler"))
                                         .font(.subheadline).foregroundStyle(Color.primary.opacity(0.7))
                                 }
                                 Spacer(minLength: 0)
                                 Button {
                                     session.show(example: example.id)
                                     session.correct(example: example.id, finding: nil)
-                                } label: { Label("Verbessern", systemImage: "pencil.tip") }
+                                } label: { Label(tr("Verbessern"), systemImage: "pencil.tip") }
                                 .buttonStyle(CorrectionButtonStyle(kind: .glass, height: CorrectionMetrics.bar, fill: false))
                             }
                             .padding(CorrectionMetrics.gap)
@@ -419,23 +420,23 @@ struct CorrectionModeView: View {
                     // "KI-Wege" (AIRoutes): with one way left, the main button takes it and the other goes.
                     let routes = AIRoutes.current
                     Button { recheck(routes.offersAPI) } label: {
-                        Label(session.checking ? "Claude prüft …" : "Korrektur prüfen lassen", systemImage: "checkmark.seal")
+                        Label(session.checking ? tr("Claude prüft …") : tr("Korrektur prüfen lassen"), systemImage: "checkmark.seal")
                     }
                     .buttonStyle(CorrectionButtonStyle(kind: .primary))
                     .disabled(session.checking)
                     HStack(spacing: CorrectionMetrics.gap) {
                         if !routes.single {
-                            Button { recheck(false) } label: { Label("Per Copy-and-paste", systemImage: "doc.on.clipboard") }
+                            Button { recheck(false) } label: { Label(tr("Per Copy-and-paste"), systemImage: "doc.on.clipboard") }
                         }
                         if let pasteAnswer {
-                            Button(action: pasteAnswer) { Label("Antwort einsetzen", systemImage: "arrow.down.doc") }
+                            Button(action: pasteAnswer) { Label(tr("Antwort einsetzen"), systemImage: "arrow.down.doc") }
                         }
                     }
                     .buttonStyle(CorrectionButtonStyle(kind: .glass))
                 }
                 HStack(spacing: CorrectionMetrics.gap) {
-                    Button { session.go(to: 0) } label: { Label("Erklärungen noch einmal", systemImage: "arrow.counterclockwise") }
-                    Button(action: leave) { Label("Schließen", systemImage: "xmark") }
+                    Button { session.go(to: 0) } label: { Label(tr("Erklärungen noch einmal"), systemImage: "arrow.counterclockwise") }
+                    Button(action: leave) { Label(tr("Schließen"), systemImage: "xmark") }
                 }
                 .buttonStyle(CorrectionButtonStyle(kind: .glass))
             }
@@ -480,6 +481,7 @@ private struct RegionFrame: Identifiable {
 
 /// A correct line: a soft green bar at its left and a check at its right that sweep in, a glow that fades.
 private struct OkLine: View {
+    @Environment(\.appLanguage) private var appLanguage
     let frame: CGRect
     let glow: Bool
     let delay: Double
@@ -530,6 +532,7 @@ private struct OkLine: View {
 
 /// An open finding that is not in focus: a small numbered dot at its line.
 private struct FindingDot: View {
+    @Environment(\.appLanguage) private var appLanguage
     let number: Int
     let color: Color
 
@@ -583,6 +586,7 @@ struct CorrectionButtonStyle: ButtonStyle {
 
 /// The explanation card's content.
 private struct CorrectionCardView: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var session: CorrectionSession
     /// The card's width.
     let width: CGFloat
@@ -612,17 +616,17 @@ private struct CorrectionCardView: View {
         case let .intro(id):
             if let example = session.set.example(id) {
                 chapter(example.title, nil)
-                Text("Überblick").font(.system(.title, design: .rounded).weight(.bold))
+                Text(tr("Überblick")).font(.system(.title, design: .rounded).weight(.bold))
                 if !example.summary.isEmpty { MathRichText(text: example.summary, size: bodySize).font(.title3) }
                 CorrectionSketchCard(sketch: example.sketch, region: example.region, controller: controller)
                 let open = example.allFindings.filter { $0.status != .fixed }
-                Text(open.count == 1 ? "1 Stelle zum Anschauen" : "\(open.count) Stellen zum Anschauen")
+                Text(open.count == 1 ? tr("1 Stelle zum Anschauen") : tr("\(open.count) Stellen zum Anschauen"))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary.opacity(0.7))
             }
         case let .allCorrect(id):
             if let example = session.set.example(id) {
                 chapter(example.title, nil)
-                Label("Alles richtig", systemImage: "checkmark.seal.fill")
+                Label(tr("Alles richtig"), systemImage: "checkmark.seal.fill")
                     .font(.system(.largeTitle, design: .rounded).weight(.bold)).foregroundStyle(.green)
                 if !example.summary.isEmpty { MathRichText(text: example.summary, size: bodySize).font(.title3) }
                 CorrectionSketchCard(sketch: example.sketch, region: example.region, controller: controller)
@@ -631,8 +635,8 @@ private struct CorrectionCardView: View {
             if let example = session.example, let finding = session.finding {
                 chapter(example.title, example.section(of: finding.id)?.title)
                 HStack(spacing: CorrectionMetrics.small) {
-                    badge(finding.isError ? "Fehler" : "Hinweis", finding.isError ? .red : .orange)
-                    if finding.status == .improved { badge("verbessert", .green) }
+                    badge(finding.isError ? tr("Fehler") : tr("Hinweis"), finding.isError ? .red : .orange)
+                    if finding.status == .improved { badge(tr("verbessert"), .green) }
                 }
                 Text(CorrectionMath.plainText(finding.headline)).font(.system(.title, design: .rounded).weight(.bold))
                 if case let .article(step) = session.phase {
@@ -706,7 +710,7 @@ private struct CorrectionCardView: View {
     }
 
     private var back: some View {
-        Button { session.back() } label: { Label("Zurück", systemImage: "chevron.left") }
+        Button { session.back() } label: { Label(tr("Zurück"), systemImage: "chevron.left") }
             .buttonStyle(CorrectionButtonStyle(kind: .glass))
             .disabled(session.index == 0)
     }
@@ -714,14 +718,14 @@ private struct CorrectionCardView: View {
     @ViewBuilder
     private var actions: some View {
         if case .article = session.phase {
-            Button { session.phase = .card } label: { Label("Schließen", systemImage: "xmark") }
+            Button { session.phase = .card } label: { Label(tr("Schließen"), systemImage: "xmark") }
         } else {
             if let finding = session.finding, !finding.steps.isEmpty {
-                Button { session.openArticle() } label: { Label("Erklärung", systemImage: "lightbulb") }
+                Button { session.openArticle() } label: { Label(tr("Erklärung"), systemImage: "lightbulb") }
             }
             if let example = session.example, !example.isCorrect || session.finding != nil {
                 Button { session.correct(example: example.id, finding: session.finding?.id) } label: {
-                    Label("Jetzt verbessern", systemImage: "pencil.tip")
+                    Label(tr("Jetzt verbessern"), systemImage: "pencil.tip")
                 }
             }
         }
@@ -731,11 +735,11 @@ private struct CorrectionCardView: View {
     private var forward: some View {
         if case let .article(step) = session.phase, let finding = session.finding {
             Button { session.nextStep() } label: {
-                Label(step + 1 < finding.steps.count ? "Weiter" : "Fertig", systemImage: "chevron.down")
+                Label(step + 1 < finding.steps.count ? tr("Weiter") : tr("Fertig"), systemImage: "chevron.down")
             }
             .buttonStyle(CorrectionButtonStyle(kind: .primary))
         } else {
-            Button { session.next() } label: { Label("Weiter", systemImage: "chevron.right") }
+            Button { session.next() } label: { Label(tr("Weiter"), systemImage: "chevron.right") }
                 .buttonStyle(CorrectionButtonStyle(kind: .primary))
         }
     }
@@ -864,6 +868,7 @@ final class CorrectionBlurView: UIView {
 /// Glass for the mode's card: Liquid Glass on iOS 26, else a material. Dark enough for white type when dark; when
 /// light the reader's light glass (GlassBackdrop's) for dark type.
 struct CorrectionGlass<S: Shape>: View {
+    @Environment(\.appLanguage) private var appLanguage
     let shape: S
     @Environment(\.colorScheme) private var scheme
 

@@ -60,19 +60,19 @@ enum PDFExport {
         var errorDescription: String? {
             switch self {
             case .unreadable:
-                return "Die PDF-Datei konnte nicht gelesen werden."
+                return tr("Die PDF-Datei konnte nicht gelesen werden.")
             case .locked:
-                return "Die PDF-Datei ist mit einem Passwort geschützt und kann nicht exportiert werden."
+                return tr("Die PDF-Datei ist mit einem Passwort geschützt und kann nicht exportiert werden.")
             case .notesUnreadable:
-                return "Die Notizen zu dieser PDF-Datei konnten nicht gelesen werden."
+                return tr("Die Notizen zu dieser PDF-Datei konnten nicht gelesen werden.")
             case .cannotWrite:
-                return "Die PDF-Datei mit den Notizen konnte nicht gespeichert werden."
+                return tr("Die PDF-Datei mit den Notizen konnte nicht gespeichert werden.")
             case .snapshotInvalid:
-                return "Die gespeicherten Notizen sind beschädigt oder passen nicht zu dieser PDF-Datei."
+                return tr("Die gespeicherten Notizen sind beschädigt oder passen nicht zu dieser PDF-Datei.")
             case .notesExist:
-                return "Zu diesem Dokument gibt es schon Notizen; sie werden nicht überschrieben."
+                return tr("Zu diesem Dokument gibt es schon Notizen; sie werden nicht überschrieben.")
             case .cancelled:
-                return "Der Export wurde abgebrochen."
+                return tr("Der Export wurde abgebrochen.")
             }
         }
     }

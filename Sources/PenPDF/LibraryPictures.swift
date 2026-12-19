@@ -102,6 +102,7 @@ enum LibraryPictures {
 
 /// A document's picture (its tile's thumb.png), letterboxed; a page symbol until it is there.
 struct LibraryThumbnail: View {
+    @Environment(\.appLanguage) private var appLanguage
     let url: URL
     /// The longer side in points, as shown.
     let points: CGFloat
@@ -141,6 +142,7 @@ struct LibraryThumbnail: View {
 /// The page the reader opens on, for a card of "Weitermachen": drawn anew when the page or the notes changed; until
 /// then, and when it cannot be drawn, the document's tile picture.
 struct LibraryPagePicture: View {
+    @Environment(\.appLanguage) private var appLanguage
     let doc: Doc
     let files: DocFiles
     let points: CGFloat

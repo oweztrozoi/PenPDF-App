@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// `readerChrome()` sets). A layer of its own that takes no touches: glass applied to the button itself lets taps
 /// fall through.
 struct GlassBackdrop<S: Shape>: View {
+    @Environment(\.appLanguage) private var appLanguage
     let shape: S
     /// The colour chosen in the settings ("#RRGGBB", with an opacity "#RRGGBBAA"); empty for the usual glass.
     @AppStorage(ConfigStore.Key.chromeTint) private var chosen = ""
@@ -42,6 +43,7 @@ struct GlassBackdrop<S: Shape>: View {
 /// them. Symbols drawn in `.primary` then contrast with the glass. Without a chosen colour it is the iPad's, so the
 /// bars' menus look like every other menu of the app.
 private struct ReaderChromeScheme: ViewModifier {
+    @Environment(\.appLanguage) private var appLanguage
     @Environment(\.colorScheme) private var system
     @AppStorage(ConfigStore.Key.chromeTint) private var chosen = ""
 
@@ -125,6 +127,7 @@ enum ChromeMetrics {
 
 /// The reader with its tabs: one document is shown, the others stay a tap away.
 struct ReaderTabs: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var library: Library
     @State private var current: UUID
     /// The side the document shown came in from: 1 from the right, -1 from the left, 0 not at all.
@@ -152,6 +155,7 @@ struct ReaderTabs: View {
 
 /// One document, edge to edge on black, with round glass buttons floating above it.
 struct ReaderScreen: View {
+    @Environment(\.appLanguage) private var appLanguage
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
@@ -429,16 +433,16 @@ struct ReaderScreen: View {
                     .allowsHitTesting(false)
             } else if let text = unmatchedAnswer {
                 HStack(spacing: 12) {
-                    Text("In der Zwischenablage liegt ein Text ohne den Code der Anfrage.")
+                    Text(tr("In der Zwischenablage liegt ein Text ohne den Code der Anfrage."))
                         .font(.footnote.weight(.medium)).foregroundStyle(.primary)
-                    Button("Trotzdem einsetzen") {
+                    Button(tr("Trotzdem einsetzen")) {
                         unmatchedAnswer = nil
                         takeChatAnswer(text)
                     }
                     .font(.footnote.weight(.semibold))
                     Button { unmatchedAnswer = nil } label: { Image(systemName: "xmark").font(.footnote.weight(.bold)) }
                         .foregroundStyle(Color.primary.opacity(0.8))
-                        .accessibilityLabel("Hinweis schließen")
+                        .accessibilityLabel(tr("Hinweis schließen"))
                 }
                 .padding(.horizontal, 16).padding(.vertical, 11)
                 .background { GlassBackdrop(shape: Capsule()) }
@@ -515,22 +519,22 @@ struct ReaderScreen: View {
             ReaderBarCustomizeView()
         }
         .modifier(TimerSwitchConfirmation(timer: exam))
-        .alert("Prüfungs-Timer", isPresented: $askTimerMinutes) {
-            TextField("Minuten", text: $timerMinutes).keyboardType(.numberPad)
-            Button("Starten") { exam.begin(minutes: Int(timerMinutes.trimmingCharacters(in: .whitespaces)) ?? 0) }
-            Button("Abbrechen", role: .cancel) {}
+        .alert(tr("Prüfungs-Timer"), isPresented: $askTimerMinutes) {
+            TextField(tr("Minuten"), text: $timerMinutes).keyboardType(.numberPad)
+            Button(tr("Starten")) { exam.begin(minutes: Int(timerMinutes.trimmingCharacters(in: .whitespaces)) ?? 0) }
+            Button(tr("Abbrechen"), role: .cancel) {}
         } message: {
-            Text(exam.mode == .pomodoro ? "Dauer in Minuten. Der laufende Pomodoro wird beendet." : "Dauer in Minuten")
+            Text(exam.mode == .pomodoro ? tr("Dauer in Minuten. Der laufende Pomodoro wird beendet.") : tr("Dauer in Minuten"))
         }
-        .alert("Kein Claude API-Key eingestellt", isPresented: $missingKey) {
-            Button("Einstellungen") { showSettings = true }
+        .alert(tr("Kein Claude API-Key eingestellt"), isPresented: $missingKey) {
+            Button(tr("Einstellungen")) { showSettings = true }
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Kein Claude API-Key eingestellt – Einstellungen → Claude API-Key. Das Bild wurde trotzdem hochgeladen.")
+            Text(tr("Kein Claude API-Key eingestellt – Einstellungen → Claude API-Key. Das Bild wurde trotzdem hochgeladen."))
         }
-        .alert("Review nicht möglich", isPresented: Binding(get: { reviewError != nil }, set: { if !$0 { reviewError = nil } })) {
+        .alert(tr("Review nicht möglich"), isPresented: Binding(get: { reviewError != nil }, set: { if !$0 { reviewError = nil } })) {
             if let request = fullRequestFor {
-                Button("Vollständige Anfrage kopieren") {
+                Button(tr("Vollständige Anfrage kopieren")) {
                     fullRequestFor = nil
                     copyFullRequest(for: request)
                 }
@@ -570,13 +574,13 @@ struct ReaderScreen: View {
     private var hints: some View {
         VStack(spacing: 10) {
             if controller.splitMode {
-                hint("An der Trennstelle ansetzen und nach unten ziehen") { controller.splitMode = false }
+                hint(tr("An der Trennstelle ansetzen und nach unten ziehen")) { controller.splitMode = false }
             } else if controller.breakMode {
-                hint("Auf die Stelle tippen, an der das Blatt getrennt werden soll. Halten und ziehen zeigt die Linie.") { controller.breakMode = false }
+                hint(tr("Auf die Stelle tippen, an der das Blatt getrennt werden soll. Halten und ziehen zeigt die Linie.")) { controller.breakMode = false }
             } else if controller.stickerEditing {
                 HStack(spacing: 12) {
-                    Text("Sticker bearbeiten – antippen, ziehen, Ecke für die Größe").font(.footnote.weight(.medium)).foregroundStyle(.primary)
-                    Button("Fertig") { controller.stickerEditing = false }.font(.footnote.weight(.semibold))
+                    Text(tr("Sticker bearbeiten – antippen, ziehen, Ecke für die Größe")).font(.footnote.weight(.medium)).foregroundStyle(.primary)
+                    Button(tr("Fertig")) { controller.stickerEditing = false }.font(.footnote.weight(.semibold))
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .background { GlassBackdrop(shape: Capsule()) }
@@ -584,7 +588,7 @@ struct ReaderScreen: View {
             } else if reviewing {
                 HStack(spacing: 10) {
                     ProgressView().tint(.primary)
-                    Text("Claude prüft … das kann ein paar Minuten dauern")
+                    Text(tr("Claude prüft … das kann ein paar Minuten dauern"))
                         .font(.footnote.weight(.medium)).foregroundStyle(.primary)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
@@ -601,7 +605,7 @@ struct ReaderScreen: View {
     private func hint(_ text: String, cancel: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
             Text(text).font(.footnote.weight(.medium)).foregroundStyle(.primary)
-            Button("Abbrechen", action: cancel).font(.footnote.weight(.semibold))
+            Button(tr("Abbrechen"), action: cancel).font(.footnote.weight(.semibold))
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background { GlassBackdrop(shape: Capsule()) }
@@ -718,7 +722,7 @@ struct ReaderScreen: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Sync")
+            .accessibilityLabel(tr("Sync"))
         case .screenshot:
             Button(action: screenshot) {
                 ZStack {
@@ -736,7 +740,7 @@ struct ReaderScreen: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Screenshot kopieren")
+            .accessibilityLabel(tr("Screenshot kopieren"))
         case .timer:
             Menu {
                 TimerMenuItems(timer: exam) { timerMinutes = ""; askTimerMinutes = true }
@@ -747,7 +751,7 @@ struct ReaderScreen: View {
             .accessibilityLabel(action.title)
         case .repeatTemplate:
             if let last = TemplateStore.lastPageSpec {
-                bar(action.icon, label: "Noch eine Seite „\(last.name)“", primary: primary) { run(action) }
+                bar(action.icon, label: tr("Noch eine Seite „\(last.name)“"), primary: primary) { run(action) }
             }
         case .stickers:
             bar(action.icon, label: menuTitle(action), primary: primary) { run(action) }
@@ -825,7 +829,7 @@ struct ReaderScreen: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Zurück")
+        .accessibilityLabel(tr("Zurück"))
     }
 
     /// The open documents beside the back button: tap to switch, the cross closes the one shown.
@@ -855,7 +859,7 @@ struct ReaderScreen: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Tab schließen")
+                        .accessibilityLabel(tr("Tab schließen"))
                     }
                     .padding(.leading, 12)
                     .background {
@@ -931,7 +935,7 @@ struct ReaderScreen: View {
         }
         .menuOrder(.fixed)
         .disabled(reviewing)
-        .accessibilityLabel(openCorrection ? "Review von Claude, Korrektur offen" : "Review von Claude")
+        .accessibilityLabel(openCorrection ? tr("Review von Claude, Korrektur offen") : tr("Review von Claude"))
     }
 
     /// The review's entries: by the API and through a chat as "KI-Wege" allows (an answer waited for can always be put
@@ -940,37 +944,37 @@ struct ReaderScreen: View {
     private var reviewMenuContent: some View {
         let routes = aiRoutes
         if routes.offersAPI {
-            Section("Von Claude prüfen lassen") {
-                Button { review(.visible) } label: { Label("Sichtbaren Ausschnitt", systemImage: "viewfinder") }
-                Button { review(.document) } label: { Label("Ganzes Dokument", systemImage: "doc.on.doc") }
+            Section(tr("Von Claude prüfen lassen")) {
+                Button { review(.visible) } label: { Label(tr("Sichtbaren Ausschnitt"), systemImage: "viewfinder") }
+                Button { review(.document) } label: { Label(tr("Ganzes Dokument"), systemImage: "doc.on.doc") }
             }
         }
         if routes.offersChat || chatWaiting != nil {
-            Section(routes.offersAPI ? "Ohne API-Key: über den Claude-Chat" : "Über den Claude-Chat") {
+            Section(routes.offersAPI ? tr("Ohne API-Key: über den Claude-Chat") : tr("Über den Claude-Chat")) {
                 if routes.offersChat {
-                    Button { copyChatImage(.visible) } label: { Label("Korrektur per Copy-and-paste: Ausschnitt", systemImage: "photo.on.rectangle") }
-                    Button { copyChatImage(.document) } label: { Label("Korrektur per Copy-and-paste: Dokument", systemImage: "photo.stack") }
+                    Button { copyChatImage(.visible) } label: { Label(tr("Korrektur per Copy-and-paste: Ausschnitt"), systemImage: "photo.on.rectangle") }
+                    Button { copyChatImage(.document) } label: { Label(tr("Korrektur per Copy-and-paste: Dokument"), systemImage: "photo.stack") }
                 }
-                Button(action: pasteChatAnswer) { Label("Antwort einsetzen", systemImage: "doc.on.clipboard") }
+                Button(action: pasteChatAnswer) { Label(tr("Antwort einsetzen"), systemImage: "doc.on.clipboard") }
                     .disabled(chatWaiting == nil)
             }
         }
         if openCorrection {
             Section {
-                Button(action: openCorrectionMode) { Label("Korrektur fortsetzen", systemImage: "play.circle") }
+                Button(action: openCorrectionMode) { Label(tr("Korrektur fortsetzen"), systemImage: "play.circle") }
             }
         }
         Section {
             Button { showPrompt = true } label: {
-                Label((doc?.reviewInstructions.isEmpty ?? true) ? "Prompt für dieses Dokument" : "Prompt für dieses Dokument (aktiv)",
+                Label((doc?.reviewInstructions.isEmpty ?? true) ? tr("Prompt für dieses Dokument") : tr("Prompt für dieses Dokument (aktiv)"),
                       systemImage: "slider.horizontal.3")
             }
         }
         Section {
-            Toggle(isOn: $controller.reviewVisible) { Label("Korrekturen im Dokument anzeigen", systemImage: "eye") }
+            Toggle(isOn: $controller.reviewVisible) { Label(tr("Korrekturen im Dokument anzeigen"), systemImage: "eye") }
                 .disabled(!controller.hasReviewMarks)
-            Button { showFeedback = true } label: { Label("Feedback ansehen", systemImage: "text.bubble") }
-            Button(action: copyEverything) { Label("PDF mit Korrekturen und Feedback kopieren", systemImage: "doc.on.doc") }
+            Button { showFeedback = true } label: { Label(tr("Feedback ansehen"), systemImage: "text.bubble") }
+            Button(action: copyEverything) { Label(tr("PDF mit Korrekturen und Feedback kopieren"), systemImage: "doc.on.doc") }
             if controller.hasReviewMarks || ReviewHistory.exists(in: library.files(for: docID).dir) {
                 // Everything of the reviews goes: the marks on the sheets, the saved feedback texts with their
                 // corrections to walk through, and an answer still waited for.
@@ -984,7 +988,7 @@ struct ReaderScreen: View {
                     correction = nil
                     openCorrection = false
                     model.markChanged(docID)
-                } label: { Label("Korrekturen und Feedback löschen", systemImage: "eraser") }
+                } label: { Label(tr("Korrekturen und Feedback löschen"), systemImage: "eraser") }
             }
         }
     }
@@ -1014,7 +1018,7 @@ struct ReaderScreen: View {
             barIcon("ellipsis", primary: false)
         }
         .menuOrder(.fixed)
-        .accessibilityLabel("Mehr")
+        .accessibilityLabel(tr("Mehr"))
         // "Sticker …" from this menu (or with its button not in the bar): the popover hangs here.
         .popover(isPresented: stickerPopoverShown(.more), arrowEdge: stickerArrowEdge) { stickerPopoverContent }
     }
@@ -1054,17 +1058,17 @@ struct ReaderScreen: View {
                     Label(mode.title, systemImage: mode == .book ? "book" : "scroll").tag(mode)
                 }
             } label: {
-                Label("Ansicht", systemImage: "book")
+                Label(tr("Ansicht"), systemImage: "book")
             }
             .pickerStyle(.menu)
         case .fingerDraws:
-            Toggle(isOn: $controller.fingerDraws) { Label("Mit dem Finger zeichnen", systemImage: "hand.draw") }
+            Toggle(isOn: $controller.fingerDraws) { Label(tr("Mit dem Finger zeichnen"), systemImage: "hand.draw") }
         case .toolBarToggle:
-            Toggle(isOn: $showToolBar) { Label("Stiftleiste zeigen", systemImage: "pencil.tip.crop.circle") }
+            Toggle(isOn: $showToolBar) { Label(tr("Stiftleiste zeigen"), systemImage: "pencil.tip.crop.circle") }
         case .applePicker:
-            Toggle(isOn: $controller.toolPickerVisible) { Label("Stiftleiste von Apple", systemImage: "applepencil") }
+            Toggle(isOn: $controller.toolPickerVisible) { Label(tr("Stiftleiste von Apple"), systemImage: "applepencil") }
         case .ruler:
-            Toggle(isOn: $controller.rulerActive) { Label("Lineal", systemImage: "ruler") }
+            Toggle(isOn: $controller.rulerActive) { Label(tr("Lineal"), systemImage: "ruler") }
         case .undo:
             Button { run(action) } label: { Label(action.title, systemImage: action.icon) }.disabled(!controller.canUndo)
         case .redo:
@@ -1083,11 +1087,11 @@ struct ReaderScreen: View {
     /// What an entry says where it depends on the moment.
     private func menuTitle(_ action: ReaderAction) -> String {
         switch action {
-        case .repeatTemplate: return TemplateStore.lastPageSpec.map { "Noch eine Seite „\($0.name)“" } ?? action.title
-        case .stickerEdit: return controller.stickerEditing ? "Sticker bearbeiten beenden" : "Sticker bearbeiten"
-        case .viewMode: return controller.bookMode ? "Ansicht: Buch" : "Ansicht: Scrollen"
-        case .pages: return controller.pageCount > 0 ? "Seiten (\(controller.currentPage + 1) von \(controller.pageCount))" : "Seiten"
-        case .screenshot: return "Screenshot kopieren"
+        case .repeatTemplate: return TemplateStore.lastPageSpec.map { tr("Noch eine Seite „\($0.name)“") } ?? action.title
+        case .stickerEdit: return controller.stickerEditing ? tr("Sticker bearbeiten beenden") : tr("Sticker bearbeiten")
+        case .viewMode: return controller.bookMode ? tr("Ansicht: Buch") : tr("Ansicht: Scrollen")
+        case .pages: return controller.pageCount > 0 ? tr("Seiten (\(controller.currentPage + 1) von \(controller.pageCount))") : tr("Seiten")
+        case .screenshot: return tr("Screenshot kopieren")
         default: return action.title
         }
     }
@@ -1115,14 +1119,14 @@ struct ReaderScreen: View {
         case .splitSpace: controller.splitMode = true
         case .blankPage:
             controller.addBlankPage(after: nil)
-            show("Leere Seite eingefügt")
+            show(tr("Leere Seite eingefügt"))
         case .templatePage: showTemplates = true
         case .scanPages: scanInsert = .camera
         case .photoPages: scanInsert = .photos
         case .repeatTemplate:
             if let last = TemplateStore.lastPageSpec {
                 controller.addTemplatePage(after: nil, spec: last, matchFormat: UserDefaults.standard.bool(forKey: TemplateStore.matchFormatKey))
-                show("„\(last.name)“ eingefügt")
+                show(tr("„\(last.name)“ eingefügt"))
             }
         case .breakPage: controller.breakMode = true
         case .stickers: stickerPopover = stickerButtons > 0 ? .button : .more
@@ -1155,7 +1159,7 @@ struct ReaderScreen: View {
                      forKey: ReaderViewMode.documentsKey)
         guard controller.bookMode != (mode == .book) else { return }
         controller.bookMode = mode == .book
-        show(mode == .book ? "Buch-Ansicht: Wischen oder Tippen am Rand blättert" : "Scroll-Ansicht")
+        show(mode == .book ? tr("Buch-Ansicht: Wischen oder Tippen am Rand blättert") : tr("Scroll-Ansicht"))
     }
 
     /// "Exportieren …": the export sheet (ExportSheetView.swift) for this document.
@@ -1284,7 +1288,7 @@ struct ReaderScreen: View {
             read = finish(result, images: images, scope: unread.request.document ? .document : .visible,
                           request: unread.request, replacing: replacing)
         }
-        if read { show("Eine gespeicherte Antwort ließ sich jetzt lesen", seconds: 3) }
+        if read { show(tr("Eine gespeicherte Antwort ließ sich jetzt lesen"), seconds: 3) }
     }
 
     private func tearDown() {
@@ -1326,12 +1330,12 @@ struct ReaderScreen: View {
         let shown = controller.visibleSheetRows()
         if toClipboard {
             guard let visible else {
-                show("Screenshot nicht möglich")
+                show(tr("Screenshot nicht möglich"))
                 return
             }
             UIPasteboard.general.image = visible
             ClipboardWatcher.markSeen()
-            show("Screenshot kopiert")
+            show(tr("Screenshot kopiert"))
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         flash = true
@@ -1350,9 +1354,9 @@ struct ReaderScreen: View {
             defer { uploadingShots -= 1 }
             controller.flush()
             if ofScreen {
-                if !toClipboard { show("Bildschirm wird hochgeladen …", seconds: 60) }
+                if !toClipboard { show(tr("Bildschirm wird hochgeladen …"), seconds: 60) }
                 guard let visible, let main = visible.pngData() else {
-                    show("Screenshot nicht möglich")
+                    show(tr("Screenshot nicht möglich"))
                     return
                 }
                 var pictures = ScreenshotUploader.Pictures(main: main)
@@ -1365,9 +1369,9 @@ struct ReaderScreen: View {
             // Only the part that is written on, unless the whole page is wanted or nothing is written.
             let written = wholePage ? nil : await controller.handwritingRows(at: index)
             let rows = written ?? 0...1
-            if !toClipboard { show("Seite \(page) wird hochgeladen …", seconds: 60) }
+            if !toClipboard { show(tr("Seite \(page) wird hochgeladen …"), seconds: 60) }
             guard let main = await controller.sheetPNG(at: index, rows: rows, longEdge: 2000) else {
-                show("Seite \(page) konnte nicht gerendert werden")
+                show(tr("Seite \(page) konnte nicht gerendert werden"))
                 return
             }
             var pictures = ScreenshotUploader.Pictures(main: main)
@@ -1394,19 +1398,19 @@ struct ReaderScreen: View {
         case let .uploaded(transcript):
             switch transcript {
             case let .done(result):
-                show("Seite \(page) hochgeladen und transkribiert (\(result.uncertain == 1 ? "1 unsichere Stelle" : "\(result.uncertain) unsichere Stellen"))")
+                show(tr("Seite \(page) hochgeladen und transkribiert (\(result.uncertain == 1 ? tr("1 unsichere Stelle") : tr("\(result.uncertain) unsichere Stellen")))"))
             case .off:
-                show("Seite \(page) hochgeladen")
+                show(tr("Seite \(page) hochgeladen"))
             case .failed(.noKey):
-                show("Seite \(page) hochgeladen, nicht transkribiert")
+                show(tr("Seite \(page) hochgeladen, nicht transkribiert"))
                 missingKey = true
             case let .failed(failure):
-                show("Seite \(page) hochgeladen, nicht transkribiert: \(failure.message)")
+                show(tr("Seite \(page) hochgeladen, nicht transkribiert: \(failure.message)"))
             }
         case let .waiting(reason):
-            show("\(reason) – Seite \(page) wird später hochgeladen")
+            show(tr("\(reason) – Seite \(page) wird später hochgeladen"))
         case let .failed(message):
-            show("Upload fehlgeschlagen: \(message)")
+            show(tr("Upload fehlgeschlagen: \(message)"))
         }
     }
 
@@ -1428,22 +1432,22 @@ struct ReaderScreen: View {
 
     /// Uploads now; with the setting on, the link to the copy in Drive lands in the clipboard.
     private func sync() {
-        guard model.signedIn else { show("Nicht bei Google angemeldet"); return }
+        guard model.signedIn else { show(tr("Nicht bei Google angemeldet")); return }
         guard !model.syncing else { return }
         Task {
             await model.syncAll()
             if let error = library.doc(docID)?.lastError ?? model.syncError {
-                show("Upload fehlgeschlagen: \(error)")
+                show(tr("Upload fehlgeschlagen: \(error)"))
             } else if let link = model.driveLink(for: docID) {
                 if copyLinkOnSync {
                     UIPasteboard.general.url = link
                     ClipboardWatcher.markSeen()
-                    show("Hochgeladen, Link kopiert")
+                    show(tr("Hochgeladen, Link kopiert"))
                 } else {
-                    show("Hochgeladen")
+                    show(tr("Hochgeladen"))
                 }
             } else {
-                show("Noch keine Notizen zum Hochladen")
+                show(tr("Noch keine Notizen zum Hochladen"))
             }
         }
     }
@@ -1465,7 +1469,7 @@ struct ReaderScreen: View {
             controller.flush()
             let images = await controller.reviewImages(scope: scope)
             guard !images.isEmpty else {
-                reviewError = "Es gibt nichts zu prüfen."
+                reviewError = tr("Es gibt nichts zu prüfen.")
                 return
             }
             do {
@@ -1550,8 +1554,8 @@ struct ReaderScreen: View {
     /// What the user is told when an answer's correction block could not be read.
     private static func unreadableMessage(chat: Bool) -> String {
         chat
-            ? "Der Korrekturblock in der Antwort ließ sich nicht lesen; der Text steht unter „Feedback ansehen“. Bitte den Chat, den Block noch einmal vollständig zu schicken, und setz die neue Antwort mit „Antwort einsetzen“ ein – die Anfrage bleibt dafür offen."
-            : "Der Korrekturblock in Claudes Antwort ließ sich nicht lesen; der Text steht unter „Feedback ansehen“. Die ganze Antwort ist gespeichert und wird nach einem Update der App noch einmal gelesen."
+            ? tr("Der Korrekturblock in der Antwort ließ sich nicht lesen; der Text steht unter „Feedback ansehen“. Bitte den Chat, den Block noch einmal vollständig zu schicken, und setz die neue Antwort mit „Antwort einsetzen“ ein – die Anfrage bleibt dafür offen.")
+            : tr("Der Korrekturblock in Claudes Antwort ließ sich nicht lesen; der Text steht unter „Feedback ansehen“. Die ganze Antwort ist gespeichert und wird nach einem Update der App noch einmal gelesen.")
     }
 
     // MARK: Correction mode
@@ -1565,7 +1569,7 @@ struct ReaderScreen: View {
             return
         }
         guard let session = CorrectionSession(directory: library.files(for: docID).dir) else {
-            show("Keine Korrektur für den Korrekturmodus")
+            show(tr("Keine Korrektur für den Korrekturmodus"))
             openCorrection = false
             return
         }
@@ -1608,11 +1612,11 @@ struct ReaderScreen: View {
             defer { session.checking = false }
             let pictured = await recheckPictures(api ? wanted : Array(wanted.prefix(Self.chatPictureLimit)))
             guard !pictured.images.isEmpty else {
-                reviewError = "Die Beispiele lassen sich nicht mehr finden."
+                reviewError = tr("Die Beispiele lassen sich nicht mehr finden.")
                 return
             }
             let left = wanted.count - pictured.examples.count
-            let note = left == 0 ? nil : left == 1 ? "1 Beispiel bleibt außen vor" : "\(left) Beispiele bleiben außen vor"
+            let note = left == 0 ? nil : left == 1 ? tr("1 Beispiel bleibt außen vor") : tr("\(left) Beispiele bleiben außen vor")
             let task = CorrectionPrompt.recheckTask(pictured.examples)
             let sent = pictured.examples.map(\.id)
             guard let key else {
@@ -1630,7 +1634,7 @@ struct ReaderScreen: View {
                                                            answer: mode, task: task, apiKey: key)
                 if !finishRecheck(result, images: pictured.images, sent: sent, request: request) {
                     reviewError = result.unreadableBlock ? Self.unreadableMessage(chat: false)
-                        : result.correction == nil ? "Claudes Antwort hatte keinen Korrekturblock. Der Text steht unter „Feedback ansehen“."
+                        : result.correction == nil ? tr("Claudes Antwort hatte keinen Korrekturblock. Der Text steht unter „Feedback ansehen“.")
                         : Self.staleRoundMessage
                 }
             } catch {
@@ -1652,7 +1656,7 @@ struct ReaderScreen: View {
         return (kept, images)
     }
 
-    private static let staleRoundMessage = "Die Antwort gehört zur Nachkontrolle einer früheren Korrekturrunde; inzwischen gibt es eine neuere. Sie wird nicht eingesetzt, damit nichts doppelt oder beim falschen Beispiel landet. Der Text steht unter „Feedback ansehen“."
+    private static var staleRoundMessage: String { tr("Die Antwort gehört zur Nachkontrolle einer früheren Korrekturrunde; inzwischen gibt es eine neuere. Sie wird nicht eingesetzt, damit nichts doppelt oder beim falschen Beispiel landet. Der Text steht unter „Feedback ansehen“.") }
 
     /// The re-check's answer updates the round it was asked for (`request.round`): a new round in the history carries
     /// the merged set. False when nothing was merged: no block (the text is kept as a round; an unreadable block with
@@ -1699,7 +1703,7 @@ struct ReaderScreen: View {
             let all = await controller.reviewImages(scope: scope)
             let images = Array(all.prefix(Self.chatPictureLimit))
             copyChat(images: images, mode: CorrectionAnswerMode.current, examples: nil, recheck: nil, document: scope == .document,
-                     note: all.count > images.count ? "nur die ersten \(images.count) von \(all.count) Seiten" : nil)
+                     note: all.count > images.count ? tr("nur die ersten \(images.count) von \(all.count) Seiten") : nil)
         }
     }
 
@@ -1714,7 +1718,7 @@ struct ReaderScreen: View {
     private func copyChat(images: [ReviewImage], mode: CorrectionAnswerMode, examples: [CorrectionExample]?, recheck: [String]?,
                           document: Bool = false, note: String? = nil, complete: Bool = false) {
         guard !images.isEmpty else {
-            show("Bild nicht möglich")
+            show(tr("Bild nicht möglich"))
             return
         }
         let plan = ChatFormatMemory.plan(doc: docID.uuidString, mode: mode, style: ChatRequestStyle.current(), complete: complete)
@@ -1741,8 +1745,8 @@ struct ReaderScreen: View {
         let chatPictures = images.map(ReaderReviewImageRenderer.chatJPEG)
         UIPasteboard.general.setItems(chatPictures.map { [UTType.jpeg.identifier: $0] } + [[UTType.utf8PlainText.identifier: prompt]])
         ClipboardWatcher.markSeen()
-        let copied = (images.count == 1 ? "Bild und Prompt kopiert – im Chat einfügen" : "\(images.count) Bilder und Prompt kopiert – im Chat einfügen")
-            + (short ? " (kurze Anfrage)" : "")
+        let copied = (images.count == 1 ? tr("Bild und Prompt kopiert – im Chat einfügen") : tr("\(images.count) Bilder und Prompt kopiert – im Chat einfügen"))
+            + (short ? tr(" (kurze Anfrage)") : "")
         show(note.map { "\(copied) (\($0))" } ?? copied, seconds: note == nil ? 1.6 : 3)
     }
 
@@ -1754,7 +1758,7 @@ struct ReaderScreen: View {
         controller.flush()
         let files = library.files(for: docID)
         let name = Config.annotatedName(for: doc.name)
-        show("PDF wird erstellt …")
+        show(tr("PDF wird erstellt …"))
         Task {
             let output = FileManager.default.temporaryDirectory.appendingPathComponent("copy-\(docID.uuidString).pdf")
             let data = await Task.detached(priority: .userInitiated) { () -> Data? in
@@ -1763,7 +1767,7 @@ struct ReaderScreen: View {
                 return try? Data(contentsOf: output)
             }.value
             guard let data else {
-                show("PDF nicht möglich")
+                show(tr("PDF nicht möglich"))
                 return
             }
             let pdf = NSItemProvider()
@@ -1775,10 +1779,8 @@ struct ReaderScreen: View {
             var providers = [pdf]
             let rounds = ReviewHistory.load(from: files.dir)
             if !rounds.isEmpty {
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "de")
-                formatter.dateFormat = "d.M.yyyy HH:mm"
-                var text = "Korrektur aus PenPDF zu „\(doc.name)“ – \(rounds.count == 1 ? "ein Durchgang" : "\(rounds.count) Durchgänge, ältester zuerst"). Das PDF zeigt meine Rechnung mit den eingezeichneten Korrekturen.\n"
+                let formatter = AppLanguage.formatter("d.M.yyyy HH:mm", other: "dMMMyyyyHHmm")
+                var text = tr("Korrektur aus PenPDF zu „\(doc.name)“ – \(rounds.count == 1 ? tr("ein Durchgang") : tr("\(rounds.count) Durchgänge, ältester zuerst")). Das PDF zeigt meine Rechnung mit den eingezeichneten Korrekturen.\n")
                 for (number, round) in rounds.enumerated() {
                     text += "\n[\(number + 1)] \(formatter.string(from: round.date)), \(round.scopeText):\n\(round.feedback)\n"
                 }
@@ -1787,14 +1789,14 @@ struct ReaderScreen: View {
             UIPasteboard.general.itemProviders = providers
             // The app's own copy is never read back as an answer.
             ClipboardWatcher.markSeen()
-            show(rounds.isEmpty ? "PDF kopiert" : "PDF und Feedback kopiert")
+            show(rounds.isEmpty ? tr("PDF kopiert") : tr("PDF und Feedback kopiert"))
         }
     }
 
     private func pasteChatAnswer() {
         guard chatWaiting != nil else { return }
         guard let text = UIPasteboard.general.string, !text.isEmpty else {
-            reviewError = "In der Zwischenablage liegt kein Text."
+            reviewError = tr("In der Zwischenablage liegt kein Text.")
             return
         }
         unmatchedAnswer = nil
@@ -1820,12 +1822,12 @@ struct ReaderScreen: View {
         // land on other examples (their ids are positional).
         guard request.fits(activeRound: ReviewHistory.activeID(ReviewHistory.load(from: directory))) else {
             forgetChatRequest()
-            reviewError = "Diese Antwort gehört zur Nachkontrolle einer früheren Korrekturrunde; inzwischen gibt es eine neuere. Sie wird nicht eingesetzt, damit nichts doppelt oder beim falschen Beispiel landet. Lass die Korrektur bei Bedarf noch einmal prüfen."
+            reviewError = tr("Diese Antwort gehört zur Nachkontrolle einer früheren Korrekturrunde; inzwischen gibt es eine neuere. Sie wird nicht eingesetzt, damit nichts doppelt oder beim falschen Beispiel landet. Lass die Korrektur bei Bedarf noch einmal prüfen.")
             return
         }
         let result: ReviewResult
         do {
-            result = try ClaudeClient.result(ofText: text, model: "Chat")
+            result = try ClaudeClient.result(ofText: text, model: tr("Chat"))
         } catch {
             let offer = ChatFormatMemory.answered(request, block: false)
             reviewError = error.localizedDescription + (offer ? Self.shortFailedNote : "")
@@ -1835,7 +1837,7 @@ struct ReaderScreen: View {
         var images = chatImages?.code == request.code ? chatImages?.images ?? [] : []
         if images.count != request.pictureCount { images = await picturesAgain(for: request) }
         guard !images.isEmpty, images.count == request.pictureCount else {
-            reviewError = "Die Bilder der Anfrage lassen sich nicht mehr genau so machen (eine Seite fehlt oder ist noch nicht geladen). Die Antwort wird nicht eingesetzt; versuch „Antwort einsetzen“ gleich noch einmal oder kopiere die Anfrage neu."
+            reviewError = tr("Die Bilder der Anfrage lassen sich nicht mehr genau so machen (eine Seite fehlt oder ist noch nicht geladen). Die Antwort wird nicht eingesetzt; versuch „Antwort einsetzen“ gleich noch einmal oder kopiere die Anfrage neu.")
             return
         }
         let read: Bool
@@ -1855,7 +1857,7 @@ struct ReaderScreen: View {
             chatWaiting = request
             unmatchedAnswer = nil
             reviewError = (result.unreadableBlock ? Self.unreadableMessage(chat: true)
-                : "Die Antwort hatte keinen Korrekturblock; der Text steht unter „Feedback ansehen“. Bitte den Chat um den Block und setz die neue Antwort mit „Antwort einsetzen“ ein – die Anfrage bleibt dafür offen.")
+                : tr("Die Antwort hatte keinen Korrekturblock; der Text steht unter „Feedback ansehen“. Bitte den Chat um den Block und setz die neue Antwort mit „Antwort einsetzen“ ein – die Anfrage bleibt dafür offen."))
                 + (offer ? Self.shortFailedNote : "")
             return
         }
@@ -1863,14 +1865,14 @@ struct ReaderScreen: View {
         if offer {
             // A new correction's answer without a block was taken as text only: said, with the way back.
             showFeedback = false
-            reviewError = "Die Antwort hatte keinen Korrekturblock; der Text steht unter „Feedback ansehen“." + Self.shortFailedNote
+            reviewError = tr("Die Antwort hatte keinen Korrekturblock; der Text steht unter „Feedback ansehen“.") + Self.shortFailedNote
             return
         }
-        show("Antwort übernommen")
+        show(tr("Antwort übernommen"))
     }
 
     /// Said when the answer to a short request could not be read.
-    private static let shortFailedNote = "\n\nDas war eine kurze Anfrage ohne Formatbeschreibung („Chat-Anfragen: Kurz“); der Chat hat sich wohl nicht mehr ans Format gehalten. Kopiere die vollständige Anfrage und füge sie im Chat ein – bis zur nächsten lesbaren Antwort fragt dieses Dokument wieder vollständig."
+    private static var shortFailedNote: String { tr("\n\nDas war eine kurze Anfrage ohne Formatbeschreibung („Chat-Anfragen: Kurz“); der Chat hat sich wohl nicht mehr ans Format gehalten. Kopiere die vollständige Anfrage und füge sie im Chat ein – bis zur nächsten lesbaren Antwort fragt dieses Dokument wieder vollständig.") }
 
     /// The complete request (format, rules and earlier answers) for the same round as `request`, with a new code: its
     /// pictures as copied, or made again from their anchors.
@@ -1879,7 +1881,7 @@ struct ReaderScreen: View {
             var images = chatImages?.code == request.code ? chatImages?.images ?? [] : []
             if images.count != request.pictureCount { images = await picturesAgain(for: request) }
             guard !images.isEmpty, images.count == request.pictureCount else {
-                reviewError = "Die Bilder der Anfrage lassen sich nicht mehr genau so machen (eine Seite fehlt oder ist noch nicht geladen). Kopiere die Anfrage neu."
+                reviewError = tr("Die Bilder der Anfrage lassen sich nicht mehr genau so machen (eine Seite fehlt oder ist noch nicht geladen). Kopiere die Anfrage neu.")
                 return
             }
             guard let sent = request.recheck else {
@@ -1890,7 +1892,7 @@ struct ReaderScreen: View {
             let directory = library.files(for: docID).dir
             let examples = activeSet(directory).map { set in sent.compactMap { set.example($0) } } ?? []
             guard examples.count == sent.count, request.fits(activeRound: ReviewHistory.activeID(ReviewHistory.load(from: directory))) else {
-                reviewError = "Die Beispiele dieser Nachkontrolle gibt es so nicht mehr. Lass die Korrektur noch einmal prüfen."
+                reviewError = tr("Die Beispiele dieser Nachkontrolle gibt es so nicht mehr. Lass die Korrektur noch einmal prüfen.")
                 return
             }
             let mode = CorrectionAnswerMode.current == .text ? CorrectionAnswerMode.both : CorrectionAnswerMode.current
@@ -1956,6 +1958,7 @@ struct ReaderScreen: View {
 /// All sheets at a glance: tap to jump, add blank pages, remove them again; move sheets (drag one onto another, or
 /// choose some and "Verschieben") and export some as a PDF of their own ("Exportieren", through the share sheet).
 struct PageOverview: View {
+    @Environment(\.appLanguage) private var appLanguage
     @ObservedObject var controller: ReaderController
     /// The document's name, for the exported file.
     var documentName: String = ""
@@ -2042,29 +2045,29 @@ struct PageOverview: View {
             .background(Color(uiColor: .systemBackground))
             .safeAreaInset(edge: .bottom) {
                 if selecting {
-                    Text(selection.isEmpty ? "Seiten antippen, um sie auszuwählen. Seiten lassen sich auch einzeln auf eine andere ziehen."
-                                           : "Die Teile einer getrennten Seite werden zusammen verschoben.")
+                    Text(selection.isEmpty ? tr("Seiten antippen, um sie auszuwählen. Seiten lassen sich auch einzeln auf eine andere ziehen.")
+                                           : tr("Die Teile einer getrennten Seite werden zusammen verschoben."))
                         .font(.footnote).foregroundStyle(.secondary)
                         .padding(.horizontal, 20).padding(.vertical, 10)
                         .frame(maxWidth: .infinity)
                         .background(.bar)
                 }
             }
-            .navigationTitle(selecting ? (selection.isEmpty ? "Seiten auswählen" : "\(selection.count) ausgewählt") : contents ? "Inhalt" : "Seiten")
+            .navigationTitle(selecting ? (selection.isEmpty ? tr("Seiten auswählen") : tr("\(selection.count) ausgewählt")) : contents ? tr("Inhalt") : tr("Seiten"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .alert(asking == .before ? "Vor welche Seite?" : "Nach welcher Seite?", isPresented: Binding(
+            .alert(asking == .before ? tr("Vor welche Seite?") : tr("Nach welcher Seite?"), isPresented: Binding(
                 get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { place in
-                TextField("Seite", text: $number).keyboardType(.numberPad)
-                Button("Verschieben") { move(place) }
-                Button("Abbrechen", role: .cancel) {}
+                TextField(tr("Seite"), text: $number).keyboardType(.numberPad)
+                Button(tr("Verschieben")) { move(place) }
+                Button(tr("Abbrechen"), role: .cancel) {}
             } message: { _ in
-                Text("Nummer der Seite, 1 bis \(controller.sheets.count)")
+                Text(tr("Nummer der Seite, 1 bis \(controller.sheets.count)"))
             }
-            .alert("Export nicht möglich", isPresented: $exportFailed) {
+            .alert(tr("Export nicht möglich"), isPresented: $exportFailed) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("Die Seiten konnten nicht als PDF geschrieben werden.")
+                Text(tr("Die Seiten konnten nicht als PDF geschrieben werden."))
             }
             .sheet(item: $templateAfter) { place in
                 TemplateListView(purpose: .page(after: place.after), controller: controller)
@@ -2074,9 +2077,9 @@ struct PageOverview: View {
 
     /// "Seiten | Inhalt".
     private var modePicker: some View {
-        Picker("Ansicht", selection: $contents) {
-            Text("Seiten").tag(false)
-            Text("Inhalt").tag(true)
+        Picker(tr("Ansicht"), selection: $contents) {
+            Text(tr("Seiten")).tag(false)
+            Text(tr("Inhalt")).tag(true)
         }
         .pickerStyle(.segmented)
         .frame(width: 200)
@@ -2086,25 +2089,25 @@ struct PageOverview: View {
     private var toolbarContent: some ToolbarContent {
         if selecting {
             ToolbarItem(placement: .topBarLeading) {
-                Button(selection.count == controller.sheets.count ? "Keine" : "Alle") {
+                Button(selection.count == controller.sheets.count ? tr("Keine") : tr("Alle")) {
                     selection = selection.count == controller.sheets.count ? [] : Set(controller.sheets.map(\.id))
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
-                    Button { move(to: .start) } label: { Label("An den Anfang", systemImage: "arrow.up.to.line") }
-                    Button { move(to: .end) } label: { Label("Ans Ende", systemImage: "arrow.down.to.line") }
-                    Button { number = ""; asking = .before } label: { Label("Vor Seite …", systemImage: "arrow.up") }
-                    Button { number = ""; asking = .after } label: { Label("Nach Seite …", systemImage: "arrow.down") }
+                    Button { move(to: .start) } label: { Label(tr("An den Anfang"), systemImage: "arrow.up.to.line") }
+                    Button { move(to: .end) } label: { Label(tr("Ans Ende"), systemImage: "arrow.down.to.line") }
+                    Button { number = ""; asking = .before } label: { Label(tr("Vor Seite …"), systemImage: "arrow.up") }
+                    Button { number = ""; asking = .after } label: { Label(tr("Nach Seite …"), systemImage: "arrow.down") }
                 } label: {
-                    Label("Verschieben", systemImage: "arrow.up.arrow.down")
+                    Label(tr("Verschieben"), systemImage: "arrow.up.arrow.down")
                 }
                 .disabled(selection.isEmpty)
                 Button { export(chosen) } label: {
-                    Label("Exportieren", systemImage: "square.and.arrow.up")
+                    Label(tr("Exportieren"), systemImage: "square.and.arrow.up")
                 }
                 .disabled(selection.isEmpty)
-                Button("Fertig") {
+                Button(tr("Fertig")) {
                     selecting = false
                     selection = []
                 }
@@ -2112,36 +2115,36 @@ struct PageOverview: View {
         } else if contents {
             ToolbarItem(placement: .principal) { modePicker }
             ToolbarItemGroup(placement: .topBarLeading) {
-                Button { askToAdd(sheet: controller.currentPage) } label: { Label("Eintrag", systemImage: "plus") }
+                Button { askToAdd(sheet: controller.currentPage) } label: { Label(tr("Eintrag"), systemImage: "plus") }
                 if !outline.entries.isEmpty {
-                    Button(outlineEditing ? "Fertig bearbeiten" : "Bearbeiten") { outlineEditing.toggle() }
+                    Button(outlineEditing ? tr("Fertig bearbeiten") : tr("Bearbeiten")) { outlineEditing.toggle() }
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if outline.pdfHasOutline {
                     Menu {
                         Button { outline.reloadFromPDF(sheets: refs) } label: {
-                            Label("Aus dem PDF neu laden", systemImage: "arrow.clockwise")
+                            Label(tr("Aus dem PDF neu laden"), systemImage: "arrow.clockwise")
                         }
                     } label: {
-                        Label("Mehr", systemImage: "ellipsis.circle")
+                        Label(tr("Mehr"), systemImage: "ellipsis.circle")
                     }
                 }
-                Button("Fertig") { dismiss() }
+                Button(tr("Fertig")) { dismiss() }
             }
         } else {
             ToolbarItem(placement: .principal) { modePicker }
             ToolbarItemGroup(placement: .topBarLeading) {
                 Button { controller.addBlankPage(after: nil) } label: {
-                    Label("Leere Seite", systemImage: "doc.badge.plus")
+                    Label(tr("Leere Seite"), systemImage: "doc.badge.plus")
                 }
                 Button { templateAfter = TemplatePlace(after: nil) } label: {
-                    Label("Seite aus Vorlage", systemImage: "square.grid.3x3")
+                    Label(tr("Seite aus Vorlage"), systemImage: "square.grid.3x3")
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Auswählen") { selecting = true }
-                Button("Fertig") { dismiss() }
+                Button(tr("Auswählen")) { selecting = true }
+                Button(tr("Fertig")) { dismiss() }
             }
         }
     }
@@ -2174,20 +2177,20 @@ struct PageOverview: View {
                             }
                             .contextMenu {
                                 Button { controller.addBlankPage(after: sheet.index) } label: {
-                                    Label("Leere Seite danach", systemImage: "doc.badge.plus")
+                                    Label(tr("Leere Seite danach"), systemImage: "doc.badge.plus")
                                 }
                                 Button { templateAfter = TemplatePlace(after: sheet.index) } label: {
-                                    Label("Seite aus Vorlage danach …", systemImage: "square.grid.3x3")
+                                    Label(tr("Seite aus Vorlage danach …"), systemImage: "square.grid.3x3")
                                 }
                                 Button { askToAdd(sheet: sheet.index) } label: {
-                                    Label("Zum Inhaltsverzeichnis hinzufügen …", systemImage: "bookmark")
+                                    Label(tr("Zum Inhaltsverzeichnis hinzufügen …"), systemImage: "bookmark")
                                 }
                                 Button { export([sheet.id]) } label: {
-                                    Label("Seite exportieren …", systemImage: "square.and.arrow.up")
+                                    Label(tr("Seite exportieren …"), systemImage: "square.and.arrow.up")
                                 }
                                 if sheet.isBlank {
                                     Button(role: .destructive) { controller.deleteSheet(at: sheet.index) } label: {
-                                        Label("Seite löschen", systemImage: "trash")
+                                        Label(tr("Seite löschen"), systemImage: "trash")
                                     }
                                 }
                             }
@@ -2239,6 +2242,7 @@ struct PageOverview: View {
 }
 
 private struct SheetCell: View {
+    @Environment(\.appLanguage) private var appLanguage
     let controller: ReaderController
     let sheet: ReaderSheetInfo
     let current: Bool
@@ -2285,16 +2289,16 @@ private struct SheetCell: View {
                             .background(.thinMaterial, in: Capsule())
                             .padding(5)
                             .frame(maxWidth: 140, alignment: .leading)
-                            .accessibilityLabel("Im Inhaltsverzeichnis: \(bookmarks.joined(separator: ", "))")
+                            .accessibilityLabel(tr("Im Inhaltsverzeichnis: \(bookmarks.joined(separator: ", "))"))
                     }
                 }
                 .opacity(selected == false ? 0.75 : 1)
             HStack(spacing: 5) {
                 Text("\(sheet.index + 1)").font(.caption.weight(.semibold).monospacedDigit())
                 if sheet.isBlank {
-                    Text(sheet.template ?? "leer").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(sheet.template ?? tr("leer")).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 } else if sheet.group != nil {
-                    Text("Teil").font(.caption2).foregroundStyle(.secondary)
+                    Text(tr("Teil")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
         }
@@ -2315,18 +2319,18 @@ extension ReaderScreen {
         case .stickers, .stickerEdit:
             stickerMenu(action)
         case .placePicture:
-            Button { pictureSource = .photos } label: { Label("Aus Fotos …", systemImage: "photo.on.rectangle") }
-            Button { pictureSource = .files } label: { Label("Aus Dateien …", systemImage: "folder") }
+            Button { pictureSource = .photos } label: { Label(tr("Aus Fotos …"), systemImage: "photo.on.rectangle") }
+            Button { pictureSource = .files } label: { Label(tr("Aus Dateien …"), systemImage: "folder") }
         case .pages, .outline:
             if action == .pages {
                 Button { run(.outline) } label: { Label(ReaderAction.outline.title, systemImage: ReaderAction.outline.icon) }
             } else {
-                Button { run(.pages) } label: { Label("Seitenübersicht", systemImage: ReaderAction.pages.icon) }
+                Button { run(.pages) } label: { Label(tr("Seitenübersicht"), systemImage: ReaderAction.pages.icon) }
             }
             Section {
-                Button { controller.goToPage(0) } label: { Label("Zur ersten Seite", systemImage: "arrow.up.to.line") }
+                Button { controller.goToPage(0) } label: { Label(tr("Zur ersten Seite"), systemImage: "arrow.up.to.line") }
                 Button { controller.goToPage(max(controller.sheets.count - 1, 0)) } label: {
-                    Label("Zur letzten Seite", systemImage: "arrow.down.to.line")
+                    Label(tr("Zur letzten Seite"), systemImage: "arrow.down.to.line")
                 }
             }
             .disabled(controller.sheets.isEmpty)
@@ -2349,7 +2353,7 @@ extension ReaderScreen {
                     Label(mode.title, systemImage: mode == .book ? "book" : "scroll").tag(mode)
                 }
             } label: {
-                Label("Ansicht", systemImage: "book")
+                Label(tr("Ansicht"), systemImage: "book")
             }
             .pickerStyle(.inline)
         case .blankPage, .templatePage, .repeatTemplate:
@@ -2358,11 +2362,11 @@ extension ReaderScreen {
             RulerKindMenu()
         case .screenshot:
             Picker(selection: $screenshotTarget) {
-                Label("In die Zwischenablage", systemImage: "doc.on.clipboard").tag("clipboard")
-                Label("Zu Drive", systemImage: "icloud.and.arrow.up").tag("drive")
-                Label("Beides", systemImage: "square.on.square").tag("both")
+                Label(tr("In die Zwischenablage"), systemImage: "doc.on.clipboard").tag("clipboard")
+                Label(tr("Zu Drive"), systemImage: "icloud.and.arrow.up").tag("drive")
+                Label(tr("Beides"), systemImage: "square.on.square").tag("both")
             } label: {
-                Label("Screenshot", systemImage: "camera.viewfinder")
+                Label(tr("Screenshot"), systemImage: "camera.viewfinder")
             }
             .pickerStyle(.inline)
         default:
@@ -2378,7 +2382,7 @@ extension ReaderScreen {
             FileManager.default.fileExists(atPath: store.imageURL(pack: pack, name: name).path)
         }
         if !recent.isEmpty {
-            Section("Zuletzt verwendet") {
+            Section(tr("Zuletzt verwendet")) {
                 ForEach(recent.indices, id: \.self) { index in
                     let item = recent[index]
                     Button {
@@ -2386,7 +2390,7 @@ extension ReaderScreen {
                             let list = UserDefaults.standard.stringArray(forKey: StickerRecent.key) ?? []
                             UserDefaults.standard.set(StickerRecent.noting(item.pack + "/" + item.name, in: list), forKey: StickerRecent.key)
                         } else {
-                            show("Der Sticker ließ sich hier nicht einfügen")
+                            show(tr("Der Sticker ließ sich hier nicht einfügen"))
                         }
                     } label: {
                         ReaderIcon.label(ReaderBarMenus.stickerTitle(item.name), ReaderAction.stickerIcon)
@@ -2395,8 +2399,8 @@ extension ReaderScreen {
             }
         }
         Section {
-            Button { run(.stickers) } label: { Label("Alle Sticker …", systemImage: "square.grid.2x2") }
-            Toggle(isOn: $controller.stickerEditing) { Label("Sticker bearbeiten", systemImage: ReaderAction.stickerEdit.icon) }
+            Button { run(.stickers) } label: { Label(tr("Alle Sticker …"), systemImage: "square.grid.2x2") }
+            Toggle(isOn: $controller.stickerEditing) { Label(tr("Sticker bearbeiten"), systemImage: ReaderAction.stickerEdit.icon) }
         }
         Picker(selection: Binding(get: {
             ReaderStickerGeometry.clampShare(UserDefaults.standard.object(forKey: ReaderStickerGeometry.sizeKey))
@@ -2406,7 +2410,7 @@ extension ReaderScreen {
                 Text("\(size.title) (\((size.share * 100).formatted(.number.precision(.fractionLength(0...1)))) %)").tag(size.share)
             }
         } label: {
-            Label("Standardgröße", systemImage: "arrow.up.left.and.arrow.down.right")
+            Label(tr("Standardgröße"), systemImage: "arrow.up.left.and.arrow.down.right")
         }
         .pickerStyle(.menu)
     }
@@ -2414,14 +2418,14 @@ extension ReaderScreen {
     /// New pages: the built-in patterns inserted at once, the last template again, the template list, a blank page.
     @ViewBuilder
     private func pageMenu(_ action: ReaderAction) -> some View {
-        Section("Seite einfügen") {
+        Section(tr("Seite einfügen")) {
             ForEach(TemplateOptions.builtIn, id: \.pattern) { options in
                 Button {
                     let spec = options.spec
                     UserDefaults.standard.set(spec.text, forKey: TemplateStore.lastPageKey)
                     controller.addTemplatePage(after: nil, spec: spec,
                                                matchFormat: UserDefaults.standard.bool(forKey: TemplateStore.matchFormatKey))
-                    show("„\(spec.name)“ eingefügt")
+                    show(tr("„\(spec.name)“ eingefügt"))
                 } label: {
                     Label(options.pattern.name, systemImage: "doc.badge.plus")
                 }
@@ -2430,7 +2434,7 @@ extension ReaderScreen {
         Section {
             if action != .repeatTemplate, let last = TemplateStore.lastPageSpec {
                 Button { run(.repeatTemplate) } label: {
-                    Label("Noch eine Seite „\(last.name)“", systemImage: ReaderAction.repeatTemplate.icon)
+                    Label(tr("Noch eine Seite „\(last.name)“"), systemImage: ReaderAction.repeatTemplate.icon)
                 }
             }
             if action != .templatePage {

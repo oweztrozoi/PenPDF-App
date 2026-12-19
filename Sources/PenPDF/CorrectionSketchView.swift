@@ -69,6 +69,7 @@ private let sketchPaper = Color(red: 0.985, green: 0.978, blue: 0.955)
 /// The sketch on the card, its caption and "Auf das Blatt legen" / "Vom Blatt entfernen"; nothing when there is none
 /// or it cannot be drawn.
 struct CorrectionSketchCard: View {
+    @Environment(\.appLanguage) private var appLanguage
     let sketch: CorrectionSketch?
     /// The region the sketch explains (its finding's, else its example's): laid next to it.
     var region: String? = nil
@@ -101,8 +102,8 @@ struct CorrectionSketchCard: View {
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(sketchPaper))
                     .contentShape(Rectangle())
                     .onTapGesture { enlarged = true }
-                    .accessibilityLabel(sketch.caption.map { "Skizze: \(CorrectionMath.plainText($0))" } ?? "Skizze")
-                    .accessibilityHint("Zeigt die Skizze groß")
+                    .accessibilityLabel(sketch.caption.map { tr("Skizze: \(CorrectionMath.plainText($0))") } ?? tr("Skizze"))
+                    .accessibilityHint(tr("Zeigt die Skizze groß"))
                     .accessibilityAddTraits(.isButton)
                 if let caption = sketch.caption {
                     MathRichText(text: caption, size: size, color: UIColor.label.withAlphaComponent(0.8)).font(.subheadline)
@@ -118,12 +119,12 @@ struct CorrectionSketchCard: View {
                         if ok { UINotificationFeedbackGenerator().notificationOccurred(.success) }
                     }
                 } label: {
-                    Label(placed ? "Vom Blatt entfernen" : failed ? "Ging nicht – noch einmal" : "Auf das Blatt legen",
+                    Label(placed ? tr("Vom Blatt entfernen") : failed ? tr("Ging nicht – noch einmal") : tr("Auf das Blatt legen"),
                           systemImage: placed ? "trash" : "plus.rectangle.on.rectangle")
                 }
                 .buttonStyle(CorrectionButtonStyle(kind: placed ? .destructive : .glass, height: 40, fill: false))
-                .accessibilityHint(placed ? "Nimmt die Skizze wieder vom Blatt"
-                                          : "Legt die Skizze neben die Stelle aufs Blatt; mit dem Rahmen verschieben, an der Ecke vergrößern")
+                .accessibilityHint(placed ? tr("Nimmt die Skizze wieder vom Blatt")
+                                          : tr("Legt die Skizze neben die Stelle aufs Blatt; mit dem Rahmen verschieben, an der Ecke vergrößern"))
             }
             .sheet(isPresented: $enlarged) {
                 CorrectionSketchLarge(sketch: sketch)
@@ -134,6 +135,7 @@ struct CorrectionSketchCard: View {
 
 /// The sketch large, with its caption.
 private struct CorrectionSketchLarge: View {
+    @Environment(\.appLanguage) private var appLanguage
     let sketch: CorrectionSketch
     @Environment(\.dismiss) private var dismiss
 
@@ -154,9 +156,9 @@ private struct CorrectionSketchLarge: View {
                 }
             }
             .padding(CorrectionMetrics.inset)
-            .navigationTitle("Skizze")
+            .navigationTitle(tr("Skizze"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig")) { dismiss() } } }
         }
     }
 }

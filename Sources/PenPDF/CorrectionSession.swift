@@ -171,8 +171,8 @@ enum CorrectionClipboard {
         } else {
             // Kept for exactly this request (document and code); the user is told where it waits.
             request.keep(answer: text)
-            let notice = request.name.map { "Antwort für „\($0)“ liegt bereit – öffne das Dokument" }
-                ?? "Antwort der KI liegt bereit – öffne das Dokument der Anfrage"
+            let notice = request.name.map { tr("Antwort für „\($0)“ liegt bereit – öffne das Dokument") }
+                ?? tr("Antwort der KI liegt bereit – öffne das Dokument der Anfrage")
             StickerNotices.shared.show(StickerImportReport.Message(text: notice, detail: nil, failed: false, pack: nil))
         }
         return true

@@ -29,23 +29,23 @@ enum StickerAI {
 
         var errorDescription: String? {
             switch self {
-            case .noKey: return "Kein Claude-API-Key hinterlegt. Trag ihn in den Einstellungen › Claude ein – oder nimm „Prompt kopieren“ für einen Chat."
+            case .noKey: return tr("Kein Claude-API-Key hinterlegt. Trag ihn in den Einstellungen › Claude ein – oder nimm „Prompt kopieren“ für einen Chat.")
             case let .onDevice(failure): return failure.message
-            case .emptyWish: return "Beschreib zuerst, wie der Sticker aussehen soll."
-            case .refused: return "Claude hat die Anfrage abgelehnt. Eine andere Beschreibung oder ein anderes Modell (Einstellungen › Claude › Sticker) kann helfen."
-            case .truncated: return "Die Antwort war zu lang und wurde abgeschnitten. Ein einfacheres Motiv oder eine niedrigere Stärke hilft."
-            case .unreadable: return "In Claudes Antwort ist kein brauchbares SVG. Versuch es noch einmal oder beschreib ein einfacheres Motiv."
-            case .network: return "Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?"
-            case .lost(.background): return "PenPDF war zu lange im Hintergrund, die Verbindung zu Claude wurde getrennt. Versuch es noch einmal."
-            case .lost: return "Die Verbindung zu Claude ist während der Antwort abgerissen. Versuch es noch einmal."
+            case .emptyWish: return tr("Beschreib zuerst, wie der Sticker aussehen soll.")
+            case .refused: return tr("Claude hat die Anfrage abgelehnt. Eine andere Beschreibung oder ein anderes Modell (Einstellungen › Claude › Sticker) kann helfen.")
+            case .truncated: return tr("Die Antwort war zu lang und wurde abgeschnitten. Ein einfacheres Motiv oder eine niedrigere Stärke hilft.")
+            case .unreadable: return tr("In Claudes Antwort ist kein brauchbares SVG. Versuch es noch einmal oder beschreib ein einfacheres Motiv.")
+            case .network: return tr("Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?")
+            case .lost(.background): return tr("PenPDF war zu lange im Hintergrund, die Verbindung zu Claude wurde getrennt. Versuch es noch einmal.")
+            case .lost: return tr("Die Verbindung zu Claude ist während der Antwort abgerissen. Versuch es noch einmal.")
             case let .aborted(type, message):
-                return type == "overloaded_error" ? "Claude war überlastet. Versuch es gleich noch einmal." : "Claude hat die Antwort abgebrochen (\(type)): \(message)"
+                return type == "overloaded_error" ? tr("Claude war überlastet. Versuch es gleich noch einmal.") : tr("Claude hat die Antwort abgebrochen (\(type)): \(message)")
             case let .api(status, message):
                 switch status {
-                case 401: return "Der Claude-API-Key ist ungültig."
-                case 429: return "Zu viele Anfragen oder Guthaben aufgebraucht: \(message)"
-                case 529: return "Claude ist gerade überlastet. Versuch es gleich noch einmal."
-                default: return "Claude-API-Fehler \(status): \(message)"
+                case 401: return tr("Der Claude-API-Key ist ungültig.")
+                case 429: return tr("Zu viele Anfragen oder Guthaben aufgebraucht: \(message)")
+                case 529: return tr("Claude ist gerade überlastet. Versuch es gleich noch einmal.")
+                default: return tr("Claude-API-Fehler \(status): \(message)")
                 }
             }
         }
@@ -62,7 +62,8 @@ enum StickerAI {
     }
 
     /// The SVG subset, as the model is told it.
-    static let formatDescription = """
+    static var formatDescription: String { AppLanguage.prompt(germanFormat, EnglishPrompts.stickerFormat) }
+    private static let germanFormat = """
         Ein Sticker ist ein einzelnes SVG-Bild für eine Notiz-App, die nur eine kleine Teilmenge von SVG zeichnen kann:
         - Wurzel: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">, der Hintergrund bleibt durchsichtig (keine Fläche über das ganze Bild).
         - Elemente: <g>, <path d>, <rect> (auch rx/ry), <circle>, <ellipse>, <line>, <polyline>, <polygon>.
@@ -75,26 +76,26 @@ enum StickerAI {
         """
 
     static var systemPrompt: String {
-        formatDescription + """
+        formatDescription + AppLanguage.prompt("""
 
 
         Du zeichnest solche Sticker. Setze den Wunsch genau um. Antworte ausschließlich mit dem SVG-Code, von <svg bis </svg>, \
         ohne Text davor oder danach.
-        """
+        """, EnglishPrompts.stickerTask)
     }
 
     static func userText(wish: String) -> String {
-        "Wunsch:\n" + String(wish.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxWish))
+        AppLanguage.prompt("Wunsch:\n", "Wish:\n") + String(wish.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxWish))
     }
 
     /// The prompt for a chat ("Prompt kopieren").
     /// With `code`, the answer is asked to end with the code's line (ClipboardAnswer.swift).
     static func chatPrompt(wish: String, code: String? = nil) -> String {
-        let text = formatDescription + "\n\nZeichne diesen Sticker: " + wish.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxWish)
+        let text = formatDescription + "\n\n" + AppLanguage.prompt("Zeichne diesen Sticker: ", EnglishPrompts.stickerWish) + wish.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxWish)
         guard let code else {
-            return text + "\n\nAntworte nur mit dem SVG-Code, von <svg bis </svg>, weil die Antwort von einem Programm gelesen wird."
+            return text + "\n\n" + AppLanguage.prompt("Antworte nur mit dem SVG-Code, von <svg bis </svg>, weil die Antwort von einem Programm gelesen wird.", EnglishPrompts.stickerAnswer)
         }
-        return text + "\n\nAntworte nur mit dem SVG-Code, von <svg bis </svg>, und der Code-Zeile unten, weil die Antwort von einem Programm gelesen wird."
+        return text + "\n\n" + AppLanguage.prompt("Antworte nur mit dem SVG-Code, von <svg bis </svg>, und der Code-Zeile unten, weil die Antwort von einem Programm gelesen wird.", EnglishPrompts.stickerAnswerCode)
             + ClipboardAnswer.promptSuffix(code, inside: ClipboardAnswer.insideSVG(code))
     }
 

@@ -40,11 +40,11 @@ struct ToolBarState: Codable, Equatable {
 
         var label: String {
             switch self {
-            case .pen: return "Stift"
-            case .marker: return "Marker"
-            case .pencil: return "Bleistift"
-            case .eraser: return "Radierer"
-            case .lasso: return "Lasso"
+            case .pen: return tr("Stift")
+            case .marker: return tr("Marker")
+            case .pencil: return tr("Bleistift")
+            case .eraser: return tr("Radierer")
+            case .lasso: return tr("Lasso")
             }
         }
     }
@@ -194,7 +194,7 @@ enum EraserWidthLogic {
 /// stops short — the least surprising of the rules: free values shown sorted would move the dot that is being
 /// set, the neighbours as limits would block the slider halfway.
 enum ToolWidthLogic {
-    static let levelNames = ["Dünn", "Mittel", "Dick"]
+    static var levelNames: [String] { [tr("Dünn"), tr("Mittel"), tr("Dick")] }
 
     /// Whatever PencilKit allows, a width stays within these: thinner than a tenth of a point does not show,
     /// wider than 50 points (a twentieth of a sheet's width) is no stroke to write or mark with.
@@ -308,7 +308,7 @@ enum ToolWidthLogic {
     static func label(_ width: Double) -> String { "\(number(width)) pt" }
 
     /// "2,5 Punkt": a width as VoiceOver reads it.
-    static func spoken(_ width: Double) -> String { "\(number(width)) Punkt" }
+    static func spoken(_ width: Double) -> String { tr("\(number(width)) Punkt") }
 
     /// To a hundredth, without trailing zeros, with a decimal comma.
     private static func number(_ value: Double) -> String {

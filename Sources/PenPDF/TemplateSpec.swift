@@ -297,13 +297,13 @@ struct TemplateSpec: Equatable, Hashable, Sendable {
         var height: Double
     }
 
-    static let formats = [
+    static var formats: [Format] { [
         Format(id: "A4", name: "A4", width: 210, height: 297),
         Format(id: "A5", name: "A5", width: 148, height: 210),
         Format(id: "A3", name: "A3", width: 297, height: 420),
-        Format(id: "Letter", name: "US Letter", width: 215.9, height: 279.4),
-        Format(id: "16:9", name: "Folie 16:9", width: 142.88, height: 254),
-    ]
+        Format(id: "Letter", name: tr("US Letter"), width: 215.9, height: 279.4),
+        Format(id: "16:9", name: tr("Folie 16:9"), width: 142.88, height: 254),
+    ] }
 
     /// The preset these sizes are (either way round), if any.
     static func format(width: Double, height: Double) -> Format? {
@@ -398,9 +398,9 @@ enum TemplateProblem: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .notJSON: return "Im Text steht kein lesbares JSON-Objekt. Erwartet wird die Vorlage als JSON (in geschweiften Klammern)."
-        case .notATemplate: return "Das JSON beschreibt keine Vorlage: Es fehlen „layers“, „format“ und „paper“."
-        case .tooLarge: return "Der Text ist zu lang für eine Vorlage (mehr als 256 KB)."
+        case .notJSON: return tr("Im Text steht kein lesbares JSON-Objekt. Erwartet wird die Vorlage als JSON (in geschweiften Klammern).")
+        case .notATemplate: return tr("Das JSON beschreibt keine Vorlage: Es fehlen „layers“, „format“ und „paper“.")
+        case .tooLarge: return tr("Der Text ist zu lang für eine Vorlage (mehr als 256 KB).")
         }
     }
 }
@@ -438,10 +438,10 @@ extension TemplateSpec {
         }
         var notes = TemplateNotes()
         if let version = TemplateRead.number(root.first(["penpdf_template", "version"])), version > Double(Self.version) {
-            notes.add("Die Vorlage stammt aus einer neueren Version von PenPDF; was diese Version nicht kennt, fehlt.")
+            notes.add(tr("Die Vorlage stammt aus einer neueren Version von PenPDF; was diese Version nicht kennt, fehlt."))
         }
         let name = TemplateRead.cleanText(TemplateRead.string(root["name"]) ?? "", limit: maxNameLength)
-        var spec = TemplateSpec(name: name.isEmpty ? "Eigene Vorlage" : name, width: 210, height: 297, paper: .white, layers: [])
+        var spec = TemplateSpec(name: name.isEmpty ? tr("Eigene Vorlage") : name, width: 210, height: 297, paper: .white, layers: [])
 
         // Format and orientation.
         let format = root.first(["format", "size", "page"])
@@ -453,22 +453,22 @@ extension TemplateSpec {
                 spec.width = preset.width
                 spec.height = preset.height
             } else {
-                notes.add("Format „\(TemplateRead.cleanText(text, limit: 20))“ unbekannt: A4 genommen.")
+                notes.add(tr("Format „\(TemplateRead.cleanText(text, limit: 20))“ unbekannt: A4 genommen."))
             }
         case .object?:
             let w = TemplateRead.number(format?.first(["width", "w"]))
             let h = TemplateRead.number(format?.first(["height", "h"]))
             if let w, let h {
-                spec.width = notes.clamp(w, sizeRange, "Seitenbreite")
-                spec.height = notes.clamp(h, sizeRange, "Seitenhöhe")
+                spec.width = notes.clamp(w, sizeRange, tr("Seitenbreite"))
+                spec.height = notes.clamp(h, sizeRange, tr("Seitenhöhe"))
                 portraitDefault = false
             } else {
-                notes.add("Format ohne Breite und Höhe: A4 genommen.")
+                notes.add(tr("Format ohne Breite und Höhe: A4 genommen."))
             }
         case nil:
             break
         default:
-            notes.add("Format nicht lesbar: A4 genommen.")
+            notes.add(tr("Format nicht lesbar: A4 genommen."))
         }
         let orientation = TemplateRead.string(root.first(["orientation", "ausrichtung"]))?.lowercased()
         let landscape: Bool? = orientation.flatMap { ["landscape", "quer", "querformat", "horizontal"].contains($0) ? true
@@ -481,12 +481,12 @@ extension TemplateSpec {
         }
         spec.width = TemplateRead.round(spec.width)
         spec.height = TemplateRead.round(spec.height)
-        spec.paper = notes.color(root.first(["paper", "background", "papier"]), .white, "Papierfarbe")
+        spec.paper = notes.color(root.first(["paper", "background", "papier"]), .white, tr("Papierfarbe"))
 
         // Layers.
         if let layers = root.first(["layers", "ebenen"]) {
             guard case let .array(items) = layers else {
-                notes.add("„layers“ ist keine Liste: keine Ebenen übernommen.")
+                notes.add(tr("„layers“ ist keine Liste: keine Ebenen übernommen."))
                 return .success(Reading(spec: spec, notes: notes.list))
             }
             var unknown = 0, dropped = 0
@@ -499,8 +499,8 @@ extension TemplateSpec {
                 }
             }
             dropped += max(0, items.count - 400)
-            if unknown > 0 { notes.add(unknown == 1 ? "1 Ebene unbekannter Art oder ohne Inhalt weggelassen." : "\(unknown) Ebenen unbekannter Art oder ohne Inhalt weggelassen.") }
-            if dropped > 0 { notes.add("Mehr als \(maxLayers) Ebenen: \(dropped) weggelassen.") }
+            if unknown > 0 { notes.add(unknown == 1 ? tr("1 Ebene unbekannter Art oder ohne Inhalt weggelassen.") : tr("\(unknown) Ebenen unbekannter Art oder ohne Inhalt weggelassen.")) }
+            if dropped > 0 { notes.add(tr("Mehr als \(maxLayers) Ebenen: \(dropped) weggelassen.")) }
         }
         return .success(Reading(spec: spec, notes: notes.list))
     }
@@ -521,24 +521,24 @@ extension TemplateSpec {
         let r = TemplateRead.self
         func num(_ keys: [String]) -> Double? { r.number(value.first(keys)) }
         func percentUnit() -> Bool { (r.string(value.first(["unit", "einheit"])) ?? "").contains("%") || r.string(value.first(["unit"]))?.lowercased() == "percent" }
-        let strokeName = "Strichstärke"
+        let strokeName = tr("Strichstärke")
         switch kind {
         case .lines, .grid, .dots:
             let fallback = kind == .lines ? 8.0 : 5.0
-            layer.spacing = notes.clamp(num(["spacing", "abstand", "size"]) ?? fallback, spacingRange, "Abstand")
+            layer.spacing = notes.clamp(num(["spacing", "abstand", "size"]) ?? fallback, spacingRange, tr("Abstand"))
             if kind == .dots {
-                layer.radius = notes.clamp(num(["radius", "r"]) ?? (num(["size", "diameter"]).map { $0 / 2 }) ?? 0.35, radiusRange, "Punktgröße")
+                layer.radius = notes.clamp(num(["radius", "r"]) ?? (num(["size", "diameter"]).map { $0 / 2 }) ?? 0.35, radiusRange, tr("Punktgröße"))
                 layer.radius = min(layer.radius, r.round(layer.spacing / 2))
-                layer.color = notes.color(value.first(["color", "colour", "farbe"]), dotGrey, "Farbe")
+                layer.color = notes.color(value.first(["color", "colour", "farbe"]), dotGrey, tr("Farbe"))
             } else {
                 layer.width = notes.clamp(num(["width", "line_width", "stroke_width"]) ?? (kind == .grid ? 0.2 : 0.25), widthRange, strokeName)
-                layer.color = notes.color(value.first(["color", "colour", "farbe"]), lineBlue, "Farbe")
+                layer.color = notes.color(value.first(["color", "colour", "farbe"]), lineBlue, tr("Farbe"))
             }
             if kind == .grid {
                 let every = num(["major_every", "major", "every"]) ?? 0
                 layer.majorEvery = Int(min(max(every.rounded(), 0), 50))
                 layer.majorWidth = notes.clamp(num(["major_width"]) ?? max(layer.width * 2, 0.4), widthRange, strokeName)
-                layer.majorColor = notes.color(value.first(["major_color"]), layer.color, "Farbe")
+                layer.majorColor = notes.color(value.first(["major_color"]), layer.color, tr("Farbe"))
             }
             if let area = value.first(["area", "bereich", "region"]) {
                 guard let parsed = Self.area(area, page: page, notes: &notes) else { return nil }
@@ -550,24 +550,24 @@ extension TemplateSpec {
                                                        "top": .top, "oben": .top, "bottom": .bottom, "unten": .bottom]
             layer.side = sides[side] ?? .left
             let extent = layer.side == .left || layer.side == .right ? page.width : page.height
-            layer.at = notes.clamp(num(["at", "offset", "distance", "x", "y", "position_mm"]) ?? 25, 0...extent, "Randabstand")
+            layer.at = notes.clamp(num(["at", "offset", "distance", "x", "y", "position_mm"]) ?? 25, 0...extent, tr("Randabstand"))
             layer.width = notes.clamp(num(["width", "line_width"]) ?? 0.4, widthRange, strokeName)
-            layer.color = notes.color(value.first(["color", "colour", "farbe"]), marginRed, "Farbe")
+            layer.color = notes.color(value.first(["color", "colour", "farbe"]), marginRed, tr("Farbe"))
         case .line:
             layer.percent = percentUnit()
             let maxX = layer.percent ? 100 : page.width, maxY = layer.percent ? 100 : page.height
             guard let x1 = num(["x1"]), let y1 = num(["y1"]), let x2 = num(["x2"]), let y2 = num(["y2"]) else { return nil }
-            layer.x1 = notes.clamp(x1, 0...maxX, "Position")
-            layer.y1 = notes.clamp(y1, 0...maxY, "Position")
-            layer.x2 = notes.clamp(x2, 0...maxX, "Position")
-            layer.y2 = notes.clamp(y2, 0...maxY, "Position")
+            layer.x1 = notes.clamp(x1, 0...maxX, tr("Position"))
+            layer.y1 = notes.clamp(y1, 0...maxY, tr("Position"))
+            layer.x2 = notes.clamp(x2, 0...maxX, tr("Position"))
+            layer.y2 = notes.clamp(y2, 0...maxY, tr("Position"))
             layer.width = notes.clamp(num(["width", "line_width"]) ?? 0.3, widthRange, strokeName)
-            layer.color = notes.color(value.first(["color", "colour", "farbe"]), lineBlue, "Farbe")
+            layer.color = notes.color(value.first(["color", "colour", "farbe"]), lineBlue, tr("Farbe"))
         case .rect:
             guard let area = Self.area(value, page: page, notes: &notes) else { return nil }
             layer.area = area
-            layer.stroke = notes.optionalColor(value.first(["stroke", "border", "rahmen", "color"]), "Rahmenfarbe")
-            layer.fill = notes.optionalColor(value.first(["fill", "background", "füllung"]), "Füllfarbe")
+            layer.stroke = notes.optionalColor(value.first(["stroke", "border", "rahmen", "color"]), tr("Rahmenfarbe"))
+            layer.fill = notes.optionalColor(value.first(["fill", "background", "füllung"]), tr("Füllfarbe"))
             if layer.stroke == nil, layer.fill == nil { layer.stroke = lineBlue }
             layer.width = notes.clamp(num(["width", "stroke_width", "line_width"]) ?? 0.3, widthRange, strokeName)
         case .text:
@@ -576,10 +576,10 @@ extension TemplateSpec {
             layer.text = text
             layer.percent = percentUnit()
             let maxX = layer.percent ? 100 : page.width, maxY = layer.percent ? 100 : page.height
-            layer.x1 = notes.clamp(num(["x"]) ?? 10, 0...maxX, "Position")
-            layer.y1 = notes.clamp(num(["y"]) ?? 10, 0...maxY, "Position")
-            layer.size = notes.clamp(num(["size", "font_size", "height", "größe"]) ?? 4, textSizeRange, "Schriftgröße")
-            layer.color = notes.color(value.first(["color", "colour", "farbe"]), dotGrey, "Farbe")
+            layer.x1 = notes.clamp(num(["x"]) ?? 10, 0...maxX, tr("Position"))
+            layer.y1 = notes.clamp(num(["y"]) ?? 10, 0...maxY, tr("Position"))
+            layer.size = notes.clamp(num(["size", "font_size", "height", "größe"]) ?? 4, textSizeRange, tr("Schriftgröße"))
+            layer.color = notes.color(value.first(["color", "colour", "farbe"]), dotGrey, tr("Farbe"))
             if case let .bool(bold)? = value.first(["bold", "fett"]) { layer.bold = bold }
         }
         return layer
@@ -591,10 +591,10 @@ extension TemplateSpec {
         let unit = (r.string(value.first(["unit", "einheit"])) ?? "").lowercased()
         let percent = unit.contains("%") || unit == "percent"
         let maxX = percent ? 100 : page.width, maxY = percent ? 100 : page.height
-        let x = notes.clamp(r.number(value.first(["x", "left"])) ?? 0, 0...maxX, "Position")
-        let y = notes.clamp(r.number(value.first(["y", "top"])) ?? 0, 0...maxY, "Position")
-        let w = notes.clamp(r.number(value.first(["w", "width"])) ?? (maxX - x), 0...(maxX - x), "Breite")
-        let h = notes.clamp(r.number(value.first(["h", "height"])) ?? (maxY - y), 0...(maxY - y), "Höhe")
+        let x = notes.clamp(r.number(value.first(["x", "left"])) ?? 0, 0...maxX, tr("Position"))
+        let y = notes.clamp(r.number(value.first(["y", "top"])) ?? 0, 0...maxY, tr("Position"))
+        let w = notes.clamp(r.number(value.first(["w", "width"])) ?? (maxX - x), 0...(maxX - x), tr("Breite"))
+        let h = notes.clamp(r.number(value.first(["h", "height"])) ?? (maxY - y), 0...(maxY - y), tr("Höhe"))
         guard w > 0, h > 0 else { return nil }
         return TemplateArea(x: x, y: y, w: w, h: h, percent: percent)
     }
@@ -611,7 +611,7 @@ struct TemplateNotes {
     /// `value` in `range`, rounded to 0.01; a note when it had to move.
     mutating func clamp(_ value: Double, _ range: ClosedRange<Double>, _ what: String) -> Double {
         guard value.isFinite else {
-            add("\(what): kein gültiger Wert, \(JSONValue.numberText(range.lowerBound)) genommen.")
+            add(tr("\(what): kein gültiger Wert, \(JSONValue.numberText(range.lowerBound)) genommen."))
             return range.lowerBound
         }
         let clamped = TemplateRead.round(min(max(value, range.lowerBound), range.upperBound))
@@ -624,7 +624,7 @@ struct TemplateNotes {
     mutating func color(_ value: JSONValue?, _ fallback: ReaderColor, _ what: String) -> ReaderColor {
         guard let value, value != .null else { return fallback }
         if let text = TemplateRead.string(value), let color = ReaderColor(hex: text) { return color }
-        add("\(what) nicht lesbar (erwartet „#RRGGBB“): Standard genommen.")
+        add(tr("\(what) nicht lesbar (erwartet „#RRGGBB“): Standard genommen."))
         return fallback
     }
 
@@ -635,7 +635,7 @@ struct TemplateNotes {
         guard let text = TemplateRead.string(value) else { return nil }
         if ["", "none", "transparent", "keine", "null"].contains(text.lowercased()) { return nil }
         if let color = ReaderColor(hex: text) { return color }
-        add("\(what) nicht lesbar (erwartet „#RRGGBB“): weggelassen.")
+        add(tr("\(what) nicht lesbar (erwartet „#RRGGBB“): weggelassen."))
         return nil
     }
 }
@@ -815,10 +815,13 @@ struct TemplateOptions: Equatable, Sendable {
 
         var name: String {
             switch self {
-            case .blank: return "Leer"
-            case .grid: return "Kariert"
-            case .lines: return "Liniert"
-            case .dots: return "Punktraster"
+            case .blank:
+                // "Leer" said of a page, not of a folder.
+                let word = tr("leer")
+                return word.prefix(1).uppercased() + word.dropFirst()
+            case .grid: return tr("Kariert")
+            case .lines: return tr("Liniert")
+            case .dots: return tr("Punktraster")
             }
         }
     }
@@ -930,8 +933,8 @@ extension TemplateOptions {
 
 extension TemplateSpec {
     /// The example in the description: Cornell notes on A4.
-    static let cornellExample = TemplateSpec(
-        name: "Cornell-Notizen", width: 210, height: 297, paper: .white,
+    static var cornellExample: TemplateSpec { TemplateSpec(
+        name: AppLanguage.prompt("Cornell-Notizen", "Cornell notes"), width: 210, height: 297, paper: .white,
         layers: [
             {
                 var l = TemplateLayer(kind: .rect)
@@ -943,7 +946,7 @@ extension TemplateSpec {
             }(),
             {
                 var l = TemplateLayer(kind: .text)
-                l.x1 = 8; l.y1 = 8; l.size = 4; l.color = ReaderColor(hex: "#8E99A8")!; l.text = "Thema · Datum"
+                l.x1 = 8; l.y1 = 8; l.size = 4; l.color = ReaderColor(hex: "#8E99A8")!; l.text = AppLanguage.prompt("Thema · Datum", "Topic · Date")
                 return l
             }(),
             {
@@ -964,14 +967,18 @@ extension TemplateSpec {
             }(),
             {
                 var l = TemplateLayer(kind: .text)
-                l.x1 = 8; l.y1 = 244; l.size = 3.5; l.color = ReaderColor(hex: "#8E99A8")!; l.text = "Zusammenfassung"
+                l.x1 = 8; l.y1 = 244; l.size = 3.5; l.color = ReaderColor(hex: "#8E99A8")!; l.text = AppLanguage.prompt("Zusammenfassung", "Summary")
                 return l
             }(),
-        ]).normalized
+        ]).normalized }
 
     /// The format in words, with one example: the system prompt of the API request and the head of the copied prompt.
     static var formatDescription: String {
-        """
+        guard AppLanguage.isGerman else {
+            return EnglishPrompts.templateFormat(maxName: maxNameLength, maxText: maxTextLength, maxLayers: maxLayers,
+                                                 size: Int(sizeRange.lowerBound)...Int(sizeRange.upperBound), example: cornellExample.json.text(pretty: true))
+        }
+        return """
         PenPDF-Seitenvorlage, Format "penpdf_template": 1. Eine Vorlage ist ein JSON-Objekt, das eine leere Seite \
         beschreibt, auf die man mit dem Stift schreibt. Alle Längen in Millimetern, gemessen von der linken oberen \
         Ecke der Seite (x nach rechts, y nach unten). Farben als "#RRGGBB".
@@ -1013,15 +1020,16 @@ extension TemplateSpec {
     /// With `code`, the answer is asked to end with the code's line (ClipboardAnswer.swift).
     static func chatPrompt(wish: String, base: TemplateSpec?, code: String? = nil) -> String {
         var text = formatDescription + "\n\n"
-        text += "Erstelle eine Vorlage nach diesem Wunsch:\n" + wish.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
+        text += AppLanguage.prompt("Erstelle eine Vorlage nach diesem Wunsch:\n", EnglishPrompts.templateWish) + wish.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
         if let base {
-            text += "\nGehe von dieser Vorlage aus und ändere nur, was der Wunsch verlangt:\n" + base.json.text(pretty: true) + "\n"
+            text += "\n" + AppLanguage.prompt("Gehe von dieser Vorlage aus und ändere nur, was der Wunsch verlangt:\n", EnglishPrompts.templateBase) + base.json.text(pretty: true) + "\n"
         }
+        text += AppLanguage.note("Unless the wish asks for something else, write the name of the template and its labels")
         if let code {
-            text += "\nAntworte ausschließlich mit dem JSON-Objekt der Vorlage, ohne Text davor oder danach außer der Code-Zeile unten, weil die Antwort von einem Programm gelesen wird."
+            text += "\n" + AppLanguage.prompt("Antworte ausschließlich mit dem JSON-Objekt der Vorlage, ohne Text davor oder danach außer der Code-Zeile unten, weil die Antwort von einem Programm gelesen wird.", EnglishPrompts.templateAnswerCode)
             text += ClipboardAnswer.promptSuffix(code, inside: ClipboardAnswer.insideJSON(code))
         } else {
-            text += "\nAntworte ausschließlich mit dem JSON-Objekt der Vorlage, ohne Text davor oder danach, weil die Antwort von einem Programm gelesen wird."
+            text += "\n" + AppLanguage.prompt("Antworte ausschließlich mit dem JSON-Objekt der Vorlage, ohne Text davor oder danach, weil die Antwort von einem Programm gelesen wird.", EnglishPrompts.templateAnswer)
         }
         return text
     }

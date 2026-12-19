@@ -149,9 +149,9 @@ enum TemplatePDF {
 
         var errorDescription: String? {
             switch self {
-            case .unreadable: return "Das PDF der Vorlage lässt sich nicht lesen."
-            case .locked: return "Das PDF ist mit einem Passwort geschützt und kann nicht als Vorlage dienen."
-            case .cannotWrite: return "Das neue Dokument konnte nicht geschrieben werden."
+            case .unreadable: return tr("Das PDF der Vorlage lässt sich nicht lesen.")
+            case .locked: return tr("Das PDF ist mit einem Passwort geschützt und kann nicht als Vorlage dienen.")
+            case .cannotWrite: return tr("Das neue Dokument konnte nicht geschrieben werden.")
             }
         }
     }

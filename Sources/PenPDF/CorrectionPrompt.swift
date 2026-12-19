@@ -16,7 +16,8 @@ enum CorrectionPrompt {
     /// The kind of answer waited for in the clipboard (ClipboardAnswer).
     static let clipboardKind = "review"
 
-    static let intro = """
+    static var intro: String { AppLanguage.prompt(germanIntro, EnglishPrompts.intro) }
+    private static let germanIntro = """
     Du gibst Rückmeldung zu handschriftlicher Arbeit. Du bekommst nummerierte Bilder von Seiten: oft gedruckter \
     Text (Angabe, Vorlage, Skript), darauf oder daneben die Handschrift. Worum es geht und woran die Arbeit zu \
     messen ist, erkennst du selbst. Beurteilt wird die Handschrift; das Gedruckte ist ihr Kontext.
@@ -26,16 +27,20 @@ enum CorrectionPrompt {
     Mittel der App, wo sie helfen: gegliederte Erklärungen, gesetzte Formeln, Schritt-für-Schritt-Erklärungen, Skizzen.
     """
 
-    static let prose = """
+    static var prose: String { AppLanguage.prompt(germanProse, EnglishPrompts.prose) }
+    private static let germanProse = """
     Antworte zuerst ganz normal mit deinem Feedback als Text. Er bleibt zum Nachlesen und Kopieren, auch ohne das \
     Blatt; nenne Stellen also so, dass man sie wiederfindet. Kein Markdown: die App zeigt den Text unformatiert.
     """
 
-    static let proseShort = "Schreib vor dem Block nur einen kurzen Satz mit dem Gesamteindruck; alles Weitere steht im Block."
+    static var proseShort: String {
+        AppLanguage.prompt("Schreib vor dem Block nur einen kurzen Satz mit dem Gesamteindruck; alles Weitere steht im Block.", EnglishPrompts.proseShort)
+    }
 
     /// The block: one example of its shape and what each field does in the app (so the model can use judgement
     /// instead of following rules). With `code` (copy and paste) the object carries the request's code first.
     static func block(code: String? = nil) -> String {
+        guard AppLanguage.isGerman else { return EnglishPrompts.block(code: code) }
         let codeField = code.map { #""code": "\#($0)", "# } ?? ""
         let codeRule = code.map { "\n- code: genau \"\($0)\"; daran erkennt die App, dass die Antwort zu dieser Anfrage gehört." } ?? ""
         // A chat (copy and paste) names the edges: four bare numbers are read in a chat's own habit just as well
@@ -106,15 +111,16 @@ enum CorrectionPrompt {
         - Höchstens 30 Beispiele, 100 Befunde und 8 Schritte je Befund; mehr schneidet die App ab. Gibt es keine \
         Handschrift, ist examples leer.
 
-        \(math)
+        \(germanMath)
 
-        \(sketch)
+        \(germanSketch)
         """
     }
 
     /// How summary, text and steps are written: no Markdown, formulas in a small LaTeX subset between single "$"
     /// (CorrectionMath reads exactly that).
-    static let math = #"""
+    static var math: String { AppLanguage.prompt(germanMath, EnglishPrompts.math) }
+    private static let germanMath = #"""
     Texte (summary, text, steps, Bildunterschriften) zeigt die App auf Karten:
     - Kein Markdown (keine **, #, Backticks, Aufzählungszeichen): es erschiene als Zeichen. Ein Zeilenumbruch (\n im JSON-String) beginnt einen neuen Absatz; kurze, getrennte Gedanken lesen sich auf einer Karte besser als ein langer Block.
     - Formeln und Symbole setzt die App, wenn sie zwischen einfachen Dollarzeichen stehen, auch kurze: $x^{2}$, $\frac{1}{3}$. Ein Absatz, der nur eine Formel ist, wird groß und mittig gesetzt. Nur dieser Begrenzer (kein $$, \( \), \[ \]).
@@ -123,7 +129,8 @@ enum CorrectionPrompt {
     """#
 
     /// What a sketch may hold: the SVG subset StickerSVG draws, how it is shown, the budget (CorrectionSketchReader).
-    static let sketch = #"""
+    static var sketch: String { AppLanguage.prompt(germanSketch, EnglishPrompts.sketch) }
+    private static let germanSketch = #"""
     Skizzen: Wo ein Bild mehr sagt als Worte (eine Anordnung, ein Verlauf, eine Zuordnung, ein Aufbau), kannst du "skizze": {"svg": "<svg …>…</svg>", "text": "kurze Bildunterschrift"} anfügen. Die App zeigt sie auf der Karte; auf Wunsch legt die Person sie als verschiebbares Bild aufs Blatt. Gezeichnet wird nur diese SVG-Auswahl, alles andere fällt weg:
     - <svg viewBox>, <g>, <path d> (alle Befehle), <rect>, <circle>, <ellipse>, <line>, <polyline>, <polygon>, <text> mit <tspan> (x, y, dx, dy, font-size, font-weight, text-anchor, dominant-baseline; reiner Text ohne $…$, Unicode wie ², √, π, → geht);
     - fill, stroke, stroke-width, stroke-dasharray, stroke-linecap, stroke-linejoin, opacity, transform (translate, scale, rotate, matrix), als Attribut oder in style;
@@ -132,15 +139,19 @@ enum CorrectionPrompt {
     Der Hintergrund ist Papier, weiß oder gelblich getönt: zeichne mit dunklen, kräftigen Farben, ohne weißen Hintergrund und ohne weiße Flächen, die etwas abdecken sollen. Eine viewBox von etwa 300 bis 600 Einheiten Breite mit Schrift ab font-size 14 bleibt auch klein lesbar. Höchstens etwa 8000 Zeichen und 300 Elemente je Skizze; eine Skizze, die die App nicht lesen kann, lässt sie weg, der Rest bleibt. Schreib die Attribute mit einfachen Anführungszeichen (viewBox='0 0 400 250'), dann muss im JSON-String nichts escaped werden.
     """#
 
-    static let format = block()
+    static var format: String { block() }
 
-    static let closing = """
-    Stehen frühere Befunde dabei, dann vergleiche: Nenne ausdrücklich, welche davon jetzt behoben sind, welche \
-    noch da sind und was neu ist. Was du nicht sicher lesen kannst, sagst du, statt zu raten. Antworte auf Deutsch.
-    """
+    static var closing: String {
+        guard AppLanguage.isGerman else { return EnglishPrompts.closing + " " + AppLanguage.answerRule }
+        return """
+        Stehen frühere Befunde dabei, dann vergleiche: Nenne ausdrücklich, welche davon jetzt behoben sind, welche \
+        noch da sind und was neu ist. Was du nicht sicher lesen kannst, sagst du, statt zu raten. \(AppLanguage.answerRule)
+        """
+    }
 
     /// A chat may already be going on: the usual answer first, the block only at the very end.
-    static let conversation = """
+    static var conversation: String { AppLanguage.prompt(germanConversation, EnglishPrompts.conversation) }
+    private static let germanConversation = """
     Das kann ein laufendes Gespräch sein. Antworte zuerst ganz normal, so wie es zum Gespräch passt (Erklärungen, \
     Hinweise, Antworten auf Fragen, was der Chat bisher gemacht hat). Erst danach, als Allerletztes deiner Antwort, \
     kommt genau ein Codeblock ```\(CorrectionAnswer.fence) mit dem JSON; nach dem Block steht nichts mehr.
@@ -155,7 +166,8 @@ enum CorrectionPrompt {
 
     /// The compact reminder of the answer format in a short request: the fence and the field names in one skeleton.
     static func formatReminder(code: String) -> String {
-        """
+        guard AppLanguage.isGerman else { return EnglishPrompts.formatReminder(code: code) }
+        return """
         Format wie in der ersten Anfrage: zuerst deine Antwort als Text, ganz am Ende genau ein Codeblock \
         ```\(CorrectionAnswer.fence), danach nichts mehr. Darin:
         {"code": "\(code)", "examples": [{"id", "title", "image", "box": {"left", "top", "right", "bottom"}, "correct", \
@@ -164,7 +176,9 @@ enum CorrectionPrompt {
     }
 
     /// The one sentence that stands for the earlier answers in a brief request.
-    static let historyAbove = "Deine früheren Antworten dazu stehen weiter oben in diesem Chat."
+    static var historyAbove: String {
+        AppLanguage.prompt("Deine früheren Antworten dazu stehen weiter oben in diesem Chat.", EnglishPrompts.historyAbove)
+    }
 
     /// What the request says about earlier rounds: only the findings that concern what its pictures show (`pictured`:
     /// the regions in them; a re-check names its own in its task and sends none), at most `limit`, short. `brief`
@@ -174,23 +188,28 @@ enum CorrectionPrompt {
         if brief {
             let titles = set.examples.filter { pictured.contains($0.region) && !$0.allFindings.isEmpty }.map(\.title)
             guard !titles.isEmpty else { return "" }
-            return "Frühere Befunde gibt es zu: \(titles.joined(separator: ", ")). \(historyAbove)"
+            let names = titles.joined(separator: ", ")
+            return AppLanguage.prompt("Frühere Befunde gibt es zu: \(names). \(historyAbove)", "There are earlier findings on: \(names). \(historyAbove)")
         }
         var lines: [String] = []
         for example in set.examples where pictured.contains(example.region) {
             for finding in example.allFindings where lines.count < limit {
                 let state: String
                 switch finding.status {
-                case .open: state = "offen"
-                case .improved: state = "verbessert, noch nicht geprüft"
-                case .fixed: state = "behoben"
+                case .open: state = AppLanguage.prompt("offen", "open")
+                case .improved: state = AppLanguage.prompt("verbessert, noch nicht geprüft", "improved, not checked yet")
+                case .fixed: state = AppLanguage.prompt("behoben", "fixed")
                 }
                 let text = finding.text.count > 200 ? String(finding.text.prefix(199)) + "…" : finding.text
-                lines.append("- \(example.title): \(finding.headline) (\(finding.isError ? "Fehler" : "Hinweis"), \(state)): \(text)")
+                lines.append("- \(example.title): \(finding.headline) (\(kind(finding)), \(state)): \(text)")
             }
         }
         guard !lines.isEmpty else { return "" }
-        return "Frühere Befunde zu dem, was die Bilder zeigen:\n" + lines.joined(separator: "\n")
+        return AppLanguage.prompt("Frühere Befunde zu dem, was die Bilder zeigen:\n", "Earlier findings on what the pictures show:\n") + lines.joined(separator: "\n")
+    }
+
+    private static func kind(_ finding: CorrectionFinding) -> String {
+        finding.isError ? AppLanguage.prompt("Fehler", "mistake") : AppLanguage.prompt("Hinweis", "hint")
     }
 
     static func system(_ mode: CorrectionAnswerMode, code: String? = nil) -> String {
@@ -205,23 +224,24 @@ enum CorrectionPrompt {
     /// the earlier answers): the ids of the findings to check only — the answer names them in "fixed" and "of" — and
     /// that the rest is above.
     static func recheckTask(_ examples: [CorrectionExample], brief: Bool = false) -> String {
-        var text = """
+        var text = AppLanguage.prompt("""
         Das ist eine Nachkontrolle: Die Person hat die Beispiele nach deiner letzten Korrektur verbessert. Jedes \
         Bild zeigt ein Beispiel:
-        """
+        """, EnglishPrompts.recheckHead)
         for (index, example) in examples.enumerated() {
             if brief {
                 let ids = example.allFindings.filter { $0.status != .fixed }.map(\.id)
-                text += "\n\nBild \(index): \(example.title) (id \(example.id))."
-                if !ids.isEmpty { text += " Zu prüfen: \(ids.joined(separator: ", "))." }
+                text += "\n\n\(CorrectionChatPicture.label(index)): \(example.title) (id \(example.id))."
+                if !ids.isEmpty { text += AppLanguage.prompt(" Zu prüfen: ", " To check: ") + ids.joined(separator: ", ") + "." }
                 continue
             }
-            text += "\n\nBild \(index): \(example.title) (id \(example.id)). Damals gefunden:"
+            text += "\n\n\(CorrectionChatPicture.label(index)): \(example.title) (id \(example.id)). " + AppLanguage.prompt("Damals gefunden:", "Found then:")
             for finding in example.allFindings where finding.status != .fixed {
-                text += "\n- \(finding.id) [\(finding.isError ? "Fehler" : "Hinweis")] \(finding.headline): \(finding.text)"
+                text += "\n- \(finding.id) [\(kind(finding))] \(finding.headline): \(finding.text)"
             }
         }
-        if brief { text += "\n\nWas du damals zu diesen Befunden geschrieben hast, steht weiter oben in diesem Chat." }
+        if brief { text += AppLanguage.prompt("\n\nWas du damals zu diesen Befunden geschrieben hast, steht weiter oben in diesem Chat.", "\n\nWhat you wrote about these findings then is further up in this chat.") }
+        guard AppLanguage.isGerman else { return text + "\n\n" + EnglishPrompts.recheckRules }
         text += """
 
 
@@ -234,6 +254,12 @@ enum CorrectionPrompt {
         return text
     }
 
+    private static func pictures(_ count: Int) -> String {
+        if count == 1 { return AppLanguage.prompt("Das angehängte Bild ist Bild 0.", "The attached picture is image 0.") }
+        return AppLanguage.prompt("Die \(count) angehängten Bilder sind Bild 0 bis Bild \(count - 1); jedes trägt seine Nummer oben links.",
+                                  "The \(count) attached pictures are image 0 to image \(count - 1); each carries its number at the top left.")
+    }
+
     /// One message for an ordinary chat (copy and paste): the task, the pictures attached in their order, what
     /// earlier rounds found there (`context`), the format with the request's code inside the block, and the order
     /// of a running conversation (the usual answer first, the block last).
@@ -242,34 +268,28 @@ enum CorrectionPrompt {
     static func chat(mode: CorrectionAnswerMode, images: Int, context: String = "", extra: String, task: String?,
                      code: String, short: Bool = false) -> String {
         if short, mode != .text {
-            var text = "Weitere Anfrage in diesem Chat: Die vollständigen Regeln und das Antwortformat stehen in der ersten Anfrage weiter oben; sie gelten unverändert."
+            var text = AppLanguage.prompt("Weitere Anfrage in diesem Chat: Die vollständigen Regeln und das Antwortformat stehen in der ersten Anfrage weiter oben; sie gelten unverändert.", EnglishPrompts.shortRequest)
             if mode == .mode { text += " " + proseShort }
             text += "\n\n"
             if !context.isEmpty { text += context + "\n\n" }
-            text += images == 1
-                ? "Das angehängte Bild ist Bild 0."
-                : "Die \(images) angehängten Bilder sind Bild 0 bis Bild \(images - 1); jedes trägt seine Nummer oben links."
-            text += " " + (task ?? "Korrigiere die Handschrift darin.")
+            text += pictures(images)
+            text += " " + (task ?? AppLanguage.prompt("Korrigiere die Handschrift darin.", "Correct the handwriting in it."))
             if !extra.isEmpty { text += "\n\n" + extra }
             return text + "\n\n" + formatReminder(code: code) + "\n\n\(ClipboardAnswer.requestMarker) \(code)"
         }
         var text = mode == .text ? system(mode) : conversation + "\n\n" + system(mode, code: code)
         text += "\n\n"
         if !context.isEmpty { text += context + "\n\n" }
-        text += images == 1
-            ? "Das angehängte Bild ist Bild 0."
-            : "Die \(images) angehängten Bilder sind Bild 0 bis Bild \(images - 1); jedes trägt seine Nummer oben links."
-        text += " " + (task ?? "Korrigiere die Handschrift darin.")
+        text += pictures(images)
+        text += " " + (task ?? AppLanguage.prompt("Korrigiere die Handschrift darin.", "Correct the handwriting in it."))
         if !extra.isEmpty { text += "\n\n" + extra }
         if mode == .text {
-            text += """
-
-
+            text += "\n\n" + AppLanguage.prompt("""
             Antworte ausschließlich mit einem JSON-Objekt in einem Codeblock, weil die Antwort von einem Programm \
             gelesen wird. Form:
 
             {"code": "\(code)", "feedback": "…", "marks": [{"image": 0, "x": 0, "y": 0, "width": 0, "height": 0, "kind": "error", "text": "…"}]}
-            """
+            """, EnglishPrompts.textForm(code: code))
             // The request's own mark keeps the app from taking the request, still in the clipboard, for the answer.
             return text + ClipboardAnswer.promptSuffix(code)
         }
@@ -294,9 +314,9 @@ enum ChatRequestStyle: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .full: return "Vollständig"
-        case .noHistory: return "Ohne frühere Antworten"
-        case .short: return "Kurz – auch ohne Formatbeschreibung"
+        case .full: return tr("Vollständig")
+        case .noHistory: return tr("Ohne frühere Antworten")
+        case .short: return tr("Kurz – auch ohne Formatbeschreibung")
         }
     }
 
@@ -410,7 +430,7 @@ enum CorrectionChatPicture {
         }
     }
 
-    static func label(_ index: Int) -> String { "Bild \(index)" }
+    static func label(_ index: Int) -> String { AppLanguage.prompt("Bild \(index)", "Image \(index)") }
 
     /// Size of the scale's numbers and the label (pixels), from the picture's shorter edge.
     static func fontSize(width: Double, height: Double) -> Double { max(11, min(width, height) * 0.018) }

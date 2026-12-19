@@ -24,7 +24,7 @@ enum ExamTimerLogic {
         var kind: Kind = .interval
     }
 
-    static let endText = "Zeit abgelaufen"
+    static var endText: String { tr("Zeit abgelaufen") }
 
     static func minutes(_ seconds: TimeInterval) -> Int { Int((seconds / 60).rounded()) }
 
@@ -39,13 +39,13 @@ enum ExamTimerLogic {
         if every > 0 {
             var mark = TimeInterval(every) * 60
             while mark < cutoff {
-                notices.append(Notice(at: mark, text: "\(minutes(mark)) min vorbei – noch \(minutes(duration - mark)) min", kind: .interval))
+                notices.append(Notice(at: mark, text: tr("\(minutes(mark)) min vorbei – noch \(minutes(duration - mark)) min"), kind: .interval))
                 mark += TimeInterval(every) * 60
             }
         }
         for minutes in warnings {
             notices.append(Notice(at: duration - TimeInterval(minutes) * 60,
-                                  text: minutes == 1 ? "Noch 1 Minute" : "Noch \(minutes) Minuten", kind: .warning))
+                                  text: minutes == 1 ? tr("Noch 1 Minute") : tr("Noch \(minutes) Minuten"), kind: .warning))
         }
         notices.append(Notice(at: duration, text: endText, kind: .end))
         return notices
@@ -66,23 +66,23 @@ enum ExamTimerLogic {
     static func remaining(duration: TimeInterval, elapsed: TimeInterval) -> String {
         let left = max(0, duration - elapsed)
         let total = Int((left / 60).rounded(.up))
-        return total >= 60 ? "\(total / 60) h \(total % 60) min" : "\(total) min"
+        return total >= 60 ? tr("\(total / 60) h \(total % 60) min") : tr("\(total) min")
     }
 
     /// What a tap on the ring says.
     static func status(duration: TimeInterval, elapsed: TimeInterval, paused: Bool) -> String {
         if elapsed >= duration {
             let over = Int((elapsed - duration) / 60)
-            return over < 1 ? endText : "\(endText) – vor \(over) min"
+            return over < 1 ? endText : tr("\(endText) – vor \(over) min")
         }
         let rest = remaining(duration: duration, elapsed: elapsed)
-        return paused ? "Pausiert – noch \(rest)" : "Noch \(rest)"
+        return paused ? tr("Pausiert – noch \(rest)") : tr("Noch \(rest)")
     }
 
     /// The first line of the timer's part of the reader's menu.
     static func menuText(duration: TimeInterval, elapsed: TimeInterval, paused: Bool) -> String {
-        if elapsed >= duration { return "Prüfungs-Timer: \(endText)" }
-        return "Prüfungs-Timer\(paused ? " pausiert" : ""): noch \(remaining(duration: duration, elapsed: elapsed))"
+        if elapsed >= duration { return tr("Prüfungs-Timer: \(endText)") }
+        return tr("Prüfungs-Timer\(paused ? tr(" pausiert") : ""): noch \(remaining(duration: duration, elapsed: elapsed))")
     }
 }
 
@@ -186,9 +186,9 @@ enum PomodoroLogic {
 
         var name: String {
             switch self {
-            case .work: return "Arbeit"
-            case .shortBreak: return "Kurze Pause"
-            case .longBreak: return "Lange Pause"
+            case .work: return tr("Arbeit")
+            case .shortBreak: return tr("Kurze Pause")
+            case .longBreak: return tr("Lange Pause")
             }
         }
     }
@@ -238,9 +238,9 @@ enum PomodoroLogic {
     /// What is said when a phase begins.
     static func announcement(of phase: Phase, plan: Plan) -> String {
         switch phase.kind {
-        case .work: return "Arbeit – Runde \(phase.round) von \(plan.rounds), \(plan.work) min"
-        case .shortBreak: return "Kurze Pause – \(plan.shortBreak) min"
-        case .longBreak: return "Lange Pause – \(plan.longBreak) min"
+        case .work: return tr("Arbeit – Runde \(phase.round) von \(plan.rounds), \(plan.work) min")
+        case .shortBreak: return tr("Kurze Pause – \(plan.shortBreak) min")
+        case .longBreak: return tr("Lange Pause – \(plan.longBreak) min")
         }
     }
 
@@ -255,12 +255,12 @@ enum PomodoroLogic {
     static func status(plan: Plan, elapsed: TimeInterval, paused: Bool) -> String {
         let current = phase(at: elapsed, plan: plan)
         let rest = ExamTimerLogic.remaining(duration: current.end, elapsed: elapsed)
-        let text = current.kind == .work ? "Arbeit · Runde \(current.round) von \(plan.rounds) · noch \(rest)" : "\(current.kind.name) · noch \(rest)"
-        return paused ? "Pausiert – \(text)" : text
+        let text = current.kind == .work ? tr("Arbeit · Runde \(current.round) von \(plan.rounds) · noch \(rest)") : tr("\(current.kind.name) · noch \(rest)")
+        return paused ? tr("Pausiert – \(text)") : text
     }
 
     static func menuText(plan: Plan, elapsed: TimeInterval, paused: Bool) -> String {
-        "Pomodoro\(paused ? " pausiert" : ""): \(status(plan: plan, elapsed: elapsed, paused: false))"
+        "Pomodoro\(paused ? tr(" pausiert") : ""): \(status(plan: plan, elapsed: elapsed, paused: false))"
     }
 
     /// Tomato red for work, green for the short and blue for the long break.
@@ -617,8 +617,8 @@ enum TimerNotificationLogic {
         case denied
     }
 
-    static let deniedText = "Mitteilungen sind für PenPDF nicht erlaubt: iPad-Einstellungen → Mitteilungen → PenPDF."
-    static let askText = "Beim nächsten Start eines Timers fragt das iPad, ob PenPDF Mitteilungen senden darf."
+    static var deniedText: String { tr("Mitteilungen sind für PenPDF nicht erlaubt: iPad-Einstellungen → Mitteilungen → PenPDF.") }
+    static var askText: String { tr("Beim nächsten Start eines Timers fragt das iPad, ob PenPDF Mitteilungen senden darf.") }
 
     /// The toggle shows on only while notifications can come (or are asked for at the next start).
     static func toggle(wanted: Bool, permission: Permission) -> Bool { wanted && permission != .denied }
@@ -760,12 +760,12 @@ final class ExamTimer: ObservableObject {
     /// Starts the exam timer; a timer that runs is ended.
     func begin(minutes: Int) {
         guard ExamTimerState.durations.contains(minutes) else {
-            say("Ungültige Dauer", seconds: 2.5)
+            say(tr("Ungültige Dauer"), seconds: 2.5)
             return
         }
         stopTicking()
         change { $0.begin(minutes: minutes) }
-        say("Timer läuft: \(minutes) min", seconds: 3)
+        say(tr("Timer läuft: \(minutes) min"), seconds: 3)
         run()
         scheduleNotifications(asking: true)
     }
@@ -775,7 +775,7 @@ final class ExamTimer: ObservableObject {
         stopTicking()
         let plan = TimerSettings.load().plan
         change { $0.beginPomodoro(plan: plan) }
-        say("Pomodoro läuft: Arbeit, \(plan.work) min", phase: .work, seconds: 3)
+        say(tr("Pomodoro läuft: Arbeit, \(plan.work) min"), phase: .work, seconds: 3)
         run()
         scheduleNotifications(asking: true)
     }
@@ -783,7 +783,7 @@ final class ExamTimer: ObservableObject {
     func stop() {
         guard let mode = state.mode else { return }
         clear()
-        say(mode == .pomodoro ? "Pomodoro beendet" : "Timer beendet", seconds: 2)
+        say(mode == .pomodoro ? tr("Pomodoro beendet") : tr("Timer beendet"), seconds: 2)
     }
 
     func togglePause() {
@@ -853,10 +853,8 @@ final class ExamTimer: ObservableObject {
             var detail: String?
             if late >= 60, let end = state.end {
                 // Back in the app after the end: when it was.
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "de")
-                formatter.dateFormat = "HH:mm"
-                detail = "um \(formatter.string(from: end)) Uhr"
+                let formatter = AppLanguage.formatter("HH:mm", other: "HHmm")
+                detail = tr("um \(formatter.string(from: end)) Uhr")
             }
             show(Banner(text: notice.text, detail: detail))
             if settings.haptic { buzz(.error) }
@@ -955,11 +953,11 @@ final class ExamTimer: ObservableObject {
         switch mode {
         case .exam:
             if elapsed < state.duration {
-                items.append((state.duration - elapsed, ExamTimerLogic.endText, "Prüfungs-Timer, \(ExamTimerLogic.minutes(state.duration)) min"))
+                items.append((state.duration - elapsed, ExamTimerLogic.endText, tr("Prüfungs-Timer, \(ExamTimerLogic.minutes(state.duration)) min")))
             }
         case .pomodoro:
             for phase in PomodoroLogic.changes(after: elapsed, count: Self.notificationIDs.count, plan: state.plan) {
-                items.append((phase.start - elapsed, PomodoroLogic.announcement(of: phase, plan: state.plan), "Pomodoro"))
+                items.append((phase.start - elapsed, PomodoroLogic.announcement(of: phase, plan: state.plan), tr("Pomodoro")))
             }
         }
         let requests = items.enumerated().filter { $0.element.after > 0 }.map { index, item -> UNNotificationRequest in

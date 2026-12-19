@@ -30,11 +30,11 @@ enum AppleModelStatus: Equatable, Sendable {
     var reason: String? {
         switch self {
         case .available: return nil
-        case .deviceNotEligible: return "Dieses iPad unterstützt Apple Intelligence nicht."
-        case .notEnabled: return "Apple Intelligence ist ausgeschaltet (Einstellungen › Apple Intelligence & Siri)."
-        case .notReady: return "Das Modell von Apple Intelligence wird noch geladen – später noch einmal."
-        case .systemTooOld: return "Apple Intelligence braucht iPadOS 26 oder neuer."
-        case .notInBuild: return "Diese PenPDF-Version wurde ohne Apple Intelligence gebaut."
+        case .deviceNotEligible: return tr("Dieses iPad unterstützt Apple Intelligence nicht.")
+        case .notEnabled: return tr("Apple Intelligence ist ausgeschaltet (Einstellungen › Apple Intelligence & Siri).")
+        case .notReady: return tr("Das Modell von Apple Intelligence wird noch geladen – später noch einmal.")
+        case .systemTooOld: return tr("Apple Intelligence braucht iPadOS 26 oder neuer.")
+        case .notInBuild: return tr("Diese PenPDF-Version wurde ohne Apple Intelligence gebaut.")
         }
     }
 }
@@ -55,9 +55,9 @@ indirect enum AnswerShape: Equatable, Sendable {
 
 enum AppleIntelligence {
     static let modelID = "apple-on-device"
-    static let name = "Apple Intelligence (auf dem Gerät)"
+    static var name: String { tr("Apple Intelligence (auf dem Gerät)") }
     /// Where a call reads pictures.
-    static let imagesMessage = "Apple Intelligence kann keine Bilder lesen – bitte ein Claude-Modell wählen oder Copy-and-paste nutzen."
+    static var imagesMessage: String { tr("Apple Intelligence kann keine Bilder lesen – bitte ein Claude-Modell wählen oder Copy-and-paste nutzen.") }
     /// Tokens for instructions, prompt and answer together, as iOS 26 has it.
     static let contextTokens = 4096
 
@@ -76,13 +76,13 @@ enum AppleIntelligence {
 
         var message: String {
             switch self {
-            case let .unavailable(status): return status.reason ?? "Apple Intelligence ist nicht verfügbar."
-            case .tooLong: return "Für Apple Intelligence war die Anfrage zu lang (das Modell auf dem Gerät hat nur wenig Platz). Weniger auf einmal oder ein Claude-Modell hilft."
-            case .refused: return "Apple Intelligence hat die Anfrage abgelehnt. Eine andere Beschreibung oder ein Claude-Modell kann helfen."
-            case .language: return "Apple Intelligence versteht die Sprache dieser Anfrage nicht."
-            case .busy: return "Apple Intelligence ist gerade beschäftigt. Versuch es gleich noch einmal."
-            case .cancelled: return "Abgebrochen."
-            case let .failed(text): return "Apple Intelligence hat nicht geantwortet: \(text)"
+            case let .unavailable(status): return status.reason ?? tr("Apple Intelligence ist nicht verfügbar.")
+            case .tooLong: return tr("Für Apple Intelligence war die Anfrage zu lang (das Modell auf dem Gerät hat nur wenig Platz). Weniger auf einmal oder ein Claude-Modell hilft.")
+            case .refused: return tr("Apple Intelligence hat die Anfrage abgelehnt. Eine andere Beschreibung oder ein Claude-Modell kann helfen.")
+            case .language: return tr("Apple Intelligence versteht die Sprache dieser Anfrage nicht.")
+            case .busy: return tr("Apple Intelligence ist gerade beschäftigt. Versuch es gleich noch einmal.")
+            case .cancelled: return tr("Abgebrochen.")
+            case let .failed(text): return tr("Apple Intelligence hat nicht geantwortet: \(text)")
             }
         }
     }

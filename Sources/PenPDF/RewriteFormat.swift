@@ -40,11 +40,11 @@ enum RewriteProblem: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .noBlocks:
-            return "Die Antwort der KI ließ sich nicht lesen (kein JSON mit „bloecke“). Das Foto bleibt, wie es ist – versuch es noch einmal."
+            return tr("Die Antwort der KI ließ sich nicht lesen (kein JSON mit „bloecke“). Das Foto bleibt, wie es ist – versuch es noch einmal.")
         case .empty:
-            return "Die KI hat keinen Inhalt erkannt. Das Foto bleibt, wie es ist."
+            return tr("Die KI hat keinen Inhalt erkannt. Das Foto bleibt, wie es ist.")
         case let .pageCount(expected, got):
-            return "Die Antwort hat \(got) Seiten, geschickt wurden \(expected) Bilder. Das Foto bleibt, wie es ist – versuch es einzeln."
+            return tr("Die Antwort hat \(got) Seiten, geschickt wurden \(expected) Bilder. Das Foto bleibt, wie es ist – versuch es einzeln.")
         }
     }
 }
@@ -61,7 +61,8 @@ enum RewriteFormat {
 
     // MARK: Prompt
 
-    static let systemPrompt = #"""
+    static var systemPrompt: String { AppLanguage.prompt(germanPrompt, EnglishPrompts.rewrite) }
+    private static let germanPrompt = #"""
     Du bekommst das Foto einer Seite: ein Tafelbild, eine handschriftliche Mitschrift, ein Blatt Papier oder
     Ähnliches. Setze den Inhalt sauber neu, als wäre er abgetippt: dieselben Inhalte in derselben Reihenfolge,
     nur ordentlich gesetzt.
@@ -88,17 +89,17 @@ enum RewriteFormat {
     """#
 
     /// The task under the picture(s) for the API: one picture, one page.
-    static let task = "Setze diese Seite sauber neu. Antworte nur mit dem JSON-Objekt."
+    static var task: String { AppLanguage.prompt("Setze diese Seite sauber neu. Antworte nur mit dem JSON-Objekt.", EnglishPrompts.rewriteTask) }
 
     /// The request for a chat: the rules, the pictures' order, and the code the answer repeats.
     static func chatPrompt(pictures: Int, code: String) -> String {
-        let pages = pictures <= 1 ? "" : """
+        let pages = pictures <= 1 ? "" : AppLanguage.prompt("""
 
 
         Es sind \(pictures) Bilder, jedes eine eigene Seite, in der Reihenfolge, in der sie eingefügt sind. Antworte dann mit
         {"seiten": [{"bloecke": [...]}, {"bloecke": [...]}, ...]} – genau \(pictures) Einträge, einer pro Bild, in derselben Reihenfolge.
-        """
-        return systemPrompt + pages + "\n\nAntworte in einem Codeblock (```json … ```), damit nichts verändert wird." + ClipboardAnswer.promptSuffix(code, inside: ClipboardAnswer.insideJSON(code))
+        """, EnglishPrompts.rewritePages(pictures))
+        return systemPrompt + pages + AppLanguage.prompt("\n\nAntworte in einem Codeblock (```json … ```), damit nichts verändert wird.", EnglishPrompts.rewriteChat) + ClipboardAnswer.promptSuffix(code, inside: ClipboardAnswer.insideJSON(code))
     }
 
     // MARK: Reading the answer
@@ -207,7 +208,7 @@ enum RewriteFormat {
                 return .sketch(svg: sketch.svg, caption: sketch.caption)
             }
             // A sketch that cannot be drawn: its caption at least, said as such.
-            return caption.isEmpty ? .paragraph("[Skizze]") : .paragraph("[Skizze: \(caption)]")
+            return caption.isEmpty ? .paragraph("[\(tr("Skizze"))]") : .paragraph("[\(tr("Skizze: \(caption)"))]")
         default:
             let body = text(entry)
             return body.isEmpty ? nil : .paragraph(body)

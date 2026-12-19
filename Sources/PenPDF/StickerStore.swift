@@ -18,6 +18,16 @@ struct StickerPack: Identifiable, Equatable {
     var animated: Set<String> = []
     /// Pictures with a width on the sheet of their own (millimetres; ReaderStickerGeometry.fixedSize).
     var sizes: [String: Double] = [:]
+
+    /// The name as shown: the two fixed packs in the app's language unless the user named them otherwise (the name in the
+    /// file and in Drive stays the same in every language).
+    var title: String {
+        switch (id, name) {
+        case (StickerStore.ownPack, "Eigene"): return tr("Eigene")
+        case (StickerStore.aiPack, "KI"): return tr("KI")
+        default: return name
+        }
+    }
 }
 
 final class StickerStore: @unchecked Sendable {
@@ -154,7 +164,7 @@ final class StickerStore: @unchecked Sendable {
         switch id {
         case Self.ownPack: fallback = "Eigene"
         case Self.aiPack: fallback = "KI"
-        default: fallback = "Paket"
+        default: fallback = tr("Paket")
         }
         let name = Self.cleanName(stored?.name ?? "")
         let created = stored?.created.flatMap { $0.isFinite ? Date(timeIntervalSince1970: $0) : nil }
@@ -187,7 +197,7 @@ final class StickerStore: @unchecked Sendable {
                 order.append(file)
             }
             let clean = Self.cleanName(name)
-            try writePackFile(PackFile(name: clean.isEmpty ? "Paket" : clean, created: now.timeIntervalSince1970, order: order), in: work)
+            try writePackFile(PackFile(name: clean.isEmpty ? tr("Paket") : clean, created: now.timeIntervalSince1970, order: order), in: work)
             try fileManager.moveItem(at: work, to: folder(id))
         } catch {
             try? fileManager.removeItem(at: work)
@@ -433,7 +443,7 @@ final class StickerStore: @unchecked Sendable {
                 let animated = unpacked.order.filter { StickerAnimation.name(forPNG: $0).map(gifs.contains) ?? false }
                 // A zip without widths (written by an app before them, 1.0.1): the widths here stay.
                 let sizes = unpacked.sizes.isEmpty ? (readPack(id)?.sizes ?? [:]) : unpacked.sizes
-                try writePackFile(PackFile(name: unpacked.name.isEmpty ? "Paket" : unpacked.name, created: unpacked.created, order: unpacked.order,
+                try writePackFile(PackFile(name: unpacked.name.isEmpty ? tr("Paket") : unpacked.name, created: unpacked.created, order: unpacked.order,
                                            animated: animated.isEmpty ? nil : animated, sizes: Self.sizes(sizes, in: unpacked.order)),
                                   in: work)
                 if fileManager.fileExists(atPath: folder(id).path) { try fileManager.removeItem(at: folder(id)) }

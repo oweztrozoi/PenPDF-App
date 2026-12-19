@@ -94,7 +94,7 @@ enum SelfTestLogic {
         let stored = (try? Data(contentsOf: library.files(for: doc.id).original)) ?? Data()
         probe.expect(stored == pdf, "das Original ist Byte für Byte das importierte PDF")
         probe.expect(doc.driveFileID.hasPrefix("local-") && doc.originalPending == true, "ohne Drive: wartet auf den Upload")
-        probe.expect(doc.onlyOnThisDevice && TileStatus(doc).text(relative: { _ in "" }) == "Nur auf diesem iPad",
+        probe.expect(doc.onlyOnThisDevice && TileStatus(doc).text(relative: { _ in "" }) == tr("Nur auf diesem iPad"),
                      "die Kachel sagt „Nur auf diesem iPad“")
         let second = try importPDF(pdf, name: "Kopie.pdf", into: library, context: context)
         probe.expect(second == .existing(library.doc(doc.id) ?? doc) || second.doc.id == doc.id, "dasselbe PDF noch einmal: kein zweites Dokument")
@@ -395,7 +395,7 @@ enum SelfTestLogic {
         probe.expect(timer.isPaused && timer.elapsed() == 1200, "nach einem Neustart noch pausiert bei 20 Minuten")
         _ = timer.togglePause()
         now = now.addingTimeInterval(65 * 60)
-        probe.expect(timer.tick(settings: settings).notice?.text == "Noch 5 Minuten", "fünf Minuten vor Schluss die Warnung")
+        probe.expect(timer.tick(settings: settings).notice?.text == tr("Noch \(5) Minuten"), "fünf Minuten vor Schluss die Warnung")
         timer.clear()
         probe.expect(!ExamTimerState(defaults: context.defaults, clock: clock).isActive, "beendet bleibt beendet")
         let plan = PomodoroLogic.Plan()

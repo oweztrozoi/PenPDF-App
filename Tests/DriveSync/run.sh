@@ -10,6 +10,10 @@ trap 'kill ${server:-} 2>/dev/null || true; rm -rf "$work"' EXIT
 source ~/.local/share/swiftly/env.sh
 
 # The real sources, minus the imports that only exist on the device.
+for f in Language LanguageAI EnglishPrompts; do cp "$src/$f.swift" "$work/"; done
+export PENPDF_ENGLISH="$here/../../Sprachen/en.json"
+# Every text of the app translated, every translation fitting.
+python3 "$here/../../Sprachen/pruefen.py" || { echo "Sprachen/en.json passt nicht zum Code."; exit 1; }
 for f in GoogleAuth DriveClient Config SyncLogic ScreenshotUpload ConfigStore Transcription ClaudeAPI ExamTimer NotesBackup ToolBarState PalmLogic PaperTint ReaderBackgroundLogic ScribbleErase \
          LibraryStore LibraryTree LibraryImport DriveFolders FilesMirror PDFPayload LibraryGrid SettingsSummary LibraryFolders \
          DriveTree LibrarySorting LibraryRecover SortingBlocks AppleIntelligence LibraryHome LibraryCreateActions; do cp "$src/$f.swift" "$work/"; done
@@ -75,6 +79,7 @@ phases="$phases scan-filter scan-pages rewrite-format rewrite-pages"
 phases="$phases dark-paper book-view large-docs"
 phases="$phases outline export-logic"
 phases="$phases chat-history"
+phases="$phases language language-ai prompts"
 [ $# -gt 0 ] && phases="$*"
 status=0
 for phase in $phases; do

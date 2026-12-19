@@ -33,9 +33,9 @@ struct DriveLocation: Codable, Hashable, Sendable {
 
     static let imported = DriveLocation(root: .imported)
 
-    static let rootNames: [Root: String] = [.myDrive: "Meine Ablage", .sharedWithMe: "Für mich freigegeben",
-                                            .imported: "Importiert", .other: "Google Drive"]
-    static let sharedDrivesName = "Geteilte Ablagen"
+    static var rootNames: [Root: String] { [.myDrive: tr("Meine Ablage"), .sharedWithMe: tr("Für mich freigegeben"),
+                                            .imported: tr("Importiert"), .other: tr("Google Drive")] }
+    static var sharedDrivesName: String { tr("Geteilte Ablagen") }
 
     /// The names from the top, as the library and the Files app show them:
     /// "Meine Ablage › Uni › Mathe", "Geteilte Ablagen › Fachschaft › Skripten", "Importiert".

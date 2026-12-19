@@ -52,6 +52,7 @@ enum StickerThumbnails {
 }
 
 struct StickerThumb: View {
+    @Environment(\.appLanguage) private var appLanguage
     let url: URL
     /// The animation beside the picture, played when animations are on.
     var animation: URL? = nil
@@ -102,6 +103,7 @@ extension AppModel {
 }
 
 struct StickerPickerView: View {
+    @Environment(\.appLanguage) private var appLanguage
     /// Places the sticker picture at the URL; false if it could not be.
     let place: (URL) -> Bool
     @EnvironmentObject private var model: AppModel
@@ -149,7 +151,7 @@ struct StickerPickerView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18, pinnedViews: [.sectionHeaders]) {
                     if library.packs.isEmpty {
-                        Text("Noch keine Sticker. Importiere eine ZIP-Datei mit PNG-, WebP- oder SVG-Bildern, ein WhatsApp-Sticker-Paket (.wastickers) oder einzelne Bilder – oder lass dir mit ✨ einen von Claude zeichnen.")
+                        Text(tr("Noch keine Sticker. Importiere eine ZIP-Datei mit PNG-, WebP- oder SVG-Bildern, ein WhatsApp-Sticker-Paket (.wastickers) oder einzelne Bilder – oder lass dir mit ✨ einen von Claude zeichnen."))
                             .foregroundStyle(.secondary)
                             .padding(.top, 24)
                     }
@@ -158,14 +160,14 @@ struct StickerPickerView: View {
                         Section {
                             grid(items(shownFavorites))
                         } header: {
-                            header(Text("Favoriten"), pack: nil)
+                            header(Text(tr("Favoriten")), pack: nil)
                         }
                     }
                     if !recentItems.isEmpty {
                         Section {
                             grid(recentItems)
                         } header: {
-                            header(Text("Zuletzt benutzt"), pack: nil)
+                            header(Text(tr("Zuletzt benutzt")), pack: nil)
                         }
                     }
                     ForEach(library.packs) { pack in
@@ -174,7 +176,7 @@ struct StickerPickerView: View {
                                 grid(pack.stickers.map { Item(pack: pack.id, name: $0) })
                             }
                         } header: {
-                            header(Text(pack.name), pack: pack)
+                            header(Text(pack.title), pack: pack)
                         }
                         .id(pack.id)
                     }
@@ -187,18 +189,18 @@ struct StickerPickerView: View {
             .onChange(of: notices.focus) { _, _ in scroll(reader) }
             .onChange(of: library.packs) { _, _ in scroll(reader) }
             }
-            .navigationTitle("Sticker")
+            .navigationTitle(tr("Sticker"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Schließen")) { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
-                    Button { making = true } label: { Label("Sticker mit KI erstellen", systemImage: "sparkles") }
+                    Button { making = true } label: { Label(tr("Sticker mit KI erstellen"), systemImage: "sparkles") }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         importing = true
                     } label: {
-                        if working { ProgressView() } else { Label("Sticker importieren …", systemImage: "square.and.arrow.down") }
+                        if working { ProgressView() } else { Label(tr("Sticker importieren …"), systemImage: "square.and.arrow.down") }
                     }
                     .disabled(working)
                 }
@@ -213,7 +215,7 @@ struct StickerPickerView: View {
                                                   forKey: StickerRecent.key)
                         dismiss()
                     } else {
-                        message = "Der Sticker ist gesichert, ließ sich hier aber nicht einfügen."
+                        message = tr("Der Sticker ist gesichert, ließ sich hier aber nicht einfügen.")
                     }
                 }
             }
@@ -226,16 +228,16 @@ struct StickerPickerView: View {
                 }
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button("OK") {} }
-            .alert("Paket umbenennen", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Name", text: $newName)
-                Button("Umbenennen") {
+            .alert(tr("Paket umbenennen"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                TextField(tr("Name"), text: $newName)
+                Button(tr("Umbenennen")) {
                     if let pack = renaming { try? StickerStore.shared.rename(pack.id, to: newName) }
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(tr("Abbrechen"), role: .cancel) {}
             }
-            .confirmationDialog(deleting.map { "„\($0.name)“ löschen?" } ?? "", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            .confirmationDialog(deleting.map { tr("„\($0.title)“ löschen?") } ?? "", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                                 titleVisibility: .visible) {
-                Button("Paket löschen", role: .destructive) {
+                Button(tr("Paket löschen"), role: .destructive) {
                     if let pack = deleting {
                         StickerStore.shared.deletePack(pack.id)
                         favorites = StickerPicks.removingPack(pack.id, from: favorites)
@@ -243,7 +245,7 @@ struct StickerPickerView: View {
                     }
                 }
             } message: {
-                Text("Sticker, die schon in Dokumenten kleben, bleiben dort.")
+                Text(tr("Sticker, die schon in Dokumenten kleben, bleiben dort."))
             }
         }
     }
@@ -282,7 +284,7 @@ struct StickerPickerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(collapsed.contains(pack.id) ? "Aufklappen" : "Zuklappen")
+                .accessibilityHint(collapsed.contains(pack.id) ? tr("Aufklappen") : tr("Zuklappen"))
             } else {
                 title.font(.headline)
             }
@@ -290,10 +292,10 @@ struct StickerPickerView: View {
             if let pack {
                 Menu {
                     Button {
-                        newName = pack.name
+                        newName = pack.title
                         renaming = pack
-                    } label: { Label("Umbenennen …", systemImage: "pencil") }
-                    Button(role: .destructive) { deleting = pack } label: { Label("Paket löschen", systemImage: "trash") }
+                    } label: { Label(tr("Umbenennen …"), systemImage: "pencil") }
+                    Button(role: .destructive) { deleting = pack } label: { Label(tr("Paket löschen"), systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis.circle").imageScale(.large)
                 }
@@ -315,7 +317,7 @@ struct StickerPickerView: View {
                         UserDefaults.standard.set(list, forKey: StickerRecent.key)
                         dismiss()
                     } else {
-                        message = "Der Sticker ließ sich hier nicht einfügen (Dokument schreibgeschützt oder höchstens \(ReaderStickerGeometry.maxPerSheet) Sticker je Seite)."
+                        message = tr("Der Sticker ließ sich hier nicht einfügen (Dokument schreibgeschützt oder höchstens \(ReaderStickerGeometry.maxPerSheet) Sticker je Seite).")
                     }
                 } label: {
                     StickerThumb(url: url, animation: animation)
@@ -330,20 +332,20 @@ struct StickerPickerView: View {
                         toggleFavorite(item.id)
                     } label: {
                         if favorites.contains(item.id) {
-                            Label("Aus Favoriten entfernen", systemImage: "star.slash")
+                            Label(tr("Aus Favoriten entfernen"), systemImage: "star.slash")
                         } else {
-                            Label("Zu Favoriten", systemImage: "star")
+                            Label(tr("Zu Favoriten"), systemImage: "star")
                         }
                     }
                     Button {
                         sizing = item
                     } label: {
-                        Label("Größe auf dem Blatt …", systemImage: "arrow.up.left.and.arrow.down.right")
+                        Label(tr("Größe auf dem Blatt …"), systemImage: "arrow.up.left.and.arrow.down.right")
                     }
                     Button(role: .destructive) {
                         StickerStore.shared.deleteSticker(item.name, inPack: item.pack)
                     } label: {
-                        Label("Aus dem Paket löschen", systemImage: "trash")
+                        Label(tr("Aus dem Paket löschen"), systemImage: "trash")
                     }
                 }
             }
@@ -353,6 +355,7 @@ struct StickerPickerView: View {
 
 /// "Größe auf dem Blatt …" of a pack's picture: a width of its own on every sheet (millimetres), or the default size.
 struct StickerSheetSizeView: View {
+    @Environment(\.appLanguage) private var appLanguage
     let pack: String
     let name: String
     @Environment(\.dismiss) private var dismiss
@@ -374,33 +377,33 @@ struct StickerSheetSizeView: View {
                         Spacer()
                     }
                     .padding(.vertical, 8)
-                    Toggle("Eigene Größe", isOn: $own.animation(.easeOut(duration: 0.15)))
+                    Toggle(tr("Eigene Größe"), isOn: $own.animation(.easeOut(duration: 0.15)))
                     if own {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("\(Int(width.rounded())) mm breit (\((width / 10).formatted(.number.precision(.fractionLength(1)))) cm)")
+                            Text(tr("\(Int(width.rounded())) mm breit (\((width / 10).formatted(.number.precision(.fractionLength(1)))) cm)"))
                                 .monospacedDigit()
                             Slider(value: $width, in: Self.range, step: 1)
                         }
                     }
                 } footer: {
-                    Text(own ? "Jedes Mal, wenn du diesen Sticker einfügst, ist er auf dem Blatt so breit – auf A4 wie auf jedem anderen Format (in echten Millimetern). Die Größe gehört zum Paket und kommt mit ihm auf deine anderen iPads."
-                             : "Ohne eigene Größe gilt die Sticker-Standardgröße aus den Einstellungen (ein Anteil der Blattfläche). Die Vorschau zeigt den Sticker auf einem A4-Blatt.")
+                    Text(own ? tr("Jedes Mal, wenn du diesen Sticker einfügst, ist er auf dem Blatt so breit – auf A4 wie auf jedem anderen Format (in echten Millimetern). Die Größe gehört zum Paket und kommt mit ihm auf deine anderen iPads.")
+                             : tr("Ohne eigene Größe gilt die Sticker-Standardgröße aus den Einstellungen (ein Anteil der Blattfläche). Die Vorschau zeigt den Sticker auf einem A4-Blatt."))
                 }
                 if own {
                     Section {
-                        Button("Standard verwenden") {
+                        Button(tr("Standard verwenden")) {
                             own = false
                             save()
                         }
                     }
                 }
             }
-            .navigationTitle("Größe auf dem Blatt")
+            .navigationTitle(tr("Größe auf dem Blatt"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Abbrechen")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") {
+                    Button(tr("Fertig")) {
                         save()
                         dismiss()
                     }
@@ -442,6 +445,7 @@ struct StickerSheetSizeView: View {
 
 /// "Sticker-Standardgröße" in Einstellungen › Darstellung, with a sticker on a small sheet as preview.
 struct StickerSizeSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage(ReaderStickerGeometry.sizeKey) private var share = ReaderStickerGeometry.defaultShare
     @AppStorage(StickerAnimation.enabledKey) private var animate = true
     @State private var sample: URL?
@@ -453,21 +457,21 @@ struct StickerSizeSection: View {
             HStack(spacing: 18) {
                 preview
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\((clamped * 100).formatted(.number.precision(.fractionLength(0...1)))) % der Blattfläche")
+                    Text(tr("\((clamped * 100).formatted(.number.precision(.fractionLength(0...1)))) % der Blattfläche"))
                         .monospacedDigit()
                     Slider(value: Binding(get: { clamped }, set: { share = ($0 * 1000).rounded() / 1000 }),
                            in: ReaderStickerGeometry.shareRange)
                     if abs(clamped - ReaderStickerGeometry.defaultShare) > 0.0001 {
-                        Button("Zurücksetzen (3 %)") { share = ReaderStickerGeometry.defaultShare }.font(.footnote)
+                        Button(tr("Zurücksetzen (3 %)")) { share = ReaderStickerGeometry.defaultShare }.font(.footnote)
                     }
                 }
             }
             .padding(.vertical, 4)
-            Toggle("Animierte Sticker abspielen", isOn: $animate)
+            Toggle(tr("Animierte Sticker abspielen"), isOn: $animate)
         } header: {
-            Text("Sticker-Standardgröße")
+            Text(tr("Sticker-Standardgröße"))
         } footer: {
-            Text("Ein neuer Sticker bedeckt diesen Anteil der Blattfläche (Länge × Breite), sein Seitenverhältnis bleibt – auf jedem Format gleich viel. Danach: mit langem Fingerdruck auswählen und gleich ziehen – oder „…“ › „Sticker bearbeiten“, dann antippen (auch mit dem Stift); Ecke ziehen für die Größe. Animierte GIF- und WebP-Sticker bewegen sich in der Auswahl (nicht bei „Bewegung reduzieren“); im PDF, in Screenshots und für Claude gilt ihr erstes Bild.")
+            Text(tr("Ein neuer Sticker bedeckt diesen Anteil der Blattfläche (Länge × Breite), sein Seitenverhältnis bleibt – auf jedem Format gleich viel. Danach: mit langem Fingerdruck auswählen und gleich ziehen – oder „…“ › „Sticker bearbeiten“, dann antippen (auch mit dem Stift); Ecke ziehen für die Größe. Animierte GIF- und WebP-Sticker bewegen sich in der Auswahl (nicht bei „Bewegung reduzieren“); im PDF, in Screenshots und für Claude gilt ihr erstes Bild."))
         }
         .task { sample = StickerStore.shared.packs().first.flatMap { pack in pack.stickers.first.map { StickerStore.shared.imageURL(pack: pack.id, name: $0) } } }
     }

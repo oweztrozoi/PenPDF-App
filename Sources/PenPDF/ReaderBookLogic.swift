@@ -20,8 +20,8 @@ enum ReaderViewMode: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .scroll: return "Scrollen"
-        case .book: return "Buch"
+        case .scroll: return tr("Scrollen")
+        case .book: return tr("Buch")
         }
     }
 

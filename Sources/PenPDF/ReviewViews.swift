@@ -3,24 +3,20 @@ import UIKit
 
 /// What Claude wrote about this document, newest first, to read and to copy.
 struct FeedbackView: View {
+    @Environment(\.appLanguage) private var appLanguage
     let directory: URL
     @Environment(\.dismiss) private var dismiss
     @State private var rounds: [ReviewRound] = []
     @State private var copied: UUID?
 
-    private static let dateFormat: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "de")
-        f.dateFormat = "d. MMM yyyy, HH:mm"
-        return f
-    }()
+    private static var dateFormat: DateFormatter { AppLanguage.formatter("d. MMM yyyy, HH:mm", other: "dMMMyyyyHHmm") }
 
     var body: some View {
         NavigationStack {
             Group {
                 if rounds.isEmpty {
-                    ContentUnavailableView("Noch kein Feedback", systemImage: "text.bubble",
-                                           description: Text("Lass mit dem Funkel-Knopf den Ausschnitt oder das ganze Dokument prüfen."))
+                    ContentUnavailableView(tr("Noch kein Feedback"), systemImage: "text.bubble",
+                                           description: Text(tr("Lass mit dem Funkel-Knopf den Ausschnitt oder das ganze Dokument prüfen.")))
                 } else {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 16) {
@@ -32,19 +28,19 @@ struct FeedbackView: View {
                     }
                 }
             }
-            .navigationTitle("Feedback")
+            .navigationTitle(tr("Feedback"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if !rounds.isEmpty {
-                        Button("Alles kopieren") {
+                        Button(tr("Alles kopieren")) {
                             UIPasteboard.general.string = rounds.map(text).joined(separator: "\n\n")
                             // The app's own copy is never read back as an answer.
                             ClipboardWatcher.markSeen()
                         }
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig")) { dismiss() } }
             }
         }
         .onAppear { rounds = ReviewHistory.load(from: directory) }
@@ -59,7 +55,7 @@ struct FeedbackView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Self.dateFormat.string(from: round.date)).font(.subheadline.weight(.semibold))
-                    Text("\(round.scopeText) · \(round.errors == 0 ? "keine Fehler" : round.errors == 1 ? "1 Fehler" : "\(round.errors) Fehler")")
+                    Text("\(round.scopeText) · \(round.errors == 0 ? tr("keine Fehler") : round.errors == 1 ? tr("1 Fehler") : tr("\(round.errors) Fehler"))")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -68,7 +64,7 @@ struct FeedbackView: View {
                     ClipboardWatcher.markSeen()
                     copied = round.id
                 } label: {
-                    Label(copied == round.id ? "Kopiert" : "Kopieren", systemImage: copied == round.id ? "checkmark" : "doc.on.doc")
+                    Label(copied == round.id ? tr("Kopiert") : tr("Kopieren"), systemImage: copied == round.id ? "checkmark" : "doc.on.doc")
                         .font(.footnote.weight(.medium))
                 }
                 .buttonStyle(.bordered)
@@ -86,6 +82,7 @@ struct FeedbackView: View {
 /// What goes to Claude with every review of one document: the app's prompt, always; the user's own
 /// prompts, switched on here; and a text only for this document.
 struct ReviewPromptView: View {
+    @Environment(\.appLanguage) private var appLanguage
     let docID: UUID
     @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
@@ -99,14 +96,14 @@ struct ReviewPromptView: View {
         NavigationStack {
             Form {
                 Section {
-                    DisclosureGroup("App-Prompt", isExpanded: $showAppPrompt) {
+                    DisclosureGroup(tr("App-Prompt"), isExpanded: $showAppPrompt) {
                         // The prompt of the answer chosen in the settings ("Antwort der KI").
                         Text(CorrectionPrompt.system(CorrectionAnswerMode.current))
                             .font(.caption).foregroundStyle(.secondary)
                             .textSelection(.enabled)
                     }
                 } footer: {
-                    Text("Geht bei jedem Review mit und legt fest, in welcher Form die KI antwortet.")
+                    Text(tr("Geht bei jedem Review mit und legt fest, in welcher Form die KI antwortet."))
                 }
                 Section {
                     ForEach(prompts) { prompt in
@@ -129,27 +126,27 @@ struct ReviewPromptView: View {
                         ReviewPresets.save(prompts)
                     }
                     HStack(alignment: .bottom) {
-                        TextField("Neuer Prompt", text: $new, axis: .vertical)
+                        TextField(tr("Neuer Prompt"), text: $new, axis: .vertical)
                             .lineLimit(1...5)
-                        Button("Hinzufügen", action: add)
+                        Button(tr("Hinzufügen"), action: add)
                             .disabled(new.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 } header: {
-                    Text("Eigene Prompts")
+                    Text(tr("Eigene Prompts"))
                 } footer: {
-                    Text("Eigene Prompts gelten für alle Dokumente; angehakt werden sie je Dokument. Wischen löscht einen.")
+                    Text(tr("Eigene Prompts gelten für alle Dokumente; angehakt werden sie je Dokument. Wischen löscht einen."))
                 }
                 Section {
                     TextEditor(text: $custom)
                         .frame(minHeight: 120)
                 } header: {
-                    Text("Nur für dieses Dokument")
+                    Text(tr("Nur für dieses Dokument"))
                 }
             }
-            .navigationTitle("Prompt für dieses Dokument")
+            .navigationTitle(tr("Prompt für dieses Dokument"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Fertig")) { dismiss() } }
             }
         }
         .onAppear {

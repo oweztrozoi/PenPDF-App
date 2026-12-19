@@ -126,8 +126,8 @@ struct DriveTreeState: Codable, Equatable {
 
         var text: String {
             switch self {
-            case .quota: return "Kopien pausiert: zu wenig Platz in Google Drive"
-            case .wifi: return "Kopien pausiert: wartet auf WLAN"
+            case .quota: return tr("Kopien pausiert: zu wenig Platz in Google Drive")
+            case .wifi: return tr("Kopien pausiert: wartet auf WLAN")
             }
         }
     }
@@ -419,7 +419,7 @@ final class DriveTreeSync {
         state.lastRun = now()
         let atLimit = (stop as? Stop) == .budget
         let failure = atLimit ? failed.first : stop ?? failed.first
-        state.lastError = failure.map { Self.describe($0) + (failed.count > 1 ? " (und \(failed.count - 1) weitere)" : "") }
+        state.lastError = failure.map { Self.describe($0) + (failed.count > 1 ? tr(" (und \(failed.count - 1) weitere)") : "") }
         state.unfinished = atLimit ? true : nil
         state.lastCounts = counts
         save()
@@ -429,7 +429,7 @@ final class DriveTreeSync {
     /// The failure of a run as the settings tell it.
     nonisolated static func describe(_ error: Error) -> String {
         switch error {
-        case DriveError.network: return "Keine Verbindung zu Google Drive."
+        case DriveError.network: return tr("Keine Verbindung zu Google Drive.")
         default: return error.localizedDescription
         }
     }
@@ -488,8 +488,7 @@ final class DriveTreeSync {
         }
         guard let root else {
             if state.rootNote == nil {
-                state.rootNote = "Der Ordner „PenPDF“ liegt im Papierkorb von Google Drive oder ist weg. Was darin lag, bleibt dort; "
-                    + "neue Notizen legt PenPDF in einem neuen Ordner „PenPDF“ ab."
+                state.rootNote = tr("Der Ordner „PenPDF“ liegt im Papierkorb von Google Drive oder ist weg. Was darin lag, bleibt dort; neue Notizen legt PenPDF in einem neuen Ordner „PenPDF“ ab.")
             }
             for id in state.files.keys { state.files[id]?.released = true }
             save()
@@ -505,7 +504,7 @@ final class DriveTreeSync {
                 state.files[id]?.released = true
                 state.files[id]?.parent = nil
             }
-            state.rootNote = "Neuer Ordner „PenPDF“ angelegt, weil der alte im Papierkorb lag oder verschoben war. Was darin lag, ist dort geblieben."
+            state.rootNote = tr("Neuer Ordner „PenPDF“ angelegt, weil der alte im Papierkorb lag oder verschoben war. Was darin lag, ist dort geblieben.")
         }
         state.root = root
         save()
@@ -1313,7 +1312,7 @@ extension Library {
                         }
                     }
                 } catch {
-                    failure = "„\(doc.name)“: Die Kopien in Drive konnten nicht gelöscht werden: \(error.localizedDescription)"
+                    failure = tr("„\(doc.name)“: Die Kopien in Drive konnten nicht gelöscht werden: \(error.localizedDescription)")
                     continue
                 }
             }
@@ -1321,8 +1320,8 @@ extension Library {
         }
         deleteForGood(doomed)
         if failure == nil, !kept.isEmpty {
-            let names = kept.map { "„\($0)“" }.joined(separator: ", ")
-            return "Die eigene Kopie des Originals von \(names) bleibt im Ordner „PenPDF“: Das Original ist in Drive nicht mehr da, sie ist die einzige."
+            let names = kept.map { tr("„\($0)“") }.joined(separator: ", ")
+            return tr("Die eigene Kopie des Originals von \(names) bleibt im Ordner „PenPDF“: Das Original ist in Drive nicht mehr da, sie ist die einzige.")
         }
         return failure
     }

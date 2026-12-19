@@ -19,7 +19,7 @@ extension AppModel {
         let folder = library.store.incomingURL
         let name = url.lastPathComponent
         let staged = try await Task.detached(priority: .userInitiated) { try Self.copyIn(url, to: folder) }.value
-        let doc = try await importStaged(staged, name: name, fallback: "Importiert \(ImportLogic.stamp(Date()))")
+        let doc = try await importStaged(staged, name: name, fallback: tr("Importiert \(ImportLogic.stamp(Date()))"))
         Self.clearInbox(url)
         return doc
     }
@@ -68,11 +68,11 @@ extension AppModel {
                 let name = suggested ?? url?.deletingPathExtension().lastPathComponent
                 Task { @MainActor in
                     guard let staged else {
-                        self.syncError = error?.localizedDescription ?? "Das PDF konnte nicht übernommen werden."
+                        self.syncError = error?.localizedDescription ?? tr("Das PDF konnte nicht übernommen werden.")
                         return
                     }
                     do {
-                        let doc = try await self.importStaged(staged, name: name, fallback: "Importiert \(ImportLogic.stamp(Date()))")
+                        let doc = try await self.importStaged(staged, name: name, fallback: tr("Importiert \(ImportLogic.stamp(Date()))"))
                         self.openRequest = doc.id
                     } catch {
                         self.syncError = error.localizedDescription

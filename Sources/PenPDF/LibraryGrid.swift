@@ -80,13 +80,13 @@ enum TileStatus: Equatable, Sendable {
     /// The words; `relative` says how long ago a date was ("vor 3 Min.").
     func text(relative: (Date) -> String) -> String {
         switch self {
-        case .conflict: return "Notizen-Konflikt"
-        case .failed: return "Upload fehlgeschlagen"
-        case .onlyHere: return "Nur auf diesem iPad"
-        case .waiting: return "Wartet auf Upload"
-        case let .uploaded(date): return "Hochgeladen \(relative(date))"
-        case .notesInDrive: return "Notizen aus Drive"
-        case .noNotes: return "Noch keine Notizen"
+        case .conflict: return tr("Notizen-Konflikt")
+        case .failed: return tr("Upload fehlgeschlagen")
+        case .onlyHere: return tr("Nur auf diesem iPad")
+        case .waiting: return tr("Wartet auf Upload")
+        case let .uploaded(date): return tr("Hochgeladen \(relative(date))")
+        case .notesInDrive: return tr("Notizen aus Drive")
+        case .noNotes: return tr("Noch keine Notizen")
         }
     }
 }

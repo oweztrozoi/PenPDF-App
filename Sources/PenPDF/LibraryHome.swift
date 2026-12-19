@@ -32,8 +32,8 @@ enum LibraryHome {
     /// "Seite 12 von 80"; "Seite 3" while the count is not known; nil for a document never read past its start.
     static func pageText(_ doc: Doc) -> String? {
         let (page, count) = page(of: doc)
-        if count == 0 { return page > 1 ? "Seite \(page)" : nil }
-        return "Seite \(page) von \(count)"
+        if count == 0 { return page > 1 ? tr("Seite \(page)") : nil }
+        return tr("Seite \(page) von \(count)")
     }
 
     /// How far into the document the last page lies, 0…1; nil while the count is not known.
@@ -46,15 +46,15 @@ enum LibraryHome {
     static func pagesText(_ doc: Doc) -> String? {
         let count = max(0, doc.pageCount)
         if count == 0 { return nil }
-        return count == 1 ? "1 Seite" : "\(count) Seiten"
+        return count == 1 ? tr("1 Seite") : tr("\(count) Seiten")
     }
 
     /// The date a list row shows, the one the order goes by: "Geöffnet", "Hinzugefügt", "Geändert".
     static func dateLine(_ doc: Doc, order: LibraryTree.Order) -> (label: String, date: Date) {
         switch order {
-        case .lastOpened, .name: return ("Geöffnet", doc.lastOpened)
-        case .added: return ("Hinzugefügt", doc.added)
-        case .lastChanged: return ("Geändert", doc.changedDate)
+        case .lastOpened, .name: return (tr("Geöffnet"), doc.lastOpened)
+        case .added: return (tr("Hinzugefügt"), doc.added)
+        case .lastChanged: return (tr("Geändert"), doc.changedDate)
         }
     }
 
@@ -68,7 +68,7 @@ enum LibraryHome {
 
         static func stored(_ value: Any?) -> Self { (value as? String).flatMap(Self.init(rawValue:)) ?? .grid }
 
-        var title: String { self == .grid ? "Raster" : "Liste" }
+        var title: String { self == .grid ? tr("Raster") : tr("Liste") }
         var symbol: String { self == .grid ? "square.grid.2x2" : "list.bullet" }
         var other: Self { self == .grid ? .list : .grid }
     }
@@ -81,11 +81,11 @@ enum LibraryHome {
 
         var title: String {
             switch self {
-            case .conflicts: return "Konflikte"
-            case .failed: return "Upload fehlgeschlagen"
-            case .onlyHere: return "Nur auf diesem iPad"
-            case .waiting: return "Wartet auf Upload"
-            case .notes: return "Mit Notizen"
+            case .conflicts: return tr("Konflikte")
+            case .failed: return tr("Upload fehlgeschlagen")
+            case .onlyHere: return tr("Nur auf diesem iPad")
+            case .waiting: return tr("Wartet auf Upload")
+            case .notes: return tr("Mit Notizen")
             }
         }
 
@@ -102,11 +102,11 @@ enum LibraryHome {
         /// What the results of the filter are called: "3 Dokumente mit Notizen".
         var heading: String {
             switch self {
-            case .conflicts: return "mit Notizen-Konflikt"
-            case .failed: return "mit fehlgeschlagenem Upload"
-            case .onlyHere: return "nur auf diesem iPad"
-            case .waiting: return "warten auf den Upload"
-            case .notes: return "mit Notizen"
+            case .conflicts: return tr("mit Notizen-Konflikt")
+            case .failed: return tr("mit fehlgeschlagenem Upload")
+            case .onlyHere: return tr("nur auf diesem iPad")
+            case .waiting: return tr("warten auf den Upload")
+            case .notes: return tr("mit Notizen")
             }
         }
 
@@ -329,12 +329,12 @@ enum LibraryHome {
 
             var title: String {
                 switch self {
-                case .signIn: return "Anmelden"
-                case .show: return "Anzeigen"
-                case .retry: return "Erneut versuchen"
-                case .details: return "Details"
+                case .signIn: return tr("Anmelden")
+                case .show: return tr("Anzeigen")
+                case .retry: return tr("Erneut versuchen")
+                case .details: return tr("Details")
                 case .seen: return "OK"
-                case .dismiss: return "Ausblenden"
+                case .dismiss: return tr("Ausblenden")
                 }
             }
         }
@@ -368,30 +368,30 @@ enum LibraryHome {
         }
         if input.conflicts.count == 1, let conflict = input.conflicts.first {
             notices.append(Notice(kind: .conflict, level: .warning,
-                                  text: "„\(conflict.name)“ wurde auch auf einem anderen Gerät beschrieben. Beide Fassungen bleiben in Drive: die andere als „\(conflict.otherName)“, deine als „\(conflict.ownName)“.",
+                                  text: tr("„\(conflict.name)“ wurde auch auf einem anderen Gerät beschrieben. Beide Fassungen bleiben in Drive: die andere als „\(conflict.otherName)“, deine als „\(conflict.ownName)“."),
                                   actions: [.seen(conflict.id)]))
         } else if input.conflicts.count > 1 {
             notices.append(Notice(kind: .conflict, level: .warning,
-                                  text: "\(input.conflicts.count) Dokumente wurden auch auf einem anderen Gerät beschrieben. Beide Fassungen bleiben jeweils in Drive.",
+                                  text: tr("\(input.conflicts.count) Dokumente wurden auch auf einem anderen Gerät beschrieben. Beide Fassungen bleiben jeweils in Drive."),
                                   actions: [.show(.conflicts)]))
         }
         if input.signedIn, !input.failed.isEmpty {
-            let text = input.failed.count == 1 ? "„\(input.failed[0])“ konnte nicht hochgeladen werden."
-                : "\(input.failed.count) Dokumente konnten nicht hochgeladen werden."
+            let text = input.failed.count == 1 ? tr("„\(input.failed[0])“ konnte nicht hochgeladen werden.")
+                : tr("\(input.failed.count) Dokumente konnten nicht hochgeladen werden.")
             notices.append(Notice(kind: .failedUploads, level: .warning, text: text,
                                   actions: input.failed.count == 1 ? [.retry] : [.retry, .show(.failed)]))
         }
         if !input.signedIn, input.hasDocuments {
-            notices.append(Notice(kind: .signedOut, level: .warning, text: "Nicht bei Google angemeldet: Notizen werden nicht hochgeladen.",
+            notices.append(Notice(kind: .signedOut, level: .warning, text: tr("Nicht bei Google angemeldet: Notizen werden nicht hochgeladen."),
                                   actions: [.signIn]))
         }
         if let error = input.syncError {
             notices.append(Notice(kind: .syncError, level: .warning, text: error, actions: [.dismiss]))
         }
         if let other = input.otherLibrary, other.id != input.hiddenOtherLibrary {
-            let missing = other.missing == 1 ? "1 Dokument" : "\(other.missing) Dokumente"
+            let missing = other.missing == 1 ? tr("1 Dokument") : tr("\(other.missing) Dokumente")
             notices.append(Notice(kind: .otherLibrary, level: .info,
-                                  text: "Diese Installation hat eine andere Ablage als die, die zuvor synchronisiert hat. Beim ersten Abgleich fehlten hier \(missing); was in Drive liegt, wird von dort geholt.",
+                                  text: tr("Diese Installation hat eine andere Ablage als die, die zuvor synchronisiert hat. Beim ersten Abgleich fehlten hier \(missing); was in Drive liegt, wird von dort geholt."),
                                   actions: [.details, .dismiss]))
         }
         if let notice = input.importNotice {
@@ -411,6 +411,6 @@ enum LibraryHome {
     static func moreText(_ count: Int) -> String? {
         let more = count - 1
         if more <= 0 { return nil }
-        return more == 1 ? "1 weiterer Hinweis" : "\(more) weitere Hinweise"
+        return more == 1 ? tr("1 weiterer Hinweis") : tr("\(more) weitere Hinweise")
     }
 }

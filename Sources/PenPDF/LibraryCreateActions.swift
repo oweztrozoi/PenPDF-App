@@ -38,25 +38,25 @@ enum LibraryCreateAction: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .newDocument: return "Neues Dokument …"
-        case .newFolder: return "Neuer Ordner"
-        case .scan: return "Dokument scannen"
-        case .photos: return "Aus Fotos"
-        case .importFiles: return "PDF aus Dateien"
-        case .importDrive: return "Aus Google Drive"
-        case .templates: return "Vorlagen verwalten …"
+        case .newDocument: return tr("Neues Dokument …")
+        case .newFolder: return tr("Neuer Ordner")
+        case .scan: return tr("Dokument scannen")
+        case .photos: return tr("Aus Fotos")
+        case .importFiles: return tr("PDF aus Dateien")
+        case .importDrive: return tr("Aus Google Drive")
+        case .templates: return tr("Vorlagen verwalten …")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .newDocument: return "Leeres Blatt, kariert, liniert oder eigene Vorlage"
-        case .newFolder: return "Für eine Lehrveranstaltung oder ein Thema"
-        case .scan: return "Seiten mit der Kamera aufnehmen"
-        case .photos: return "Bilder aus Fotos oder der Dateien-App, zum Drüberschreiben"
-        case .importFiles: return "Aus der Dateien-App, iCloud oder einem USB-Stick"
-        case .importDrive: return "Ein PDF aus deiner Google-Ablage"
-        case .templates: return "Vorlagen umbenennen, ordnen, neue anlegen"
+        case .newDocument: return tr("Leeres Blatt, kariert, liniert oder eigene Vorlage")
+        case .newFolder: return tr("Für eine Lehrveranstaltung oder ein Thema")
+        case .scan: return tr("Seiten mit der Kamera aufnehmen")
+        case .photos: return tr("Bilder aus Fotos oder der Dateien-App, zum Drüberschreiben")
+        case .importFiles: return tr("Aus der Dateien-App, iCloud oder einem USB-Stick")
+        case .importDrive: return tr("Ein PDF aus deiner Google-Ablage")
+        case .templates: return tr("Vorlagen umbenennen, ordnen, neue anlegen")
         }
     }
 
@@ -107,6 +107,7 @@ struct LibraryCreateRequest: Identifiable {
 /// in like an imported one and put into the request's folder. `opened` takes the new document: the library lets the
 /// sheet go, then opens it.
 struct LibraryCreateSheet: View {
+    @Environment(\.appLanguage) private var appLanguage
     let request: LibraryCreateRequest
     let opened: (Doc) -> Void
     @EnvironmentObject private var model: AppModel

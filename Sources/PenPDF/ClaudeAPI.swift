@@ -88,7 +88,7 @@ enum ClaudeAPI {
         var body = body
         body["stream"] = true
         guard let data = try? JSONSerialization.data(withJSONObject: body) else {
-            return .failure(.status(0, APIError(type: "invalid_request_error", message: "Anfrage nicht lesbar")))
+            return .failure(.status(0, APIError(type: "invalid_request_error", message: tr("Anfrage nicht lesbar"))))
         }
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"

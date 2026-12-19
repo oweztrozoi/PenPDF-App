@@ -32,9 +32,9 @@ enum CorrectionAnswerMode: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .both: return "Text und Korrekturmodus"
-        case .mode: return "Nur Korrekturmodus"
-        case .text: return "Nur Text"
+        case .both: return tr("Text und Korrekturmodus")
+        case .mode: return tr("Nur Korrekturmodus")
+        case .text: return tr("Nur Text")
         }
     }
 }
@@ -298,7 +298,7 @@ enum CorrectionAnswer {
             let title = string(raw["title"], 80)
             let hasErrors = (direct + sections.flatMap(\.findings)).contains { $0.kind == "error" }
             examples.append(CorrectionDraft.Example(
-                id: id.isEmpty ? "b\(index + 1)" : id, title: title.isEmpty ? "Beispiel \(index + 1)" : title, box: box,
+                id: id.isEmpty ? "b\(index + 1)" : id, title: title.isEmpty ? tr("Beispiel \(index + 1)") : title, box: box,
                 correct: (bool(raw["correct"]) ?? !hasErrors) && !hasErrors, summary: string(raw["summary"], 900),
                 findings: direct, sections: sections, ok: Array(ok), fixed: Array(fixed), sketch: sketch(raw)))
         }

@@ -87,31 +87,31 @@ enum ClipboardAnswer {
     // MARK: Requests and answers
 
     /// A line every request carries and no answer may: the request copied back is never taken as its answer.
-    static let requestMarker = "PenPDF-Anfrage"
+    static var requestMarker: String { AppLanguage.prompt(requestMarkers[0], requestMarkers[1]) }
+    /// In both languages: a request copied before the language was changed is still none.
+    private static let requestMarkers = ["PenPDF-Anfrage", "PenPDF-Request"]
 
     /// What a request copied for a chat ends with.
     /// `inside`: how the code is also put into the block the answer consists of, so that copying the block alone (a
     /// chat's own copy button on a code block) still carries it.
     static func promptSuffix(_ code: String, inside: String? = nil) -> String {
-        """
-
-
-        \(requestMarker): \(inside.map { $0 + " " } ?? "")Schreibe ganz am Ende deiner Antwort, nach allem anderen, genau diese Zeile unverändert ab:
+        "\n\n\(requestMarker): \(inside.map { $0 + " " } ?? "")" + AppLanguage.prompt("""
+        Schreibe ganz am Ende deiner Antwort, nach allem anderen, genau diese Zeile unverändert ab:
         \(marker(code))
-        """
+        """, EnglishPrompts.copyLine(marker(code)))
     }
 
     /// The code as the first field of the answer's JSON object.
     static func insideJSON(_ code: String) -> String {
-        "Setze im äußersten JSON-Objekt als erstes Feld \"code\": \"\(code)\", damit der Code auch im Codeblock steht."
+        AppLanguage.prompt("Setze im äußersten JSON-Objekt als erstes Feld \"code\": \"\(code)\", damit der Code auch im Codeblock steht.", EnglishPrompts.insideJSON(code))
     }
 
     /// The code as a comment inside the answer's SVG.
     static func insideSVG(_ code: String) -> String {
-        "Schreibe direkt nach dem öffnenden <svg …>-Tag den Kommentar <!-- \(marker(code)) -->, damit der Code auch im Codeblock steht."
+        AppLanguage.prompt("Schreibe direkt nach dem öffnenden <svg …>-Tag den Kommentar <!-- \(marker(code)) -->, damit der Code auch im Codeblock steht.", EnglishPrompts.insideSVG(marker(code)))
     }
 
-    static func isOwnRequest(_ text: String) -> Bool { text.range(of: requestMarker, options: .caseInsensitive) != nil }
+    static func isOwnRequest(_ text: String) -> Bool { requestMarkers.contains { text.range(of: $0, options: .caseInsensitive) != nil } }
 
     /// The codes given after "PenPDF-Code" in a chat's answer, however the chat dressed the line: bold, in a code block,
     /// "PenPDF Code", "PENPDF-CODE =", "PenPDF-Code: 123 456" or "123.456" (the digits in groups). At most 16 characters

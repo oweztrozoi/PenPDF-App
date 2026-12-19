@@ -128,6 +128,7 @@ enum ToolBarLayout: Equatable {
 /// in a row, and below them the settings of the tool that is selected. Always the same size.
 /// In a line (`layout`) the same without the grabber and without a background of its own.
 struct ToolBar: View {
+    @Environment(\.appLanguage) private var appLanguage
     @Binding var state: ToolBarState
     @Binding var ruler: Bool
     var layout: ToolBarLayout = .floating
@@ -213,7 +214,7 @@ struct ToolBar: View {
                 .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
                     .onChanged { onDrag($0.translation, false) }
                     .onEnded { onDrag($0.translation, true) })
-                .accessibilityLabel("Stiftleiste verschieben")
+                .accessibilityLabel(tr("Stiftleiste verschieben"))
 
             tools(.horizontal)
                 .frame(height: 44)
@@ -258,7 +259,7 @@ struct ToolBar: View {
             ForEach(ToolBarState.Kind.allCases, id: \.self) { kind in
                 toolButton(kind)
             }
-            tool(icon: "ruler", label: "Lineal", selected: ruler, tint: (AccentTint.color(accent) ?? Color.accentColor).opacity(0.6), glides: false) {
+            tool(icon: "ruler", label: tr("Lineal"), selected: ruler, tint: (AccentTint.color(accent) ?? Color.accentColor).opacity(0.6), glides: false) {
                 withAnimation(Self.glide) { ruler.toggle() }
             }
             // Long press: Lineal or Geodreieck (ReaderRuler.swift).
@@ -364,9 +365,9 @@ struct ToolBar: View {
         } else if state.kind == .eraser {
             if across {
                 HStack(spacing: 6) {
-                    Picker("Radierer", selection: $state.pixelEraser) {
-                        Text("Ganze Striche").tag(false)
-                        Text("Pixel").tag(true)
+                    Picker(tr("Radierer"), selection: $state.pixelEraser) {
+                        Text(tr("Ganze Striche")).tag(false)
+                        Text(tr("Pixel")).tag(true)
                     }
                     .pickerStyle(.segmented)
                     if state.pixelEraser { eraserSizeButton.transition(.opacity.combined(with: .scale(scale: 0.6))) }
@@ -375,19 +376,19 @@ struct ToolBar: View {
                 .animation(change, value: state.pixelEraser)
             } else {
                 VStack(spacing: 0) {
-                    eraserMode("Strich", pixel: false)
-                    eraserMode("Pixel", pixel: true)
+                    eraserMode(tr("Strich"), pixel: false)
+                    eraserMode(tr("Pixel"), pixel: true)
                     if state.pixelEraser { eraserSizeButton.transition(.opacity.combined(with: .scale(scale: 0.6))) }
                 }
                 .animation(change, value: state.pixelEraser)
             }
         } else if across {
-            Text("Einkreisen, dann verschieben")
+            Text(tr("Einkreisen, dann verschieben"))
                 .font(.footnote).foregroundStyle(Color.primary.opacity(0.7))
         } else {
             Image(systemName: "hand.draw").font(.footnote).foregroundStyle(Color.primary.opacity(0.5))
                 .frame(width: 44, height: 30)
-                .accessibilityLabel("Einkreisen, dann verschieben")
+                .accessibilityLabel(tr("Einkreisen, dann verschieben"))
         }
     }
 
@@ -413,7 +414,7 @@ struct ToolBar: View {
             state.ink?.rgba = rgba
             editing = index
         })
-        .accessibilityLabel("Farbe \(index + 1)")
+        .accessibilityLabel(tr("Farbe \(index + 1)"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -438,7 +439,7 @@ struct ToolBar: View {
         .accessibilityLabel(ToolWidthLogic.levelNames[level])
         .accessibilityValue(ToolWidthLogic.spoken(widths[level]))
         .accessibilityAddTraits(ink.level == level ? .isSelected : [])
-        .accessibilityAction(named: "Breite einstellen") { editWidth(level) }
+        .accessibilityAction(named: tr("Breite einstellen")) { editWidth(level) }
     }
 
     /// Whole strokes or pixels, in a bar down the side (across there is the segmented picker).
@@ -454,7 +455,7 @@ struct ToolBar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(pixel ? "Pixel radieren" : "Ganze Striche radieren")
+        .accessibilityLabel(pixel ? tr("Pixel radieren") : tr("Ganze Striche radieren"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -476,15 +477,16 @@ struct ToolBar: View {
             EraserPanel(state: $state)
                 .presentationCompactAdaptation(.popover)
         }
-        .accessibilityLabel("Radierergröße")
+        .accessibilityLabel(tr("Radierergröße"))
         .accessibilityValue(ToolWidthLogic.spoken(width))
-        .accessibilityHint("Öffnet den Regler für die Größe des Pixel-Radierers")
+        .accessibilityHint(tr("Öffnet den Regler für die Größe des Pixel-Radierers"))
     }
 }
 
 /// The pixel eraser's size: a slider over what PencilKit allows (logarithmic, as the inks'), the eraser as a circle at
 /// that size on a piece of page, the value in points and the way back to the usual 25.
 private struct EraserPanel: View {
+    @Environment(\.appLanguage) private var appLanguage
     @Binding var state: ToolBarState
     @State private var held: Double?
 
@@ -495,12 +497,12 @@ private struct EraserPanel: View {
         let shown = CGFloat(min(width, 104))
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Radierer · Größe").font(.headline)
+                Text(tr("Radierer · Größe")).font(.headline)
                 Spacer()
                 Text(ToolWidthLogic.label(width)).font(.body.monospacedDigit()).foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Radierergröße: \(ToolWidthLogic.spoken(width))")
+            .accessibilityLabel(tr("Radierergröße: \(ToolWidthLogic.spoken(width))"))
             ZStack {
                 RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white)
                 Circle().fill(Color.black.opacity(0.06))
@@ -514,7 +516,7 @@ private struct EraserPanel: View {
                 held = position
                 state.eraserWidth = EraserWidthLogic.stored(ToolWidthLogic.width(at: position, in: range), in: range)
             }), in: 0...1) {
-                Text("Größe")
+                Text(tr("Größe"))
             } minimumValueLabel: {
                 Image(systemName: "circle").font(.system(size: 6))
             } maximumValueLabel: {
@@ -522,16 +524,16 @@ private struct EraserPanel: View {
             } onEditingChanged: { editing in
                 if !editing { held = nil }
             }
-            .accessibilityLabel("Größe des Pixel-Radierers")
+            .accessibilityLabel(tr("Größe des Pixel-Radierers"))
             .accessibilityValue(ToolWidthLogic.spoken(width))
             HStack {
-                Button("Zurücksetzen") {
+                Button(tr("Zurücksetzen")) {
                     held = nil
                     state.eraserWidth = nil
                 }
                 .disabled(state.eraserWidth == nil)
                 Spacer()
-                Text("Standard: \(ToolWidthLogic.label(usual))")
+                Text(tr("Standard: \(ToolWidthLogic.label(usual))"))
                     .font(.footnote).foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
@@ -545,6 +547,7 @@ private struct EraserPanel: View {
 /// scrolling when they do not fit, on glass that reaches into the edge. `active` false: shown faded and untouchable
 /// (making room, dividing a sheet, the correction mode between its corrections), so the sheet does not move.
 struct EdgeToolBar: View {
+    @Environment(\.appLanguage) private var appLanguage
     @Binding var state: ToolBarState
     @Binding var ruler: Bool
     let placement: PenBarPlacement
@@ -610,6 +613,7 @@ struct EdgeToolBar: View {
 /// Sets the width of one level of an ink: a slider over the widths PencilKit allows, the stroke at that width,
 /// the value in points, and the way back to the usual width. The tool takes every change at once.
 private struct WidthPanel: View {
+    @Environment(\.appLanguage) private var appLanguage
     @Binding var state: ToolBarState
     let edit: ToolBar.WidthEdit
     /// Where the finger holds the slider: the thumb follows it smoothly while the width moves in tenths.
@@ -636,7 +640,7 @@ private struct WidthPanel: View {
                 held = position
                 state.setWidth(ToolWidthLogic.width(at: position, in: range), level: edit.level, of: edit.kind, from: edit.base)
             }), in: 0...1) {
-                Text("Breite")
+                Text(tr("Breite"))
             } minimumValueLabel: {
                 Image(systemName: "circle.fill").font(.system(size: 5))
             } maximumValueLabel: {
@@ -644,17 +648,17 @@ private struct WidthPanel: View {
             } onEditingChanged: { editing in
                 if !editing { held = nil }
             }
-            .accessibilityLabel("Breite für \(edit.kind.label), Stufe \(name)")
+            .accessibilityLabel(tr("Breite für \(edit.kind.label), Stufe \(name)"))
             .accessibilityValue(ToolWidthLogic.spoken(width))
             HStack {
-                Button("Zurücksetzen") {
+                Button(tr("Zurücksetzen")) {
                     held = nil
                     state.setWidth(nil, level: edit.level, of: edit.kind, from: edit.base)
                 }
                 .disabled(!own)
-                .accessibilityHint("Setzt die Breite auf \(ToolWidthLogic.spoken(usual)) zurück")
+                .accessibilityHint(tr("Setzt die Breite auf \(ToolWidthLogic.spoken(usual)) zurück"))
                 Spacer()
-                Text("Standard: \(ToolWidthLogic.label(usual))")
+                Text(tr("Standard: \(ToolWidthLogic.label(usual))"))
                     .font(.footnote).foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
@@ -667,6 +671,7 @@ private struct WidthPanel: View {
 /// A stroke of an ink on a piece of white page, drawn at the width in points: as the canvas draws it at
 /// scale 1.
 private struct StrokePreview: View {
+    @Environment(\.appLanguage) private var appLanguage
     let width: Double
     let rgba: [Double]
     let kind: ToolBarState.Kind
@@ -701,6 +706,7 @@ private struct StrokePreview: View {
 
 /// A small checkerboard in a circle, under a translucent colour dot.
 private struct CheckerDot: View {
+    @Environment(\.appLanguage) private var appLanguage
     var body: some View {
         Canvas { context, size in
             let side = size.width / 4
@@ -719,6 +725,7 @@ private struct CheckerDot: View {
 /// Places the tool panel where it was dragged to and keeps it on the screen. Its place is stored as
 /// shares of the screen, so it survives turning the iPad.
 struct MovableToolBar: View {
+    @Environment(\.appLanguage) private var appLanguage
     @Binding var state: ToolBarState
     @Binding var ruler: Bool
     @AppStorage("toolBarX") private var storedX = 0.5
@@ -775,7 +782,7 @@ struct SystemColorPicker: UIViewControllerRepresentable {
         let picker = UIColorPickerViewController()
         picker.supportsAlpha = supportsAlpha
         picker.selectedColor = UIColor(color)
-        picker.title = "Farbe ändern"
+        picker.title = tr("Farbe ändern")
         picker.delegate = context.coordinator
         return picker
     }

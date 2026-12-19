@@ -26,6 +26,8 @@ let package = Package(
                 // Apple Intelligence (AppleIntelligence.swift) exists from iPadOS 26 on: linked weakly, so the app
                 // still starts on older systems.
                 .unsafeFlags(["-Xlinker", "-weak_framework", "-Xlinker", "FoundationModels"]),
+                // No debug map: it would name every source file with its path on the computer that built the app.
+                .unsafeFlags(["-Xlinker", "-S"]),
             ]
         ),
     ],

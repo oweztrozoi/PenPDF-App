@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// UserDefaults (PaperTint.key) and mirrored into the configuration file; the reader re-renders the visible sheets
 /// when it changes. Written when the slider is let go, so that dragging does not re-render at every step.
 struct PaperTintSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage(PaperTint.key) private var stored = 0.0
     @State private var strength = 0.0
     @State private var editing = false
@@ -23,16 +24,16 @@ struct PaperTintSection: View {
                     editing = active
                     if !active { stored = PaperTint.clamp(strength) }
                 })
-                .accessibilityLabel("Papierfarbe wärmer")
-                Text(strength == 0 ? "Aus" : "\(Int((strength * 100).rounded())) %")
+                .accessibilityLabel(tr("Papierfarbe wärmer"))
+                Text(strength == 0 ? tr("Aus") : "\(Int((strength * 100).rounded())) %")
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 44, alignment: .trailing)
             }
         } header: {
-            Text("Papierfarbe wärmer")
+            Text(tr("Papierfarbe wärmer"))
         } footer: {
-            Text("Zeigt das Weiß der Seiten im Dokument wärmer, wie gelbliches Papier. Farben und deine Schrift bleiben, wie sie sind. Nur auf dem Bildschirm: Export, Screenshots und Bilder an Drive oder Claude bleiben weiß.")
+            Text(tr("Zeigt das Weiß der Seiten im Dokument wärmer, wie gelbliches Papier. Farben und deine Schrift bleiben, wie sie sind. Nur auf dem Bildschirm: Export, Screenshots und Bilder an Drive oder Claude bleiben weiß."))
         }
         .onAppear { strength = PaperTint.clamp(stored) }
         .onChange(of: stored) { _, value in if !editing { strength = PaperTint.clamp(value) } }
@@ -50,6 +51,7 @@ struct PaperTintSection: View {
 /// and the ink light, photos as they are. Stored in UserDefaults (ReaderInvert.key) and mirrored into the configuration
 /// file; the reader follows at once.
 struct DarkPaperSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage(ReaderInvert.key) private var darkPaper = false
     @AppStorage(PaperTint.key) private var paperTint = 0.0
 
@@ -64,10 +66,10 @@ struct DarkPaperSection: View {
                     .padding(4)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Color.black))
                     .accessibilityHidden(true)
-                Toggle("Dunkles Blatt im Dunkelmodus", isOn: $darkPaper)
+                Toggle(tr("Dunkles Blatt im Dunkelmodus"), isOn: $darkPaper)
             }
         } footer: {
-            Text("Ist das iPad dunkel eingestellt, werden die Seiten dunkel und Schrift und eigene Striche hell; Farben behalten ihren Ton, Fotos und farbige Bilder in PDFs bleiben, wie sie sind (eingescannte Seiten werden mit umgedreht). Nur auf dem Bildschirm: Export, Teilen, Vorschaubilder der Bibliothek und Bilder für die KI bleiben hell, deine Striche werden nicht verändert.")
+            Text(tr("Ist das iPad dunkel eingestellt, werden die Seiten dunkel und Schrift und eigene Striche hell; Farben behalten ihren Ton, Fotos und farbige Bilder in PDFs bleiben, wie sie sind (eingescannte Seiten werden mit umgedreht). Nur auf dem Bildschirm: Export, Teilen, Vorschaubilder der Bibliothek und Bilder für die KI bleiben hell, deine Striche werden nicht verändert."))
         }
     }
 
@@ -80,6 +82,7 @@ struct DarkPaperSection: View {
 /// this iPad only), or the glow of what is on screen — with a small preview. Kind, colour and dimming are stored in
 /// UserDefaults and mirrored into the configuration file; the picture is not.
 struct ReaderBackgroundSection: View {
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage(ReaderBackground.Key.kind) private var kind = ReaderBackground.Kind.black.rawValue
     @AppStorage(ReaderBackground.Key.color) private var color = ReaderBackground.defaultColor
     @AppStorage(ReaderBackground.Key.dim) private var dim = ReaderBackground.defaultDim
@@ -99,46 +102,46 @@ struct ReaderBackgroundSection: View {
         Section {
             HStack(alignment: .center, spacing: 16) {
                 previewView
-                Picker("Hintergrund", selection: $kind) {
-                    Text("Schwarz").tag(ReaderBackground.Kind.black.rawValue)
-                    Text("Farbe").tag(ReaderBackground.Kind.color.rawValue)
-                    Text("Bild").tag(ReaderBackground.Kind.image.rawValue)
-                    Text("Leuchten").tag(ReaderBackground.Kind.glow.rawValue)
+                Picker(tr("Hintergrund"), selection: $kind) {
+                    Text(tr("Schwarz")).tag(ReaderBackground.Kind.black.rawValue)
+                    Text(tr("Farbe")).tag(ReaderBackground.Kind.color.rawValue)
+                    Text(tr("Bild")).tag(ReaderBackground.Kind.image.rawValue)
+                    Text(tr("Leuchten")).tag(ReaderBackground.Kind.glow.rawValue)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
             if chosen == .color {
-                ColorPicker("Farbe", selection: Binding(
+                ColorPicker(tr("Farbe"), selection: Binding(
                     get: { ChromeTint.color(ReaderBackground.color(from: color)) ?? .black },
                     set: { color = ChromeTint.hex($0) }), supportsOpacity: false)
             }
             if chosen == .image {
                 PhotosPicker(selection: $photo, matching: .images) {
-                    Label("Bild aus Fotos wählen", systemImage: "photo.on.rectangle")
+                    Label(tr("Bild aus Fotos wählen"), systemImage: "photo.on.rectangle")
                 }
-                Button { importing = true } label: { Label("Bild aus Dateien wählen", systemImage: "folder") }
+                Button { importing = true } label: { Label(tr("Bild aus Dateien wählen"), systemImage: "folder") }
                 if preview != nil {
-                    Button(role: .destructive) { removePicture() } label: { Label("Bild entfernen", systemImage: "trash") }
+                    Button(role: .destructive) { removePicture() } label: { Label(tr("Bild entfernen"), systemImage: "trash") }
                 } else if !working {
-                    Text("Auf diesem iPad ist kein Bild gewählt – das Dokument zeigt Schwarz.")
+                    Text(tr("Auf diesem iPad ist kein Bild gewählt – das Dokument zeigt Schwarz."))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 if working { ProgressView() }
-                if failed { Text("Das Bild ließ sich nicht laden.").font(.footnote).foregroundStyle(.red) }
+                if failed { Text(tr("Das Bild ließ sich nicht laden.")).font(.footnote).foregroundStyle(.red) }
             }
             if chosen == .image || chosen == .glow {
                 HStack {
-                    Text("Abdunkeln")
+                    Text(tr("Abdunkeln"))
                     Slider(value: $dim, in: 0...ReaderBackground.maximumDim, step: 0.05)
                     Text("\(Int((dim * 100).rounded())) %").monospacedDigit().foregroundStyle(.secondary)
                         .frame(minWidth: 44, alignment: .trailing)
                 }
             }
         } header: {
-            Text("Hintergrund")
+            Text(tr("Hintergrund"))
         } footer: {
-            Text("Was im Dokument um die Seiten herum liegt. „Leuchten“ lässt die Farben der sichtbaren Seite weich um sie herum scheinen und passt sich an, wenn du blätterst – im hellen Erscheinungsbild auf Weiß. Das Bild bleibt nur auf diesem iPad. Nur auf dem Bildschirm: Export, Screenshots und Bilder an Drive oder Claude zeigen Schwarz bzw. nur die Seiten.")
+            Text(tr("Was im Dokument um die Seiten herum liegt. „Leuchten“ lässt die Farben der sichtbaren Seite weich um sie herum scheinen und passt sich an, wenn du blätterst – im hellen Erscheinungsbild auf Weiß. Das Bild bleibt nur auf diesem iPad. Nur auf dem Bildschirm: Export, Screenshots und Bilder an Drive oder Claude zeigen Schwarz bzw. nur die Seiten."))
         }
         .onAppear { loadPreview() }
         .onChange(of: imageStamp) { _, _ in loadPreview() }

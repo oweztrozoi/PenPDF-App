@@ -219,13 +219,13 @@ enum ExportDelivery {
     nonisolated static func saveToPhotos(_ files: [URL], done: @escaping @MainActor (String?) -> Void) {
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
             guard status == .authorized || status == .limited else {
-                Task { @MainActor in done("PenPDF darf keine Bilder in Fotos sichern (Einstellungen › PenPDF › Fotos).") }
+                Task { @MainActor in done(tr("PenPDF darf keine Bilder in Fotos sichern (Einstellungen › PenPDF › Fotos).")) }
                 return
             }
             PHPhotoLibrary.shared().performChanges({
                 for file in files { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: file) }
             }, completionHandler: { ok, error in
-                Task { @MainActor in done(ok ? nil : (error?.localizedDescription ?? "Die Bilder konnten nicht gesichert werden.")) }
+                Task { @MainActor in done(ok ? nil : (error?.localizedDescription ?? tr("Die Bilder konnten nicht gesichert werden."))) }
             })
         }
     }

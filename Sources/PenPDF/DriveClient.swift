@@ -375,8 +375,7 @@ final class DriveClient: @unchecked Sendable {
     /// All of them, newest first: several files may carry one name (a PDF imported again and again), and which one is
     /// meant is for the caller to tell by content (PDFPayload, md5), never by the name alone.
     func findPDFs(named name: String, inFolder parentID: String) async throws -> [DriveFile] {
-        let query = "'\(Self.escape(parentID))' in parents and name = '\(Self.escape(name))'"
-            + " and mimeType = '\(DriveFile.pdfMimeType)' and trashed = false"
+        let query = "'\(Self.escape(parentID))' in parents and name = '\(Self.escape(name))' and mimeType = '\(DriveFile.pdfMimeType)' and trashed = false"
         let files = try await listFiles(
             query: query, corpus: corpus(forFolder: parentID), orderBy: "modifiedTime desc", pageSize: 100
         )
@@ -453,8 +452,7 @@ final class DriveClient: @unchecked Sendable {
     }
 
     private func lookUpOrMakeFolder(named name: String) async throws -> DriveFile {
-        let query = "'root' in parents and name = '\(Self.escape(name))'"
-            + " and mimeType = '\(DriveFile.folderMimeType)' and trashed = false"
+        let query = "'root' in parents and name = '\(Self.escape(name))' and mimeType = '\(DriveFile.folderMimeType)' and trashed = false"
         let found = try await listFiles(query: query, corpus: corpus(forFolder: "root"), orderBy: "createdTime", pageSize: 10)
         if let folder = found.first(where: { $0.name == name && $0.isFolder && $0.shortcutID == nil }) { return folder }
 
@@ -816,7 +814,7 @@ final class DriveClient: @unchecked Sendable {
                 current = nil
                 restarts += 1
                 guard restarts <= 2 else {
-                    throw DriveError.http(status: 410, message: "Die Upload-Sitzung ist abgelaufen.")
+                    throw DriveError.http(status: 410, message: tr("Die Upload-Sitzung ist abgelaufen."))
                 }
             }
         }
@@ -995,8 +993,7 @@ final class DriveClient: @unchecked Sendable {
 extension DriveClient {
     /// The folder `name` directly in `parentID`; created when there is none.
     func ensureFolder(named name: String, in parentID: String) async throws -> DriveFile {
-        let query = "'\(Self.escape(parentID))' in parents and name = '\(Self.escape(name))'"
-            + " and mimeType = '\(DriveFile.folderMimeType)' and trashed = false"
+        let query = "'\(Self.escape(parentID))' in parents and name = '\(Self.escape(name))' and mimeType = '\(DriveFile.folderMimeType)' and trashed = false"
         let found = try await listFiles(query: query, corpus: corpus(forFolder: parentID), orderBy: "createdTime", pageSize: 10)
         if let folder = found.first(where: { $0.name == name && $0.isFolder && $0.shortcutID == nil }) { return folder }
 
@@ -1016,8 +1013,7 @@ extension DriveClient {
     /// Exact name match among the non-trashed files (no folders) directly in `parentID`; the oldest if
     /// there are several, so that the same file keeps being used.
     func findFile(named name: String, inFolder parentID: String) async throws -> DriveFile? {
-        let query = "'\(Self.escape(parentID))' in parents and name = '\(Self.escape(name))'"
-            + " and mimeType != '\(DriveFile.folderMimeType)' and trashed = false"
+        let query = "'\(Self.escape(parentID))' in parents and name = '\(Self.escape(name))' and mimeType != '\(DriveFile.folderMimeType)' and trashed = false"
         let files = try await listFiles(query: query, corpus: corpus(forFolder: parentID), orderBy: "createdTime", pageSize: 100)
         return files.first { $0.name == name && !$0.isFolder && $0.shortcutID == nil }
     }
@@ -1155,8 +1151,7 @@ extension DriveClient: DriveTreeRemote {
 
     /// The app's folder "PenPDF" at the top of My Drive, not in the trash; nil when there is none (nothing made).
     func treeAppFolder() async throws -> String? {
-        let query = "'root' in parents and name = '\(Self.escape(Config.appFolderName))'"
-            + " and mimeType = '\(DriveFile.folderMimeType)' and trashed = false"
+        let query = "'root' in parents and name = '\(Self.escape(Config.appFolderName))' and mimeType = '\(DriveFile.folderMimeType)' and trashed = false"
         let found = try await listFiles(query: query, corpus: corpus(forFolder: "root"), orderBy: "createdTime", pageSize: 10)
         return found.first { $0.name == Config.appFolderName && $0.isFolder && $0.shortcutID == nil }?.id
     }

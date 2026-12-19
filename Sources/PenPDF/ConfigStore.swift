@@ -238,6 +238,7 @@ final class ConfigStore {
         values.stickerPacksDeleted = stickerCloud.deleted.isEmpty && raw["sticker_packs_deleted"] == nil ? nil : stickerCloud.deleted
         values.chromeTint = defaults.string(forKey: Key.chromeTint) ?? ""
         values.accentTint = AccentTint.valid(defaults.string(forKey: AccentTint.key))
+        values.language = AppLanguage.valid(defaults.string(forKey: AppLanguage.key))
         values.twoFingerTap = defaults.string(forKey: Key.twoFingerTap) ?? "undo"
         values.threeFingerTap = defaults.string(forKey: Key.threeFingerTap) ?? "redo"
         values.reviewPrompts = ReviewPresets.all.map { ConfigPrompt(id: $0.id, text: $0.text) }
@@ -458,6 +459,7 @@ final class ConfigStore {
         defaults.set(values.screenshotCrop, forKey: Key.screenshotCrop)
         defaults.set(values.chromeTint, forKey: Key.chromeTint)
         defaults.set(values.accentTint, forKey: AccentTint.key)
+        AppLanguage.choose(values.language, in: defaults)
         defaults.set(values.twoFingerTap, forKey: Key.twoFingerTap)
         defaults.set(values.threeFingerTap, forKey: Key.threeFingerTap)
         defaults.set(values.transcription, forKey: Key.transcription)

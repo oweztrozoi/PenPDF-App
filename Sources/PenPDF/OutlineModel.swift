@@ -202,7 +202,7 @@ struct OutlineModel: Codable, Equatable, Sendable {
         var at = 0
         for (position, item) in targets.enumerated() where (item.sheet ?? 0) <= sheet { at = position + 1 }
         let level = at > 0 ? entries[at - 1].level : 0
-        let entry = OutlineEntry(title: Self.cleanTitle(title, fallback: "Seite \(sheet + 1)"), level: level,
+        let entry = OutlineEntry(title: Self.cleanTitle(title, fallback: tr("Seite \(sheet + 1)")), level: level,
                                  sheet: sheets[sheet].id, page: sheets[sheet].page, position: sheet)
         let model = changed { $0.insert(entry, at: at) }
         return (model, at)
@@ -306,7 +306,7 @@ struct OutlineModel: Codable, Equatable, Sendable {
                 let page = node.page ?? lastPage
                 lastPage = page
                 let sheet = sheets.firstIndex(where: { $0.page == page })
-                entries.append(OutlineEntry(title: cleanTitle(node.title, fallback: "Seite \(page + 1)"), level: min(level, maxLevel),
+                entries.append(OutlineEntry(title: cleanTitle(node.title, fallback: tr("Seite \(page + 1)")), level: min(level, maxLevel),
                                             sheet: sheet.map { sheets[$0].id }, page: page, position: sheet ?? 0))
                 walk(node.children, level: level + 1)
             }

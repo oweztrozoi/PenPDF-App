@@ -31,23 +31,23 @@ enum TemplateAI {
 
         var errorDescription: String? {
             switch self {
-            case .noKey: return "Kein Claude-API-Key hinterlegt. Trag ihn in den Einstellungen › Claude ein – oder nimm „Prompt kopieren“ für einen Chat."
+            case .noKey: return tr("Kein Claude-API-Key hinterlegt. Trag ihn in den Einstellungen › Claude ein – oder nimm „Prompt kopieren“ für einen Chat.")
             case let .onDevice(failure): return failure.message
-            case .emptyWish: return "Beschreib zuerst, wie die Seite aussehen soll."
-            case .refused: return "Claude hat die Anfrage abgelehnt. Ein anderes Modell (Einstellungen › Claude › Vorlagen) oder eine andere Beschreibung kann helfen."
-            case .truncated: return "Die Antwort war zu lang und wurde abgeschnitten. Eine niedrigere Stärke in den Einstellungen › Claude › Vorlagen hilft."
-            case let .unreadable(problem): return "Claudes Antwort ist keine brauchbare Vorlage: \(problem.errorDescription ?? "")"
-            case .network: return "Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?"
-            case .lost(.background): return "PenPDF war zu lange im Hintergrund, die Verbindung zu Claude wurde getrennt. Versuch es noch einmal."
-            case .lost: return "Die Verbindung zu Claude ist während der Antwort abgerissen. Versuch es noch einmal."
+            case .emptyWish: return tr("Beschreib zuerst, wie die Seite aussehen soll.")
+            case .refused: return tr("Claude hat die Anfrage abgelehnt. Ein anderes Modell (Einstellungen › Claude › Vorlagen) oder eine andere Beschreibung kann helfen.")
+            case .truncated: return tr("Die Antwort war zu lang und wurde abgeschnitten. Eine niedrigere Stärke in den Einstellungen › Claude › Vorlagen hilft.")
+            case let .unreadable(problem): return tr("Claudes Antwort ist keine brauchbare Vorlage: \(problem.errorDescription ?? "")")
+            case .network: return tr("Die Claude-API ist nicht erreichbar. Besteht eine Internetverbindung?")
+            case .lost(.background): return tr("PenPDF war zu lange im Hintergrund, die Verbindung zu Claude wurde getrennt. Versuch es noch einmal.")
+            case .lost: return tr("Die Verbindung zu Claude ist während der Antwort abgerissen. Versuch es noch einmal.")
             case let .aborted(type, message):
-                return type == "overloaded_error" ? "Claude war überlastet. Versuch es gleich noch einmal." : "Claude hat die Antwort abgebrochen (\(type)): \(message)"
+                return type == "overloaded_error" ? tr("Claude war überlastet. Versuch es gleich noch einmal.") : tr("Claude hat die Antwort abgebrochen (\(type)): \(message)")
             case let .api(status, message):
                 switch status {
-                case 401: return "Der Claude-API-Key ist ungültig."
-                case 429: return "Zu viele Anfragen oder Guthaben aufgebraucht: \(message)"
-                case 529: return "Claude ist gerade überlastet. Versuch es gleich noch einmal."
-                default: return "Claude-API-Fehler \(status): \(message)"
+                case 401: return tr("Der Claude-API-Key ist ungültig.")
+                case 429: return tr("Zu viele Anfragen oder Guthaben aufgebraucht: \(message)")
+                case 529: return tr("Claude ist gerade überlastet. Versuch es gleich noch einmal.")
+                default: return tr("Claude-API-Fehler \(status): \(message)")
                 }
             }
         }
@@ -64,20 +64,20 @@ enum TemplateAI {
     }
 
     static var systemPrompt: String {
-        TemplateSpec.formatDescription + """
+        TemplateSpec.formatDescription + AppLanguage.prompt("""
 
 
         Du entwirfst solche Vorlagen. Setze den Wunsch genau um, mit sinnvollen Maßen für Handschrift. Lege jedes \
         Muster mit "area" in den Teil der Seite, den es füllen soll (ohne Einschränkung: die ganze Seite). Antworte \
         mit genau einer Vorlage im verlangten Format: ausschließlich das JSON-Objekt, ohne Text davor oder danach.
-        """
+        """, EnglishPrompts.templateTask) + AppLanguage.note("Unless the wish asks for something else, write the name of the template and its labels")
     }
 
     /// The user message: the wish, and the template to start from.
     static func userText(wish: String, base: TemplateSpec?) -> String {
-        var text = "Wunsch:\n" + String(wish.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxWish))
+        var text = AppLanguage.prompt("Wunsch:\n", "Wish:\n") + String(wish.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxWish))
         if let base {
-            text += "\n\nGehe von dieser Vorlage aus und ändere nur, was der Wunsch verlangt:\n" + base.json.text(pretty: true)
+            text += "\n\n" + AppLanguage.prompt("Gehe von dieser Vorlage aus und ändere nur, was der Wunsch verlangt:\n", EnglishPrompts.templateBase) + base.json.text(pretty: true)
         }
         return text
     }

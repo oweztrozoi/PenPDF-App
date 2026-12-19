@@ -20,18 +20,18 @@ enum ScanMode: String, Codable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .color: return "Farbe"
-        case .gray: return "Graustufen"
-        case .grayLight: return "Graustufen (aufgehellt)"
-        case .blackWhite: return "Schwarz-Weiß"
+        case .color: return tr("Farbe")
+        case .gray: return tr("Graustufen")
+        case .grayLight: return tr("Graustufen (aufgehellt)")
+        case .blackWhite: return tr("Schwarz-Weiß")
         }
     }
 
     var short: String {
         switch self {
-        case .color: return "Farbe"
-        case .gray: return "Grau"
-        case .grayLight: return "Hell"
+        case .color: return tr("Farbe")
+        case .gray: return tr("Grau")
+        case .grayLight: return tr("Hell")
         case .blackWhite: return "S/W"
         }
     }
@@ -55,8 +55,8 @@ enum ScanPageFormat: String, Codable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .image: return "Seite wie das Bild"
-        case .a4: return "A4 mit Rand"
+        case .image: return tr("Seite wie das Bild")
+        case .a4: return tr("A4 mit Rand")
         }
     }
 }
@@ -69,8 +69,8 @@ enum RewritePlacement: String, Codable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .after: return "Als Seite dahinter"
-        case .replace: return "Statt des Fotos"
+        case .after: return tr("Als Seite dahinter")
+        case .replace: return tr("Statt des Fotos")
         }
     }
 }

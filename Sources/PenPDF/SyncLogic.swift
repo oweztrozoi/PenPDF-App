@@ -192,6 +192,8 @@ struct ConfigValues: Equatable {
     var chromeTint = ""
     /// The accent colour of buttons and marks, "#RRGGBB"; empty for the system's blue (AccentTint).
     var accentTint = ""
+    /// The language of the app (AppLanguage): "system", "de", "en" or "own:…".
+    var language = AppLanguage.system
     /// What a double tap with two and with three fingers does in a document.
     var twoFingerTap = "undo"
     var threeFingerTap = "redo"
@@ -368,6 +370,7 @@ enum ConfigLogic {
         if let action = settings["three_finger_double_tap"] as? String, tapActions.contains(action) { values.threeFingerTap = action }
         if let tint = settings["chrome_tint"] as? String, tint.isEmpty || tint.range(of: "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$", options: .regularExpression) != nil { values.chromeTint = tint }
         if settings["accent_color"] != nil { values.accentTint = AccentTint.valid(settings["accent_color"]) }
+        values.language = AppLanguage.valid(settings["app_language"] as? String)
         // Model and strength of each Claude call; what this version does not offer falls back to the defaults.
         let transcription = ClaudeUse.transcription.valid(model: settings["transcription_model"], effort: settings["transcription_effort"])
         values.transcriptionModel = transcription.model
@@ -491,6 +494,7 @@ enum ConfigLogic {
         settings["transcription"] = values.transcription
         settings["chrome_tint"] = values.chromeTint
         settings["accent_color"] = AccentTint.valid(values.accentTint)
+        settings["app_language"] = AppLanguage.valid(values.language)
         settings["two_finger_double_tap"] = values.twoFingerTap
         settings["three_finger_double_tap"] = values.threeFingerTap
         settings["transcription_model"] = values.transcriptionModel

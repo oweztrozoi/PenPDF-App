@@ -210,6 +210,8 @@ def claude(handler, ns):
                 "nojson": "Leider kann ich dir dabei nicht helfen."}.get(key, json.dumps(TEMPLATE_HOSTILE if key == "hostile" else TEMPLATE))
     elif "folders" in properties or "path" in properties:
         text = sorting_answer(ns, properties, content)
+    elif "texts" in properties:
+        text = translation(key, seen, content)
     else:
         text = (json.dumps(REVIEW) if output.get("format") else TRANSCRIPT) if images or output.get("format") else "ok"
         if "penpdf-korrektur" in str(body.get("system") or "") and not output.get("format"):
@@ -233,6 +235,17 @@ def claude(handler, ns):
         return handler.send(200, {"id": "msg_test", "type": "message", "role": "assistant", "model": model,
                                   "content": blocks, "stop_reason": stop, "stop_details": None, "usage": usage})
     stream(handler, key, model, text, stop, usage, thinking.get("display") == "summarized")
+
+
+def translation(key, seen, content):
+    """A language for the app: the English in guillemets. "gaps" leaves every fifth text out the first three times,
+    "slots" breaks the placeholders of every text that has some."""
+    asked = content[0]["text"]
+    rows = json.loads(asked[asked.index("["):])
+    texts = [{"n": r["n"], "t": "«" + r["en"].strip() + "»"} for r in rows if not (key == "gaps" and seen <= 3 and r["n"] % 5 == 0)]
+    if key == "slots":
+        texts = [{"n": t["n"], "t": t["t"].replace("{1}", "eins")} for t in texts]
+    return json.dumps({"texts": texts}, ensure_ascii=False)
 
 
 def stream(handler, key, model, text, stop, usage, summarized):

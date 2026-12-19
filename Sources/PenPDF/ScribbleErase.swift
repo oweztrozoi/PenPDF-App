@@ -53,9 +53,9 @@ enum ScribbleErase {
 
         var label: String {
             switch self {
-            case .gentle: return "Zurückhaltend"
-            case .normal: return "Normal"
-            case .aggressive: return "Aggressiv"
+            case .gentle: return tr("Zurückhaltend")
+            case .normal: return tr("Normal")
+            case .aggressive: return tr("Aggressiv")
             }
         }
 
