@@ -18,6 +18,9 @@
 > [!IMPORTANT]
 > **This project was made entirely with AI.** The code, the tests, the app icon and this README were all written by Claude. I designed the app and tried it on my iPad, but nobody with professional knowledge has reviewed the code. Use it at your own risk and keep copies of important documents.
 
+> [!TIP]
+> **New, as a beta: [PenPDF Live](https://github.com/oweztrozoi/PenPDF-Live-App).** A separate iPad app that Claude controls from your computer through an MCP server for Linux, Windows and macOS. Claude puts exercises on the iPad, reads your handwriting and corrects it. Try it if you like; some things may not work yet.
+
 For iPad with Apple Pencil, iPadOS 17 or later. The interface comes in English and German, and an AI can translate it into any other language.
 
 ## Features

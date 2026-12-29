@@ -18,6 +18,9 @@
 > [!IMPORTANT]
 > **Dieses Projekt ist vollständig mit KI erstellt.** Code, Tests, App-Symbol und auch diese README stammen von Claude. Ich habe die App entworfen und auf meinem iPad ausprobiert, aber niemand mit Fachkenntnis hat den Code geprüft. Verwende sie auf eigenes Risiko und behalte Kopien von wichtigen Dokumenten.
 
+> [!TIP]
+> **Neu, als Beta: [PenPDF Live](https://github.com/oweztrozoi/PenPDF-Live-App/blob/main/README.de.md).** Eine eigene iPad-App, die Claude von deinem Computer aus steuert, über einen MCP-Server für Linux, Windows und macOS. Claude legt dir Aufgaben aufs iPad, liest deine Schrift und korrigiert sie. Probier es gern aus; manches funktioniert vielleicht noch nicht.
+
 Für iPad mit Apple Pencil, ab iPadOS 17. Die Oberfläche gibt es auf Deutsch und Englisch, jede weitere Sprache übersetzt auf Wunsch eine KI.
 
 ## Funktionen
