@@ -133,4 +133,10 @@ Die Tests laufen unter Linux ohne Gerät, gegen ein nachgebautes Drive und eine 
 - **Issues sind willkommen.** Vielleicht behebe ich den Fehler, vielleicht auch nicht. Das ist ein privates Projekt ohne Zusagen.
 - **Pull Requests übernehme ich nicht.** Mir fehlen die Kenntnisse, um fremden Code auf Sicherheit zu prüfen, deshalb baue ich grundsätzlich keinen ein.
 
+## Lizenz
+
+Was für dieses Projekt entstanden ist (Code, Texte, App-Symbol), steht unter der [MIT-Lizenz](LICENSE): Du darfst es benutzen, ändern und weitergeben, auch in eigenen Projekten, solange der Lizenztext dabei bleibt.
+
+Die Lizenz gilt nur dafür. Software und Dienste von anderen, etwa Apples Frameworks, Google Drive oder die Claude-API, haben eigene Bedingungen, ebenso Namen und Marken, die anderen gehören.
+
 PenPDF steht in keiner Verbindung zu Apple, Google, Anthropic oder SideStore.

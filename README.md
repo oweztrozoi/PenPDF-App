@@ -133,4 +133,10 @@ The tests run on Linux without a device, against a stand-in for Drive and one fo
 - **Issues are welcome.** Maybe I'll fix the bug, maybe not. This is a private project without promises.
 - **I don't accept pull requests.** I lack the knowledge to check other people's code for security, so I don't merge any.
 
+## License
+
+What was made for this project (code, texts, app icon) is under the [MIT License](LICENSE): you may use, change and pass it on, also in projects of your own, as long as the license text stays with it.
+
+The license covers only that. Software and services by others, such as Apple's frameworks, Google Drive or the Claude API, have their own terms, and so do names and trademarks that belong to others.
+
 PenPDF is not affiliated with Apple, Google, Anthropic or SideStore.
